@@ -66,3 +66,5 @@ Instalar el APK 0.4.0 en ambos teléfonos. Para volver atrás, instalar la 0.3.0
 - La voz siguió activa a la vez.
 - El usuario confirmó que todo funcionó salvo los controles de sonido, corregidos en la 0.5.0 (D7 y D8).
 - Sin confirmar: el comportamiento con la pantalla bloqueada (no consta en los registros), la calidad concreta con Bluetooth y la versión oficial de YouTube Music. La última sesión multimedia registrada en el teléfono era la de otro reproductor.
+
+Con la 0.5.0 en ambos teléfonos, el usuario confirmó que los botones de control funcionan. El change se archiva a petición suya con la tarea 4.2 incompleta: sigue sin confirmar lo indicado arriba.

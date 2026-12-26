@@ -27,4 +27,4 @@
 - [x] 5.1 Controlar la app de música desde ambos teléfonos y mostrar si suena. Verificar con tests de mensajes y de la tarjeta.
 - [x] 5.2 Mostrar el volumen de la música en la pantalla de sesión y aplicarle las teclas de volumen. Verificar que compila y que lint no da errores.
 - [x] 5.3 Rediseñar la pantalla con Material 3. Verificar con capturas en un teléfono, en claro y oscuro, que el micrófono sigue siendo el control más grande y visible sin desplazar.
-- [ ] 5.4 Instalar la 0.5.0 en los dos teléfonos y confirmar la versión.
+- [x] 5.4 Instalar la 0.5.0 en los dos teléfonos y confirmar la versión.

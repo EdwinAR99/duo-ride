@@ -1,15 +1,126 @@
+<div align="center">
+
+<img src="docs/icono.svg" alt="" width="112">
+
 # Intercom Moto
 
-Intercom de voz entre piloto y copiloto de una misma moto, con dos teléfonos Android y sus audífonos Bluetooth. Los teléfonos se conectan directamente por Wi-Fi Direct. No usa servidores, datos móviles ni cuentas, y funciona sin cobertura.
+Habla y escucha música con tu copiloto usando dos teléfonos Android y sus audífonos.<br>
+Sin servidores, sin cuentas y sin cobertura.
 
-Requisitos: [openspec/specs/](openspec/specs/). Diseño de la v1: [design.md](openspec/changes/archive/2026-12-26-intercom-moto-local/design.md).
+<img src="docs/inicio.png" alt="Pantalla de inicio con los botones Unirse y Crear intercom" width="240">
+&nbsp;&nbsp;
+<img src="docs/sesion.png" alt="Sesión conectada, con el estado de ambos, los controles de música y el botón Silenciar" width="240">
 
-## Requisitos
+</div>
 
-- Dos teléfonos con Android 10 o superior, con Wi-Fi Direct.
-- Para compilar: JDK 17 o superior y el Android SDK (platform 36). Gradle lo descarga el wrapper.
+## Qué hace
 
-## Compilar e instalar (debug)
+- **Voz en los dos sentidos** entre teléfonos conectados directamente por Wi-Fi Direct. Se emparejan con un QR.
+- **Música juntos**: transmite lo que suena en YouTube Music u otra app, o comparte canciones guardadas en el teléfono.
+- **Pensado para la moto**: botón de silenciar grande, funcionamiento con la pantalla apagada, tonos de aviso y reconexión automática.
+- **Estado de un vistazo**: conexión, micrófono y batería de los teléfonos y audífonos de ambos.
+- **Ajustes propios en cada teléfono**: volumen del compañero y de la música, activación por voz y silencio con el botón de los audífonos.
+
+## Qué necesitas
+
+- Dos teléfonos con Android 10 o superior y Wi-Fi Direct, con la misma versión de la app.
+- Audífonos con micrófono para cada uno, Bluetooth o con cable.
+- Internet, solo si transmites música de una app en línea y solo en el teléfono que transmite.
+
+## Empezar
+
+1. [Instala la app](#compilar-e-instalar) en los dos teléfonos.
+2. En uno, pulsa **Crear intercom**. Aparece un QR.
+3. En el otro, pulsa **Unirse (escanear QR)** y escanéalo.
+4. Cuando ponga **Conectado**, ya pueden hablar. Pueden bloquear los teléfonos.
+
+**Silenciar** y **Terminar** también están en la notificación.
+
+Si se pierde la conexión, la app reintenta sola durante 2 minutos y avisa con un tono. Mientras el anfitrión no termine la sesión, el invitado puede volver con **Reconectar con el último anfitrión**, sin escanear.
+
+> [!TIP]
+> Antes del primer viaje, excluye la app del [ahorro de batería](#la-app-se-cierra-sola). Es la causa más habitual de cortes con la pantalla apagada.
+
+## Música
+
+Hay dos formas de compartirla, siempre con el intercom conectado:
+
+| | Transmitir audio | Canciones del teléfono |
+|---|---|---|
+| **Para** | YouTube Music y otras apps | Archivos MP3, M4A... |
+| **Internet** | Solo en el teléfono que transmite | No hace falta |
+| **Si se corta el enlace** | Se detiene y vuelve sola | Sigue sonando |
+| **Suena en los dos** | Con un pequeño retraso | A la vez |
+
+Los botones de anterior, reproducir y siguiente funcionan desde cualquiera de los dos teléfonos. El volumen de la música es propio de cada uno. Con la app abierta y música sonando, las teclas de volumen cambian la voz y la música a la vez.
+
+### Transmitir audio
+
+Pulsa **Transmitir audio**, acepta el aviso de Android y pon música en tu app.
+
+- Android pide permiso cada vez y habla de capturar la pantalla. La app solo usa el sonido, no la imagen.
+- Se transmite todo el audio multimedia, también el de vídeos. No se transmiten llamadas ni notificaciones.
+- Algunas apps o canciones no permiten la captura. Si no llega sonido, la app avisa.
+- Transmite un solo teléfono a la vez.
+
+### Canciones del teléfono
+
+Pulsa **Canciones** y elige los archivos. La app los copia al otro teléfono y los reproduce en ambos.
+
+- Hasta 50 archivos de 200 MB cada uno. Las copias se borran al terminar la sesión.
+- En **Lista** se eligen o se quitan canciones.
+- Una llamada pausa la música en los dos.
+
+## Ajustes
+
+Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
+
+| Ajuste | Por defecto | Qué hace |
+|---|---|---|
+| **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
+| **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. |
+| **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
+
+## Problemas frecuentes
+
+### La app se cierra sola
+
+Si la app muestra un aviso de batería, pulsa **Excluir del ahorro de batería**. Algunos fabricantes, además, cierran apps en segundo plano por su cuenta:
+
+- **Samsung**: Ajustes > Batería > Límites de uso en segundo plano > quitar Intercom Moto de "Aplicaciones en suspensión" y "en suspensión profunda". En Ajustes > Aplicaciones > Intercom Moto > Batería, elegir **Sin restricciones**.
+- **Xiaomi / Redmi / POCO (MIUI / HyperOS)**: Ajustes > Aplicaciones > Administrar aplicaciones > Intercom Moto > activar **Inicio automático**, y en Ahorro de batería elegir **Sin restricciones**. En la vista de apps recientes, mantener pulsada la app y tocar el **candado**.
+- Otros fabricantes: ver <https://dontkillmyapp.com>.
+
+### No encuentra el otro teléfono
+
+- En Android 10 a 12, activa la **ubicación**. La app no la usa, pero el sistema la exige para Wi-Fi Direct.
+- Si el anfitrión empezó una sesión nueva, escanea su nuevo QR.
+
+### La música suena como una llamada
+
+Muchos audífonos Bluetooth bajan la calidad mientras el micrófono está activo. Es un límite del perfil Bluetooth HFP, no de la app. Con teléfono y audífonos compatibles con **LE Audio**, la app lo usa automáticamente.
+
+### La batería de los audífonos no aparece
+
+Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparece "no disponible".
+
+## Privacidad
+
+La voz y la música van directamente de un teléfono al otro. La app no tiene servidores, cuentas ni estadísticas de uso. Solo se conecta un teléfono que haya escaneado el QR de la sesión.
+
+## Límites conocidos
+
+- Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
+- Las canciones del teléfono, el botón de los audífonos y la activación por voz están programados, pero aún no se han probado entre dos teléfonos.
+- Falta confirmar que la transmisión de audio siga con la pantalla bloqueada.
+
+## Para desarrollar
+
+App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC.
+
+### Compilar e instalar
+
+Hacen falta JDK 17 o superior y el Android SDK (platform 36). El wrapper descarga Gradle.
 
 ```sh
 ./gradlew assembleDebug
@@ -18,65 +129,28 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Sin cable: copia `app-debug.apk` al teléfono y ábrelo. Android te pedirá permitir instalar apps desde esa fuente.
 
-Tests unitarios (no necesitan teléfono):
+Pruebas y análisis, sin teléfono:
 
 ```sh
-./gradlew testDebugUnitTest
+./gradlew testDebugUnitTest lintDebug
 ```
 
-## Uso
+### Estructura
 
-1. En el teléfono **anfitrión**, pulsa **Crear intercom**. Aparece un QR.
-2. En el otro teléfono, pulsa **Unirse (escanear QR)** y escanéalo.
-3. Cuando ponga **Conectado**, ya pueden hablar: el micrófono está abierto. Pueden bloquear el teléfono.
-4. **Silenciar** y **Terminar** también están en la notificación.
+El código está en [app/src/main/java/com/interconn/moto/](app/src/main/java/com/interconn/moto/):
 
-Si se pierde la conexión, la app reintenta sola durante 2 minutos y avisa con un tono en los audífonos. La siguiente vez, el invitado puede usar **Reconectar con el último anfitrión** sin escanear, mientras el anfitrión no haya terminado la sesión.
+| Carpeta | Contenido |
+|---|---|
+| `service/` | Servicio en primer plano, dueño de la sesión, y ajustes |
+| `session/` | Máquina de estados: conectar, recuperar y terminar |
+| `link/`, `pairing/`, `signaling/` | Wi-Fi Direct, QR y mensajes entre teléfonos |
+| `rtc/`, `audio/` | Voz con WebRTC, ruta de audio, activación por voz y botón de audífonos |
+| `music/`, `stream/` | Canciones compartidas y transmisión en directo |
+| `battery/`, `ui/` | Baterías y pantallas |
 
-En Android 10-12, Wi-Fi Direct necesita la **ubicación activada** (la app no la usa, pero el sistema lo exige).
+Los requisitos están en [openspec/specs/](openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](openspec/changes/archive/).
 
-## Ajustes
-
-Se abren con el icono de arriba a la derecha, con o sin sesión, y se recuerdan entre viajes. Cada teléfono tiene los suyos.
-
-- **Volumen del compañero**: del 10 % al 200 %, sin cambiar el de la música. También está en la pantalla de la sesión.
-- **Activación por voz** (apagada por defecto): transmite solo cuando hablas. Si el viento la activa sola, baja la sensibilidad; si corta tu voz, súbela.
-- **Silenciar con los audífonos** (apagado por defecto): el botón de reproducir o de llamada silencia y activa tu micrófono, con un tono de confirmación. Depende del modelo de audífonos, y durante el intercom ese botón puede dejar de controlar la música.
-
-La pantalla muestra la batería de los teléfonos y audífonos de ambos, y suena un aviso cuando una de las tuyas baja al 15 %. Android no ofrece a las apps una forma oficial de leer la batería de los audífonos: si no se puede, aparece "no disponible".
-
-## Música compartida
-
-Con el intercom conectado, pulsa **+** en la tarjeta de música y elige canciones o audios de tu teléfono. La app los copia al otro por el enlace local, sin gastar datos, y suenan a la vez en los dos.
-
-- Cualquiera puede reproducir, pausar, cambiar o quitar canciones. Reproducir y pausar también están en la notificación.
-- El volumen de la música es propio de cada teléfono: se cambia en el botón de lista.
-- Una llamada pausa la música en ambos. Si se corta el enlace, sigue sonando.
-- Hasta 50 archivos de 200 MB cada uno. Las copias se borran al terminar la sesión.
-- Solo sirve para archivos de audio normales (MP3, M4A...). Para YouTube Music, ver la sección siguiente.
-- Con audífonos Bluetooth clásicos suena en calidad de llamada (ver Limitaciones).
-- Los dos teléfonos necesitan la versión 0.3.0 o posterior.
-
-## Transmitir el audio (YouTube Music y otras apps)
-
-Con el intercom conectado, pulsa **Transmitir audio**, acepta el aviso de Android y pon música en tu app. Tu compañero la oye en directo, con un pequeño retraso. Solo necesita internet el teléfono que transmite.
-
-- Android pide permiso cada vez y muestra un aviso de captura de pantalla. La app solo usa el audio, no la imagen.
-- Se transmite todo el audio multimedia del teléfono, también el de vídeos. No se transmiten llamadas ni notificaciones.
-- Algunas apps o canciones no permiten la captura. Si no llega sonido, la app avisa.
-- Transmite un solo teléfono a la vez. Los botones de anterior, reproducir y siguiente controlan su app de música desde cualquiera de los dos (con la 0.5.0 en ambos).
-- El volumen de la música está en la pantalla principal. Con la app abierta, las teclas de volumen cambian la voz y la música a la vez.
-- Los dos teléfonos necesitan la versión 0.4.0 o posterior.
-
-## Ahorro de batería
-
-Si la app sale con un aviso naranja, pulsa **Excluir del ahorro de batería**. Algunos fabricantes, además, cierran apps en segundo plano por su cuenta:
-
-- **Samsung**: Ajustes > Batería > Límites de uso en segundo plano > quitar Intercom Moto de "Aplicaciones en suspensión" y "en suspensión profunda". En Ajustes > Aplicaciones > Intercom Moto > Batería, elegir **Sin restricciones**.
-- **Xiaomi / Redmi / POCO (MIUI / HyperOS)**: Ajustes > Aplicaciones > Administrar aplicaciones > Intercom Moto > activar **Inicio automático**, y en Ahorro de batería elegir **Sin restricciones**. En la vista de apps recientes, mantener pulsada la app y tocar el **candado**.
-- Otros fabricantes: ver <https://dontkillmyapp.com>.
-
-## APK de release (firmado)
+### APK firmado
 
 1. Genera una clave **una sola vez** y guárdala fuera del repositorio. Si la pierdes, no podrás actualizar la app instalada sin desinstalarla.
 
@@ -101,8 +175,3 @@ Si la app sale con un aviso naranja, pulsa **Excluir del ahorro de batería**. A
    ```
 
 Sin `keystore.properties`, `assembleRelease` genera un APK sin firmar que no se puede instalar.
-
-## Limitaciones conocidas
-
-- Con audífonos Bluetooth clásicos, mientras el intercom está activo la música suena en calidad de llamada (mono). Es una limitación del perfil Bluetooth HFP, no de la app. Con audífonos y teléfono compatibles con **LE Audio**, la app lo usa automáticamente.
-- El alcance de Wi-Fi Direct sobra para la misma moto, pero no sirve entre dos motos.
