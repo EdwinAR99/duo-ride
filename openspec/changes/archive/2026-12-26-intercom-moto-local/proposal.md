@@ -37,4 +37,4 @@ Piloto y copiloto de una misma moto quieren hablar durante el viaje sin comprar 
 - Dependencias: `io.getstream:stream-webrtc-android` (WebRTC precompilado), las APIs de Android para Wi-Fi P2P/LocalOnlyHotspot, AudioManager/Bluetooth y una librería para generar y escanear QR.
 - Plataforma: Android 10+ como mínimo, para elegir la banda de Wi-Fi Direct y para el modelo actual de Foreground Service. Hay que gestionar en tiempo de ejecución los permisos de micrófono, dispositivos cercanos (Wi-Fi/Bluetooth), notificaciones y cámara (QR).
 - Coste: $0. Sin servicios en la nube y sin licencias de tienda.
-- Riesgo principal sin validar: la calidad del micrófono de los audífonos con viento dentro del casco, y la calidad de la música en el perfil HFP. Se valida con una prueba de campo antes de implementar.
+- Riesgo principal: la calidad del micrófono de los audífonos con viento dentro del casco, y la calidad de la música en el perfil HFP. Se acepta: depende del hardware, no de la app.

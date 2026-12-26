@@ -2,7 +2,7 @@
 
 Intercom de voz entre piloto y copiloto de una misma moto, con dos teléfonos Android y sus audífonos Bluetooth. Los teléfonos se conectan directamente por Wi-Fi Direct. No usa servidores, datos móviles ni cuentas, y funciona sin cobertura.
 
-Diseño y requisitos: [openspec/changes/intercom-moto-local/](openspec/changes/intercom-moto-local/).
+Requisitos: [openspec/specs/](openspec/specs/). Diseño de la v1: [design.md](openspec/changes/archive/2026-12-26-intercom-moto-local/design.md).
 
 ## Requisitos
 

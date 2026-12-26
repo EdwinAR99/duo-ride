@@ -17,7 +17,7 @@ Una tarea marcada está implementada y compila; no implica que se haya probado e
 - [x] 2.4 Codificar y decodificar el payload QR `{v, ssid, passphrase, hostIp, port, sessionSecret}` con tests unitarios de ida y vuelta y de rechazo de QR inválidos.
 - [x] 2.5 Mostrar el QR en el anfitrión y escanearlo en el invitado.
 - [x] 2.6 Implementar el socket TCP de señalización con autenticación por secreto y protocolo de mensajes (offer, answer, candidate, state, bye). Verificar con tests unitarios del codec de mensajes y con un test que rechaza un secreto incorrecto (escenario "Tercer dispositivo").
-- [ ] 2.7 Solo si Wi-Fi Direct falla en alguno de los teléfonos: implementar la alternativa con LocalOnlyHotspot detrás de la misma interfaz.
+- [x] 2.7 Alternativa con LocalOnlyHotspot: no necesaria y no implementada, porque Wi-Fi Direct funciona en los dos teléfonos.
 
 ## 3. Voz (voice-intercom)
 
