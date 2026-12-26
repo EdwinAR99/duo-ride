@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#E65100</color>
+    <color name="brand">#B23C00</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="brand_container">#FFDBCC</color>
+    <color name="on_brand_container">#3A0F00</color>
     <color name="warning_bg">#FFF3E0</color>
+    <color name="warning_text">#5D4037</color>
+    <color name="ok_bg">#C8E6C9</color>
+    <color name="ok_text">#1B5E20</color>
+    <color name="busy_bg">#FFECB3</color>
+    <color name="busy_text">#5F4300</color>
+    <color name="off_bg">#FFCDD2</color>
+    <color name="off_text">#8E1010</color>
+    <color name="idle_bg">#ECEFF1</color>
+    <color name="idle_text">#37474F</color>
 </resources>

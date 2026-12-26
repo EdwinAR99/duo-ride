@@ -24,7 +24,14 @@ import com.interconn.moto.MainActivity
 import com.interconn.moto.R
 import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.audio.CallMonitor
+import com.interconn.moto.audio.HeadsetButton
+import com.interconn.moto.audio.HeadsetPressFilter
 import com.interconn.moto.audio.Tones
+import com.interconn.moto.audio.VoiceGate
+import com.interconn.moto.audio.micShouldSend
+import com.interconn.moto.battery.BatteryAlert
+import com.interconn.moto.battery.BatteryLevels
+import com.interconn.moto.battery.BatteryMonitor
 import com.interconn.moto.link.LinkInfo
 import com.interconn.moto.link.LocalLink
 import com.interconn.moto.link.WifiDirectLink
@@ -40,6 +47,9 @@ import com.interconn.moto.signaling.SignalingClient
 import com.interconn.moto.signaling.SignalingConnection
 import com.interconn.moto.signaling.SignalingMessage
 import com.interconn.moto.signaling.SignalingServer
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.webrtc.IceCandidate
 import org.webrtc.PeerConnection
 import org.webrtc.SessionDescription
@@ -85,6 +95,22 @@ class IntercomService : Service() {
     private var peer: PeerStatus? = null
     private var pendingMessage: String? = null
 
+    private val scope = MainScope()
+    private var settings = IntercomSettings()
+    private var batteryMonitor: BatteryMonitor? = null
+    private var phoneAlert = BatteryAlert()
+    private var headsetAlert = BatteryAlert()
+    private var headsetButton: HeadsetButton? = null
+    private var pressFilter = HeadsetPressFilter()
+    private var callEndedMs: Long? = null
+    private var connectedAtMs = 0L
+    private var shownNotification: Any? = null
+
+    /** La usa solo el hilo de captura; los cambios pasan al principal como [voiceDetected]. */
+    private val voiceGate = VoiceGate()
+    @Volatile private var voiceActivation = false
+    private var voiceDetected = false
+
     private val timer = Runnable { dispatch(SessionEvent.TimerElapsed) }
 
     /** Registra el bitrate de audio cada 10 s mientras hay conexión (medir DTX: `adb logcat -s IntercomStats`). */
@@ -119,6 +145,13 @@ class IntercomService : Service() {
     /** true mientras se cierra una sesión para abrir otra: no detener el servicio. */
     private var restarting = false
 
+    override fun onCreate() {
+        super.onCreate()
+        val store = SettingsStore.get(this)
+        applySettings(store.settings.value)
+        scope.launch { store.settings.collect { applySettings(it) } }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -132,12 +165,7 @@ class IntercomService : Service() {
                     begin(Role.GUEST, payload)
                 }
             }
-            ACTION_TOGGLE_MUTE -> if (state != SessionState.Idle) {
-                userMuted = !userMuted
-                applyMedia()
-                sendPeerState()
-                publish()
-            }
+            ACTION_TOGGLE_MUTE -> if (state != SessionState.Idle) toggleMute()
             ACTION_RETRY -> if (state == SessionState.Failed) {
                 pendingMessage = null
                 dispatch(SessionEvent.Start)
@@ -150,6 +178,7 @@ class IntercomService : Service() {
 
     override fun onDestroy() {
         if (state != SessionState.Idle) dispatch(SessionEvent.Stop)
+        scope.cancel()
         sendExecutor.shutdown()
         super.onDestroy()
     }
@@ -182,9 +211,16 @@ class IntercomService : Service() {
         peer = null
         pendingMessage = null
         linkInfo = null
+        callEndedMs = null
+        shownNotification = null
+        voiceDetected = false
+        phoneAlert = BatteryAlert()
+        headsetAlert = BatteryAlert()
+        pressFilter = HeadsetPressFilter()
 
         tones = Tones()
-        engine = RtcEngine(this)
+        engine = RtcEngine(this, ::onMicSamples)
+        batteryMonitor = BatteryMonitor(this, ::onBatteryChanged).also { it.start() }
         audioRouter = AudioRouter(this, routeListener).also { it.start() }
         callMonitor = CallMonitor(this) { onInCallChanged(it) }.also { it.start() }
         link = WifiDirectLink(this).also { it.listener = linkListener }
@@ -201,6 +237,7 @@ class IntercomService : Service() {
             }
         }
         dispatch(SessionEvent.Start)
+        updateHeadsetButton()
     }
 
     private fun endSession(notifyPeer: Boolean, message: String?) {
@@ -229,6 +266,7 @@ class IntercomService : Service() {
         val wasConnected = state == SessionState.Connected
         state = transition.state
         if (state == SessionState.Connected && !wasConnected) {
+            connectedAtMs = SystemClock.elapsedRealtime()
             lastBytes = null
             main.removeCallbacks(statsLogger)
             main.postDelayed(statsLogger, STATS_INTERVAL_MS)
@@ -358,6 +396,10 @@ class IntercomService : Service() {
                 }
             }
 
+            override fun onRemoteTrack() {
+                main.post { if (gen == transportGeneration) applyMedia() }
+            }
+
             override fun onError(message: String) {
                 main.post { if (gen == transportGeneration) dispatch(SessionEvent.IceFailed) }
             }
@@ -398,6 +440,10 @@ class IntercomService : Service() {
         engine = null
         audioRouter?.stop()
         audioRouter = null
+        headsetButton?.stop()
+        headsetButton = null
+        batteryMonitor?.stop()
+        batteryMonitor = null
         callMonitor?.stop()
         callMonitor = null
         tones?.release()
@@ -425,6 +471,8 @@ class IntercomService : Service() {
                 muted = userMuted || autoMuted,
                 inCall = inCall,
                 noHeadset = audioRouter?.route?.isHeadset == false,
+                phoneBattery = batteryMonitor?.levels?.phone,
+                headsetBattery = batteryMonitor?.levels?.headset,
             ),
         )
     }
@@ -436,7 +484,10 @@ class IntercomService : Service() {
             is SignalingMessage.Candidate ->
                 rtc?.onRemoteCandidate(IceCandidate(message.sdpMid, message.sdpMLineIndex, message.candidate))
             is SignalingMessage.PeerState -> {
-                peer = PeerStatus(message.muted, message.inCall, message.noHeadset)
+                peer = PeerStatus(
+                    message.muted, message.inCall, message.noHeadset,
+                    BatteryLevels(message.phoneBattery, message.headsetBattery),
+                )
                 publish()
             }
             SignalingMessage.Bye -> endSession(notifyPeer = false, message = "El compañero terminó la sesión.")
@@ -509,14 +560,86 @@ class IntercomService : Service() {
                 // bolsillo, solo captaría viento) hasta que vuelvan (spec link-recovery).
                 autoMuted = true
             }
+            batteryMonitor?.refreshHeadset()
             applyMedia()
             sendPeerState()
             publish()
         }
+
+        override fun onHeadsetAudioClosed(eventMs: Long) {
+            // Sin voz en curso (esperando al compañero), Android cierra el canal por su cuenta y lo
+            // reabre al conectar: no es una pulsación ni hay nada que restablecer.
+            if (!settings.headsetButton || inCall || !connectedAt(eventMs)) return
+            onHeadsetPress(eventMs)
+            audioRouter?.reopenHeadsetAudio()
+        }
+    }
+
+    // ------------------------------------------------------------------ ajustes, voz y baterías
+
+    private fun applySettings(new: IntercomSettings) {
+        settings = new
+        voiceGate.sensitivity = new.sensitivity
+        voiceActivation = new.voiceActivation
+        updateHeadsetButton()
+        applyMedia()
+        if (state != SessionState.Idle) publish()
+    }
+
+    /** Hilo de captura: solo calcula el nivel y avisa al principal cuando cambia la puerta. */
+    private fun onMicSamples(pcm16: ByteArray, blockMs: Int) {
+        val wasOpen = voiceGate.isOpen
+        if (voiceActivation) voiceGate.process(VoiceGate.levelDb(pcm16), blockMs) else if (wasOpen) voiceGate.reset()
+        val open = voiceGate.isOpen
+        if (open == wasOpen) return
+        main.post {
+            voiceDetected = open
+            applyMedia()
+            if (state != SessionState.Idle) publish()
+        }
+    }
+
+    private fun onBatteryChanged(levels: BatteryLevels) {
+        // Evaluar los dos: cada aviso lleva su propia cuenta.
+        val phoneLow = phoneAlert.update(levels.phone)
+        val headsetLow = headsetAlert.update(levels.headset)
+        if (phoneLow || headsetLow) tones?.playLowBattery()
+        sendPeerState()
+        if (state != SessionState.Idle) publish()
+    }
+
+    private fun updateHeadsetButton() {
+        if (settings.headsetButton && state != SessionState.Idle) {
+            if (headsetButton == null) headsetButton = HeadsetButton(this, ::onHeadsetPress).also { it.start() }
+        } else {
+            headsetButton?.stop()
+            headsetButton = null
+        }
+    }
+
+    /** El evento ocurrió con la sesión ya conectada (los cierres del canal se procesan con retraso). */
+    private fun connectedAt(eventMs: Long) = state == SessionState.Connected && eventMs >= connectedAtMs
+
+    private fun onHeadsetPress(eventMs: Long) {
+        val accepted = pressFilter.accept(
+            eventMs, settings.headsetButton, connectedAt(eventMs), inCall, callEndedMs,
+        )
+        Log.i(TAG, "Botón de audífonos: aceptado=$accepted")
+        if (!accepted) return
+        toggleMute()
+        if (userMuted) tones?.playMuted() else tones?.playUnmuted()
+    }
+
+    private fun toggleMute() {
+        userMuted = !userMuted
+        applyMedia()
+        sendPeerState()
+        publish()
     }
 
     private fun onInCallChanged(nowInCall: Boolean) {
         inCall = nowInCall
+        if (!nowInCall) callEndedMs = SystemClock.elapsedRealtime()
         applyMedia()
         // La llamada cambia el modo y el dispositivo de audio: recuperarlos al colgar.
         if (!nowInCall) audioRouter?.reapply()
@@ -525,8 +648,9 @@ class IntercomService : Service() {
     }
 
     private fun applyMedia() {
-        rtc?.setMicEnabled(!userMuted && !autoMuted && !inCall)
+        rtc?.setMicEnabled(micShouldSend(userMuted, autoMuted, inCall, voiceActivation, voiceDetected))
         rtc?.setPlaybackEnabled(!inCall)
+        rtc?.setPeerVolume(settings.peerVolume)
     }
 
     // ------------------------------------------------------------------ bloqueos de energía
@@ -564,10 +688,17 @@ class IntercomService : Service() {
             inCall = inCall,
             route = audioRouter?.route,
             peer = peer,
+            battery = batteryMonitor?.levels ?: BatteryLevels(),
+            voiceActivation = settings.voiceActivation,
+            voiceDetected = voiceDetected,
             linkFrequencyMhz = linkInfo?.frequencyMhz,
             message = pendingMessage,
         )
         IntercomStore.update { ui }
+        // La voz y las baterías cambian a menudo: no renovar la notificación si se vería igual.
+        val shown = Triple(ui.statusText(), ui.userMuted, ui.session == SessionState.Failed)
+        if (shown == shownNotification) return
+        shownNotification = shown
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(NOTIFICATION_ID, buildNotification(ui))
     }

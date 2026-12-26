@@ -2,6 +2,7 @@ package com.interconn.moto.service
 
 import android.content.Context
 import com.interconn.moto.audio.AudioRouter
+import com.interconn.moto.battery.BatteryLevels
 import com.interconn.moto.pairing.PairingPayload
 import com.interconn.moto.session.SessionState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,7 +12,12 @@ import kotlinx.coroutines.flow.update
 
 enum class Role { HOST, GUEST }
 
-data class PeerStatus(val muted: Boolean, val inCall: Boolean, val noHeadset: Boolean)
+data class PeerStatus(
+    val muted: Boolean,
+    val inCall: Boolean,
+    val noHeadset: Boolean,
+    val battery: BatteryLevels = BatteryLevels(),
+)
 
 /** Lo que la Activity y la notificación muestran. Lo escribe solo el servicio. */
 data class IntercomUiState(
@@ -27,6 +33,10 @@ data class IntercomUiState(
     val inCall: Boolean = false,
     val route: AudioRouter.Route? = null,
     val peer: PeerStatus? = null,
+    val battery: BatteryLevels = BatteryLevels(),
+    val voiceActivation: Boolean = false,
+    /** Con activación por voz: se está detectando voz y transmitiendo. */
+    val voiceDetected: Boolean = false,
     /** Frecuencia del grupo Wi-Fi Direct, si el sistema la da. */
     val linkFrequencyMhz: Int? = null,
     /** Último error o aviso para el usuario (también tras terminar la sesión). */

@@ -35,6 +35,16 @@ Si se pierde la conexión, la app reintenta sola durante 2 minutos y avisa con u
 
 En Android 10-12, Wi-Fi Direct necesita la **ubicación activada** (la app no la usa, pero el sistema lo exige).
 
+## Ajustes
+
+Se abren con el icono de arriba a la derecha, con o sin sesión, y se recuerdan entre viajes. Cada teléfono tiene los suyos.
+
+- **Volumen del compañero**: del 10 % al 200 %, sin cambiar el de la música. También está en la pantalla de la sesión.
+- **Activación por voz** (apagada por defecto): transmite solo cuando hablas. Si el viento la activa sola, baja la sensibilidad; si corta tu voz, súbela.
+- **Silenciar con los audífonos** (apagado por defecto): el botón de reproducir o de llamada silencia y activa tu micrófono, con un tono de confirmación. Depende del modelo de audífonos, y durante el intercom ese botón puede dejar de controlar la música.
+
+La pantalla muestra la batería de los teléfonos y audífonos de ambos, y suena un aviso cuando una de las tuyas baja al 15 %. Android no ofrece a las apps una forma oficial de leer la batería de los audífonos: si no se puede, aparece "no disponible".
+
 ## Ahorro de batería
 
 Si la app sale con un aviso naranja, pulsa **Excluir del ahorro de batería**. Algunos fabricantes, además, cierran apps en segundo plano por su cuenta:

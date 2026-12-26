@@ -6,20 +6,25 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.zxing.BarcodeFormat
-import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.databinding.ActivityMainBinding
 import com.interconn.moto.pairing.PairingPayload
 import com.interconn.moto.service.IntercomService
@@ -27,7 +32,12 @@ import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.LastPartnerStore
 import com.interconn.moto.service.Role
-import com.interconn.moto.session.SessionState
+import com.interconn.moto.ui.PersonCard
+import com.interconn.moto.ui.ScreenModel
+import com.interconn.moto.ui.SettingsSheet
+import com.interconn.moto.ui.Stage
+import com.interconn.moto.ui.Tone
+import com.interconn.moto.ui.bindVolume
 import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -85,7 +95,12 @@ class MainActivity : AppCompatActivity() {
         }
         binding.muteButton.setOnClickListener { IntercomService.toggleMute(this) }
         binding.retryButton.setOnClickListener { IntercomService.retry(this) }
-        binding.stopButton.setOnClickListener { IntercomService.stop(this) }
+        binding.stopButton.setOnClickListener { onStopClicked() }
+        binding.settingsButton.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(SettingsSheet.TAG) == null) {
+                SettingsSheet().show(supportFragmentManager, SettingsSheet.TAG)
+            }
+        }
         binding.batteryButton.setOnClickListener { openBatterySettings() }
 
         lifecycleScope.launch {
@@ -93,6 +108,7 @@ class MainActivity : AppCompatActivity() {
                 IntercomStore.state.collect { render(it) }
             }
         }
+        bindVolume(binding.volumeSlider, binding.volumeLabel, this)
     }
 
     override fun onResume() {
@@ -104,50 +120,107 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render(ui: IntercomUiState) {
-        val active = ui.active
-        binding.statusText.text = ui.statusText()
-        binding.detailText.text = detailText(ui)
+        val m = ScreenModel.from(ui)
+        val home = m.stage == Stage.HOME
+        val session = m.stage == Stage.SESSION
 
+        renderStatus(m)
         val message = localError ?: ui.message
         binding.messageText.text = message
-        binding.messageText.visibility = if (message.isNullOrEmpty()) View.GONE else View.VISIBLE
+        binding.messageText.isVisible = !message.isNullOrEmpty()
 
-        binding.idleButtons.visibility = if (active) View.GONE else View.VISIBLE
-        binding.rejoinButton.visibility = if (lastPartner.load() != null) View.VISIBLE else View.GONE
-        binding.activeButtons.visibility = if (active) View.VISIBLE else View.GONE
-        binding.muteButton.text = getString(if (ui.userMuted) R.string.action_unmute else R.string.action_mute)
-        binding.muteButton.isEnabled = ui.session != SessionState.Failed
-        binding.retryButton.visibility = if (ui.session == SessionState.Failed) View.VISIBLE else View.GONE
+        binding.homeIntro.isVisible = home
+        binding.homeButtons.isVisible = home
+        binding.rejoinButton.isVisible = home && lastPartner.load() != null
+        renderQr(m.qr)
 
-        // QR visible mientras el anfitrión espera al invitado.
-        val qr = ui.qrPayload?.takeIf { ui.role == Role.HOST && ui.session != SessionState.Connected }
-        if (qr != null) {
-            if (qr != renderedQr) {
-                binding.qrImage.setImageBitmap(BarcodeEncoder().encodeBitmap(qr, BarcodeFormat.QR_CODE, 720, 720))
-                renderedQr = qr
-            }
-            binding.qrImage.visibility = View.VISIBLE
-            binding.qrHint.visibility = View.VISIBLE
-        } else {
-            binding.qrImage.visibility = View.GONE
-            binding.qrHint.visibility = View.GONE
+        binding.peopleCards.isVisible = session
+        binding.volumePanel.isVisible = session
+        if (session) {
+            renderPerson(m.me, binding.meMic, binding.meHeadset, binding.mePhoneBattery, binding.meHeadsetBattery)
+            renderPerson(m.peer, binding.peerMic, binding.peerHeadset, binding.peerPhoneBattery, binding.peerHeadsetBattery)
         }
+
+        binding.muteButton.isVisible = m.canMute
+        renderMute(m.muted)
+        binding.retryButton.isVisible = m.canRetry
+        binding.stopButton.isVisible = !home
+        binding.stopButton.setText(if (m.stage == Stage.PAIRING) R.string.cancel else R.string.action_stop)
     }
 
-    private fun detailText(ui: IntercomUiState): String {
-        if (!ui.active) return ""
-        val parts = mutableListOf<String>()
-        parts += if (ui.role == Role.HOST) "Anfitrión" else "Invitado"
-        parts += when (ui.route) {
-            AudioRouter.Route.LE_AUDIO -> "audífonos LE Audio"
-            AudioRouter.Route.BLUETOOTH_SCO -> "audífonos Bluetooth"
-            AudioRouter.Route.WIRED -> "audífonos con cable"
-            AudioRouter.Route.PHONE -> "sin audífonos: micrófono del teléfono"
-            null -> "audio sin enrutar"
+    private fun renderStatus(m: ScreenModel) {
+        val (icon, bg, fg) = when (m.tone) {
+            Tone.IDLE -> Triple(R.drawable.ic_intercom, R.color.idle_bg, R.color.idle_text)
+            Tone.OK -> Triple(R.drawable.ic_check, R.color.ok_bg, R.color.ok_text)
+            Tone.BUSY -> Triple(R.drawable.ic_sync, R.color.busy_bg, R.color.busy_text)
+            Tone.OFF -> Triple(R.drawable.ic_error, R.color.off_bg, R.color.off_text)
         }
-        ui.linkFrequencyMhz?.let { parts += if (it >= 5000) "Wi-Fi 5 GHz" else "Wi-Fi 2.4 GHz" }
-        if (ui.autoMuted) parts += "micrófono silenciado hasta que vuelvan los audífonos"
-        return parts.joinToString(" · ")
+        val color = getColor(fg)
+        binding.statusCard.setCardBackgroundColor(getColor(bg))
+        binding.statusIcon.setImageResource(icon)
+        binding.statusIcon.imageTintList = ColorStateList.valueOf(color)
+        // La región se anuncia al cambiar: no reescribir el mismo texto.
+        if (binding.statusText.text.toString() != m.status) binding.statusText.text = m.status
+        binding.statusText.setTextColor(color)
+        binding.detailText.text = m.detail
+        binding.detailText.setTextColor(color)
+        binding.detailText.isVisible = m.detail.isNotEmpty()
+    }
+
+    private fun renderPerson(p: PersonCard?, mic: TextView, headset: TextView, phoneBat: TextView, headsetBat: TextView) {
+        mic.text = p?.mic ?: getString(R.string.partner_unknown)
+        val icon = if (p?.micOn == true) R.drawable.ic_mic else R.drawable.ic_mic_off
+        mic.setCompoundDrawablesRelativeWithIntrinsicBounds(if (p == null) 0 else icon, 0, 0, 0)
+        listOf(headset, phoneBat, headsetBat).forEach { it.isVisible = p != null }
+        if (p == null) return
+        headset.text = p.headset
+        renderBattery(phoneBat, R.string.battery_phone, p.phoneBattery)
+        renderBattery(headsetBat, R.string.battery_headset, p.headsetBattery)
+    }
+
+    private fun renderBattery(view: TextView, label: Int, level: Int?) {
+        view.text = getString(label, ScreenModel.batteryText(level))
+        val low = ScreenModel.isLow(level)
+        view.setTypeface(null, if (low) Typeface.BOLD else Typeface.NORMAL)
+        view.setTextColor(
+            MaterialColors.getColor(
+                view,
+                if (low) androidx.appcompat.R.attr.colorError
+                else com.google.android.material.R.attr.colorOnSurfaceVariant,
+            ),
+        )
+    }
+
+    private fun renderMute(muted: Boolean) {
+        val fg = getColor(if (muted) R.color.off_text else R.color.on_brand)
+        binding.muteButton.setText(if (muted) R.string.action_unmute else R.string.action_mute)
+        binding.muteButton.setIconResource(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic)
+        binding.muteButton.backgroundTintList =
+            ColorStateList.valueOf(getColor(if (muted) R.color.off_bg else R.color.brand))
+        binding.muteButton.setTextColor(fg)
+        binding.muteButton.iconTint = ColorStateList.valueOf(fg)
+    }
+
+    private fun renderQr(qr: String?) {
+        if (qr != null && qr != renderedQr) {
+            binding.qrImage.setImageBitmap(BarcodeEncoder().encodeBitmap(qr, BarcodeFormat.QR_CODE, 720, 720))
+            renderedQr = qr
+        }
+        binding.qrImage.isVisible = qr != null
+        binding.qrHint.isVisible = qr != null
+    }
+
+    private fun onStopClicked() {
+        if (!ScreenModel.from(IntercomStore.state.value).confirmStop) {
+            IntercomService.stop(this)
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.stop_title)
+            .setMessage(R.string.stop_message)
+            .setNegativeButton(R.string.keep_talking, null)
+            .setPositiveButton(R.string.action_stop) { _, _ -> IntercomService.stop(this) }
+            .show()
     }
 
     private fun showLocalError(text: String?) {

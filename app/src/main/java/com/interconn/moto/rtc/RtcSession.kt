@@ -19,7 +19,7 @@ import org.webrtc.audio.JavaAudioDeviceModule
 /**
  * Fábrica WebRTC y módulo de audio: uno por sesión de intercom (vive lo que el servicio).
  */
-class RtcEngine(context: Context) {
+class RtcEngine(context: Context, onMicSamples: (pcm16: ByteArray, blockMs: Int) -> Unit) {
 
     val factory: PeerConnectionFactory
     private val audioDeviceModule: JavaAudioDeviceModule
@@ -32,6 +32,11 @@ class RtcEngine(context: Context) {
             // igual en todos los teléfonos. Cambiar a true para comparar con el de hardware.
             .setUseHardwareAcousticEchoCanceler(USE_HARDWARE_AUDIO_EFFECTS)
             .setUseHardwareNoiseSuppressor(USE_HARDWARE_AUDIO_EFFECTS)
+            // Llega en el hilo de captura, también con la pista silenciada.
+            .setSamplesReadyCallback { s ->
+                val frames = s.data.size / 2 / s.channelCount
+                onMicSamples(s.data, frames * 1000 / s.sampleRate)
+            }
             .setUseStereoInput(false)
             .setUseStereoOutput(false)
             .createAudioDeviceModule() as JavaAudioDeviceModule
@@ -79,6 +84,8 @@ class RtcSession(
         fun onLocalDescription(sdp: SessionDescription)
         fun onLocalCandidate(candidate: IceCandidate)
         fun onIceState(state: PeerConnection.IceConnectionState)
+        /** La pista del compañero está lista: aplicar volumen y silencio. */
+        fun onRemoteTrack()
         fun onError(message: String)
     }
 
@@ -108,7 +115,9 @@ class RtcSession(
         override fun onRemoveStream(stream: MediaStream) {}
         override fun onDataChannel(channel: DataChannel) {}
         override fun onRenegotiationNeeded() {}
-        override fun onAddTrack(receiver: RtpReceiver, streams: Array<out MediaStream>) {}
+        override fun onAddTrack(receiver: RtpReceiver, streams: Array<out MediaStream>) {
+            if (!closed) listener.onRemoteTrack()
+        }
     }
 
     init {
@@ -183,6 +192,12 @@ class RtcSession(
     fun setPlaybackEnabled(enabled: Boolean) {
         if (closed) return
         peerConnection.receivers.forEach { it.track()?.setEnabled(enabled) }
+    }
+
+    /** Volumen de la voz del compañero, en % del original. No toca el volumen del sistema. */
+    fun setPeerVolume(percent: Int) {
+        if (closed) return
+        peerConnection.receivers.forEach { (it.track() as? AudioTrack)?.setVolume(percent / 100.0) }
     }
 
     /** Bytes de audio enviados y recibidos hasta ahora (para medir el bitrate y el efecto de DTX). */

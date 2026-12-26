@@ -1,5 +1,6 @@
 package com.interconn.moto.signaling
 
+import com.interconn.moto.battery.BatteryLevels
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -13,7 +14,14 @@ sealed interface SignalingMessage {
     data class Answer(val sdp: String) : SignalingMessage
     data class Candidate(val sdpMid: String?, val sdpMLineIndex: Int, val candidate: String) : SignalingMessage
     /** Estado del compañero, para mostrarlo en la app y en la notificación. */
-    data class PeerState(val muted: Boolean, val inCall: Boolean, val noHeadset: Boolean) : SignalingMessage
+    data class PeerState(
+        val muted: Boolean,
+        val inCall: Boolean,
+        val noHeadset: Boolean,
+        /** Opcionales: null si no se conocen o si el compañero usa la v1. */
+        val phoneBattery: Int? = null,
+        val headsetBattery: Int? = null,
+    ) : SignalingMessage
     /** Fin de sesión pedido por el usuario. */
     data object Bye : SignalingMessage
 
@@ -35,6 +43,9 @@ sealed interface SignalingMessage {
                     .put("muted", msg.muted)
                     .put("inCall", msg.inCall)
                     .put("noHeadset", msg.noHeadset)
+                    // putOpt omite los null.
+                    .putOpt("phoneBat", msg.phoneBattery)
+                    .putOpt("headsetBat", msg.headsetBattery)
                 Bye -> o.put(T, "bye")
             }
             // JSONObject.toString() escapa los saltos de línea: una línea por mensaje.
@@ -58,6 +69,8 @@ sealed interface SignalingMessage {
                     muted = o.getBoolean("muted"),
                     inCall = o.getBoolean("inCall"),
                     noHeadset = o.getBoolean("noHeadset"),
+                    phoneBattery = BatteryLevels.valid(o.optInt("phoneBat", -1)),
+                    headsetBattery = BatteryLevels.valid(o.optInt("headsetBat", -1)),
                 )
                 "bye" -> Bye
                 else -> null

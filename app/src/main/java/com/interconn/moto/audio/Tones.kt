@@ -26,6 +26,21 @@ class Tones {
         generator?.startTone(ToneGenerator.TONE_PROP_ACK, 400)
     }
 
+    /** Tono grave: micrófono silenciado desde los audífonos. */
+    fun playMuted() {
+        generator?.startTone(ToneGenerator.TONE_DTMF_1, 150)
+    }
+
+    /** Tono agudo: micrófono activo de nuevo. */
+    fun playUnmuted() {
+        generator?.startTone(ToneGenerator.TONE_DTMF_D, 150)
+    }
+
+    /** Pitidos alternos: batería baja. */
+    fun playLowBattery() {
+        generator?.startTone(ToneGenerator.TONE_CDMA_ABBR_ALERT, 800)
+    }
+
     fun release() {
         generator?.release()
     }

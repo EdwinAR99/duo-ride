@@ -20,6 +20,7 @@ class SignalingMessageCodecTest {
         SignalingMessage.Candidate("0", 0, "candidate:1 1 udp 2122260223 192.168.49.1 50000 typ host"),
         SignalingMessage.Candidate(null, 1, "candidate:2 1 udp 1 10.0.0.1 1 typ host"),
         SignalingMessage.PeerState(muted = true, inCall = false, noHeadset = true),
+        SignalingMessage.PeerState(muted = false, inCall = false, noHeadset = false, phoneBattery = 80, headsetBattery = 0),
         SignalingMessage.Bye,
     )
 
@@ -32,6 +33,17 @@ class SignalingMessageCodecTest {
     fun encodesOneLinePerMessage() {
         // Los SDP llevan saltos de línea: deben quedar escapados para el protocolo por líneas.
         samples.forEach { assertFalse(SignalingMessage.encode(it).contains('\n')) }
+    }
+
+    @Test
+    fun peerStateBatteriesAreOptional() {
+        // Mensaje de la v1, sin baterías.
+        val v1 = """{"t":"state","muted":true,"inCall":false,"noHeadset":false}"""
+        assertEquals(SignalingMessage.PeerState(true, false, false), SignalingMessage.decode(v1))
+        assertEquals(false, SignalingMessage.encode(SignalingMessage.PeerState(true, false, false)).contains("Bat"))
+        // Valores fuera de rango: no disponible, sin perder el resto del estado.
+        val bad = """{"t":"state","muted":true,"inCall":false,"noHeadset":false,"phoneBat":300,"headsetBat":-1}"""
+        assertEquals(SignalingMessage.PeerState(true, false, false), SignalingMessage.decode(bad))
     }
 
     @Test

@@ -17,4 +17,26 @@
     <string name="error_invalid_qr">Ese QR no es de Intercom Moto o está dañado. Vuelve a escanear.</string>
     <string name="error_permissions">Hacen falta los permisos de micrófono y dispositivos cercanos para usar el intercom.</string>
     <string name="error_location_off">En esta versión de Android, Wi-Fi Direct necesita la ubicación activada. Actívala e inténtalo de nuevo.</string>
+    <string name="home_intro">Un teléfono crea el intercom y el otro se une escaneando su código.</string>
+    <string name="settings">Ajustes</string>
+    <string name="you">Tú</string>
+    <string name="partner">Compañero</string>
+    <string name="partner_unknown">Sin datos</string>
+    <string name="battery_phone">Teléfono: %1$s</string>
+    <string name="battery_headset">Audífonos: %1$s</string>
+    <string name="peer_volume">Volumen del compañero: %1$d %%</string>
+    <string name="cancel">Cancelar</string>
+    <string name="stop_title">¿Terminar el intercom?</string>
+    <string name="stop_message">Se cortará la conversación en los dos teléfonos.</string>
+    <string name="keep_talking">Seguir hablando</string>
+    <string name="voice_activation">Activación por voz</string>
+    <string name="voice_activation_hint">Transmite solo cuando hablas. Si el viento la activa sola, baja la sensibilidad.</string>
+    <string name="sensitivity">Sensibilidad</string>
+    <string name="sensitivity_low">Baja</string>
+    <string name="sensitivity_medium">Media</string>
+    <string name="sensitivity_high">Alta</string>
+    <string name="headset_button">Silenciar con los audífonos</string>
+    <string name="headset_button_hint">El botón de reproducir o de llamada silencia y activa tu micrófono. No todos los audífonos lo permiten.</string>
+    <string name="headset_button_warning">Durante el intercom, el botón de tus audífonos puede dejar de controlar la música.</string>
+    <string name="understood">Entendido</string>
 </resources>
