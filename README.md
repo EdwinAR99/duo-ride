@@ -112,7 +112,6 @@ La voz y la música van directamente de un teléfono al otro. La app no tiene se
 
 - Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
 - Las canciones del teléfono, el botón de los audífonos y la activación por voz están programados, pero aún no se han probado entre dos teléfonos.
-- Falta confirmar que la transmisión de audio siga con la pantalla bloqueada.
 
 ## Para desarrollar
 
