@@ -68,6 +68,25 @@ class SettingsSheet : BottomSheetDialogFragment() {
     }
 }
 
+/** Lo mismo que [bindVolume] para la música; lo usan la pantalla de sesión y la lista. */
+fun bindMusicVolume(slider: Slider, label: TextView, owner: LifecycleOwner) {
+    val store = SettingsStore.get(slider.context)
+    slider.isSaveEnabled = false
+    slider.addOnChangeListener { _, value, fromUser ->
+        if (fromUser) store.update { it.copy(musicVolume = value.roundToInt()) }
+    }
+    owner.lifecycleScope.launch {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            store.settings.collect {
+                label.text = label.context.getString(R.string.music_volume, it.musicVolume)
+                // El deslizador solo admite pasos de 5.
+                val stepped = (it.musicVolume / 5f).roundToInt() * 5f
+                if (slider.value != stepped) slider.value = stepped
+            }
+        }
+    }
+}
+
 /** Une un deslizador con el volumen guardado; lo usan la pantalla de sesión y los ajustes. */
 fun bindVolume(slider: Slider, label: TextView, owner: LifecycleOwner) {
     val store = SettingsStore.get(slider.context)

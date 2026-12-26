@@ -8,4 +8,9 @@
         <item name="colorSecondaryContainer">@color/brand_container</item>
         <item name="colorOnSecondaryContainer">@color/on_brand_container</item>
     </style>
+
+    <style name="Widget.Interconn.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+    </style>
 </resources>

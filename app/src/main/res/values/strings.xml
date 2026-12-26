@@ -17,6 +17,7 @@
     <string name="error_invalid_qr">Ese QR no es de Intercom Moto o está dañado. Vuelve a escanear.</string>
     <string name="error_permissions">Hacen falta los permisos de micrófono y dispositivos cercanos para usar el intercom.</string>
     <string name="error_location_off">En esta versión de Android, Wi-Fi Direct necesita la ubicación activada. Actívala e inténtalo de nuevo.</string>
+    <string name="home_title">Hablen sin internet</string>
     <string name="home_intro">Un teléfono crea el intercom y el otro se une escaneando su código.</string>
     <string name="settings">Ajustes</string>
     <string name="you">Tú</string>
@@ -39,4 +40,22 @@
     <string name="headset_button_hint">El botón de reproducir o de llamada silencia y activa tu micrófono. No todos los audífonos lo permiten.</string>
     <string name="headset_button_warning">Durante el intercom, el botón de tus audífonos puede dejar de controlar la música.</string>
     <string name="understood">Entendido</string>
+    <string name="music">Música compartida</string>
+    <string name="music_play">Reproducir música</string>
+    <string name="music_pause">Pausar música</string>
+    <string name="music_next">Siguiente</string>
+    <string name="music_previous">Anterior</string>
+    <string name="music_add">Añadir canciones</string>
+    <string name="music_list">Lista y volumen</string>
+    <string name="music_stop">Detener música</string>
+    <string name="music_remove">Quitar %1$s</string>
+    <string name="music_volume">Volumen de la música: %1$d %%</string>
+    <string name="stream_start">Transmitir audio</string>
+    <string name="stream_stop">Dejar de transmitir</string>
+    <string name="stream_denied">Android no permitió transmitir el audio</string>
+    <string name="music_add_short">Canciones</string>
+    <string name="music_list_short">Lista</string>
+    <string name="peer_volume_description">Volumen de la voz del compañero</string>
+    <string name="music_volume_description">Volumen de la música</string>
+    <string name="music_empty">Todavía no hay canciones.</string>
 </resources>

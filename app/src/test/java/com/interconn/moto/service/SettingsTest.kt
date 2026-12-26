@@ -19,6 +19,8 @@ class SettingsTest {
     fun volumeIsLimited() {
         assertEquals(10, IntercomSettings(peerVolume = 0).sanitized().peerVolume)
         assertEquals(200, IntercomSettings(peerVolume = 900).sanitized().peerVolume)
+        assertEquals(0, IntercomSettings(musicVolume = -5).sanitized().musicVolume)
+        assertEquals(100, IntercomSettings(musicVolume = 101).sanitized().musicVolume)
         assertEquals(150, IntercomSettings(peerVolume = 150).sanitized().peerVolume)
     }
 

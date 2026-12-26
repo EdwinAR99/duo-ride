@@ -1,6 +1,7 @@
 package com.interconn.moto.service
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,6 +10,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
+import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
@@ -17,9 +21,11 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import com.interconn.moto.MainActivity
 import com.interconn.moto.R
 import com.interconn.moto.audio.AudioRouter
@@ -35,6 +41,10 @@ import com.interconn.moto.battery.BatteryMonitor
 import com.interconn.moto.link.LinkInfo
 import com.interconn.moto.link.LocalLink
 import com.interconn.moto.link.WifiDirectLink
+import com.interconn.moto.music.MusicCommand
+import com.interconn.moto.music.MusicController
+import com.interconn.moto.music.MusicUi
+import com.interconn.moto.music.Side
 import com.interconn.moto.pairing.HostCredentials
 import com.interconn.moto.pairing.PairingPayload
 import com.interconn.moto.rtc.RtcEngine
@@ -47,6 +57,9 @@ import com.interconn.moto.signaling.SignalingClient
 import com.interconn.moto.signaling.SignalingConnection
 import com.interconn.moto.signaling.SignalingMessage
 import com.interconn.moto.signaling.SignalingServer
+import com.interconn.moto.stream.StreamCommand
+import com.interconn.moto.stream.StreamController
+import com.interconn.moto.stream.StreamUi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -81,6 +94,8 @@ class IntercomService : Service() {
     private var audioRouter: AudioRouter? = null
     private var callMonitor: CallMonitor? = null
     private var tones: Tones? = null
+    private var music: MusicController? = null
+    private var stream: StreamController? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
@@ -170,6 +185,15 @@ class IntercomService : Service() {
                 pendingMessage = null
                 dispatch(SessionEvent.Start)
             }
+            ACTION_MUSIC_TOGGLE ->
+                if (stream?.ui?.live == true) stream?.control(StreamCommand.TOGGLE) else music?.togglePlay()
+            ACTION_MUSIC_ADD -> music?.add(
+                IntentCompat.getParcelableArrayListExtra(intent, EXTRA_URIS, Uri::class.java).orEmpty(),
+            )
+            ACTION_MUSIC -> MusicCommand.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_COMMAND) }
+                ?.let { onMusicCommand(it, intent.getStringExtra(EXTRA_TRACK)) }
+            ACTION_STREAM_START -> startStream(IntentCompat.getParcelableExtra(intent, EXTRA_PROJECTION, Intent::class.java))
+            ACTION_STREAM_STOP -> stream?.stopSending()
             ACTION_STOP -> endSession(notifyPeer = true, message = null)
             else -> if (state == SessionState.Idle) stopSelf()
         }
@@ -221,6 +245,29 @@ class IntercomService : Service() {
         tones = Tones()
         engine = RtcEngine(this, ::onMicSamples)
         batteryMonitor = BatteryMonitor(this, ::onBatteryChanged).also { it.start() }
+        music = MusicController(
+            this,
+            side = if (newRole == Role.HOST) Side.HOST else Side.GUEST,
+            secret = hostCredentials?.sessionSecret ?: payload!!.sessionSecret,
+            hostAddress = { linkInfo?.hostAddress ?: guestPayload?.hostIp },
+            send = ::send,
+            onChanged = { if (state != SessionState.Idle) publish() },
+        ).also {
+            it.start()
+            it.setVolume(settings.musicVolume)
+        }
+        stream = StreamController(
+            this,
+            side = if (newRole == Role.HOST) Side.HOST else Side.GUEST,
+            secret = hostCredentials?.sessionSecret ?: payload!!.sessionSecret,
+            hostAddress = { linkInfo?.hostAddress ?: guestPayload?.hostIp },
+            send = ::send,
+            controlMusicApp = ::controlMusicApp,
+            onChanged = { if (state != SessionState.Idle) publish() },
+        ).also {
+            it.start()
+            it.setVolume(settings.musicVolume)
+        }
         audioRouter = AudioRouter(this, routeListener).also { it.start() }
         callMonitor = CallMonitor(this) { onInCallChanged(it) }.also { it.start() }
         link = WifiDirectLink(this).also { it.listener = linkListener }
@@ -244,6 +291,67 @@ class IntercomService : Service() {
         if (notifyPeer) send(SignalingMessage.Bye)
         pendingMessage = message
         dispatch(SessionEvent.Stop)
+    }
+
+    /** Siguiente y anterior sin canción concreta controlan lo que esté sonando: transmisión o archivos. */
+    private fun onMusicCommand(command: MusicCommand, trackId: String?) {
+        val live = when (command) {
+            MusicCommand.NEXT -> StreamCommand.NEXT
+            MusicCommand.PREVIOUS -> StreamCommand.PREVIOUS
+            else -> null
+        }
+        if (live != null && trackId == null && stream?.ui?.live == true) stream?.control(live)
+        else music?.command(command, trackId)
+    }
+
+    /** Envía la tecla multimedia a la app de música de este teléfono, como harían unos audífonos. */
+    private fun controlMusicApp(command: StreamCommand) {
+        Log.i(TAG, "Control de la app de música: $command")
+        val code = when (command) {
+            StreamCommand.TOGGLE -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            StreamCommand.NEXT -> KeyEvent.KEYCODE_MEDIA_NEXT
+            StreamCommand.PREVIOUS -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+        }
+        // Con "Silenciar con los audífonos" activo, la tecla volvería a esta app: apartarse un momento.
+        headsetButton?.stop()
+        headsetButton = null
+        val audio = getSystemService(AudioManager::class.java)
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        main.removeCallbacks(restoreHeadsetButton)
+        main.postDelayed(restoreHeadsetButton, RESTORE_BUTTON_MS)
+    }
+
+    private val restoreHeadsetButton = Runnable { updateHeadsetButton() }
+
+    /** [permission] es la respuesta al aviso de captura del sistema, válida para una sola vez. */
+    private fun startStream(permission: Intent?) {
+        val s = stream ?: return
+        if (permission == null || !s.canStart()) return
+        try {
+            // Android 14+: el tipo "mediaProjection" tiene que estar activo antes de pedir la captura.
+            // Se queda hasta terminar la sesión (design.md de transmitir-audio, D6).
+            ServiceCompat.startForeground(
+                this, NOTIFICATION_ID, buildNotification(IntercomStore.state.value),
+                if (Build.VERSION.SDK_INT >= 30) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                } else {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                },
+            )
+            val projection = getSystemService(MediaProjectionManager::class.java)
+                .getMediaProjection(Activity.RESULT_OK, permission)
+            if (projection == null) {
+                s.fail(getString(R.string.stream_denied))
+                return
+            }
+            if (music?.ui?.state?.playing == true) music?.command(MusicCommand.PAUSE)
+            s.startSending(projection)
+        } catch (e: RuntimeException) {
+            // SecurityException o ForegroundServiceStartNotAllowedException: la voz sigue igual.
+            Log.w(TAG, "No se pudo empezar a transmitir", e)
+            s.fail(getString(R.string.stream_denied))
+        }
     }
 
     // ------------------------------------------------------------------ máquina de estados
@@ -339,6 +447,8 @@ class IntercomService : Service() {
                         // para que la oferta del anfitrión no llegue antes que la sesión.
                         dispatch(SessionEvent.SignalingReady)
                         sendPeerState()
+                        music?.onPeerConnected()
+                        stream?.onPeerConnected()
                         result.connection.start(connectionListener)
                     }
                     SignalingClient.Result.Rejected -> endSession(
@@ -416,6 +526,8 @@ class IntercomService : Service() {
         if (role == Role.HOST) server?.dropCurrent() else connection?.close()
         connection = null
         peer = null
+        music?.onPeerDisconnected()
+        stream?.onPeerDisconnected()
     }
 
     private fun releaseAll() {
@@ -436,6 +548,10 @@ class IntercomService : Service() {
         server = null
         link?.stop()
         link = null
+        music?.release()
+        music = null
+        stream?.release()
+        stream = null
         engine?.dispose()
         engine = null
         audioRouter?.stop()
@@ -473,6 +589,8 @@ class IntercomService : Service() {
                 noHeadset = audioRouter?.route?.isHeadset == false,
                 phoneBattery = batteryMonitor?.levels?.phone,
                 headsetBattery = batteryMonitor?.levels?.headset,
+                music = true,
+                stream = true,
             ),
         )
     }
@@ -484,6 +602,8 @@ class IntercomService : Service() {
             is SignalingMessage.Candidate ->
                 rtc?.onRemoteCandidate(IceCandidate(message.sdpMid, message.sdpMLineIndex, message.candidate))
             is SignalingMessage.PeerState -> {
+                music?.onPeerSupports(message.music)
+                stream?.onPeerSupports(message.stream)
                 peer = PeerStatus(
                     message.muted, message.inCall, message.noHeadset,
                     BatteryLevels(message.phoneBattery, message.headsetBattery),
@@ -491,6 +611,8 @@ class IntercomService : Service() {
                 publish()
             }
             SignalingMessage.Bye -> endSession(notifyPeer = false, message = "El compañero terminó la sesión.")
+            is SignalingMessage.Music -> music?.onMessage(message) ?: Unit
+            is SignalingMessage.Stream -> stream?.onMessage(message) ?: Unit
             is SignalingMessage.Hello, SignalingMessage.Welcome -> Unit
         }
     }
@@ -504,6 +626,8 @@ class IntercomService : Service() {
             main.post {
                 if (connection === this@IntercomService.connection) {
                     this@IntercomService.connection = null
+                    music?.onPeerDisconnected()
+                    stream?.onPeerDisconnected()
                     dispatch(SessionEvent.SignalingLost)
                 }
             }
@@ -517,6 +641,8 @@ class IntercomService : Service() {
                 this@IntercomService.connection = connection
                 dispatch(SessionEvent.SignalingReady)
                 sendPeerState()
+                music?.onPeerConnected()
+                stream?.onPeerConnected()
             }
         }
 
@@ -582,6 +708,8 @@ class IntercomService : Service() {
         voiceGate.sensitivity = new.sensitivity
         voiceActivation = new.voiceActivation
         updateHeadsetButton()
+        music?.setVolume(new.musicVolume)
+        stream?.setVolume(new.musicVolume)
         applyMedia()
         if (state != SessionState.Idle) publish()
     }
@@ -640,6 +768,8 @@ class IntercomService : Service() {
     private fun onInCallChanged(nowInCall: Boolean) {
         inCall = nowInCall
         if (!nowInCall) callEndedMs = SystemClock.elapsedRealtime()
+        music?.setInCall(nowInCall)
+        stream?.setInCall(nowInCall)
         applyMedia()
         // La llamada cambia el modo y el dispositivo de audio: recuperarlos al colgar.
         if (!nowInCall) audioRouter?.reapply()
@@ -691,12 +821,17 @@ class IntercomService : Service() {
             battery = batteryMonitor?.levels ?: BatteryLevels(),
             voiceActivation = settings.voiceActivation,
             voiceDetected = voiceDetected,
+            music = music?.ui ?: MusicUi(),
+            stream = stream?.ui ?: StreamUi(),
             linkFrequencyMhz = linkInfo?.frequencyMhz,
             message = pendingMessage,
         )
         IntercomStore.update { ui }
         // La voz y las baterías cambian a menudo: no renovar la notificación si se vería igual.
-        val shown = Triple(ui.statusText(), ui.userMuted, ui.session == SessionState.Failed)
+        val shown = listOf(
+            ui.statusText(), ui.userMuted, ui.session == SessionState.Failed,
+            ui.music.state.tracks.isEmpty(), ui.music.state.playing, ui.stream.sending,
+        )
         if (shown == shownNotification) return
         shownNotification = shown
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -728,6 +863,16 @@ class IntercomService : Service() {
                 serviceIntent(ACTION_TOGGLE_MUTE, 2),
             )
         }
+        // Solo caben tres acciones: mientras se transmite, detenerla sustituye a la música por archivos.
+        if (ui.stream.sending) {
+            builder.addAction(0, getString(R.string.stream_stop), serviceIntent(ACTION_STREAM_STOP, 5))
+        } else if (ui.music.state.tracks.isNotEmpty()) {
+            builder.addAction(
+                0,
+                getString(if (ui.music.state.playing) R.string.music_pause else R.string.music_play),
+                serviceIntent(ACTION_MUSIC_TOGGLE, 4),
+            )
+        }
         builder.addAction(0, getString(R.string.action_stop), serviceIntent(ACTION_STOP, 3))
         return builder.build()
     }
@@ -751,6 +896,7 @@ class IntercomService : Service() {
         private const val CHANNEL_ID = "intercom"
         private const val NOTIFICATION_ID = 1
         private const val STATS_INTERVAL_MS = 10_000L
+        private const val RESTORE_BUTTON_MS = 1_000L
 
         private const val ACTION_HOST = "com.interconn.moto.HOST"
         private const val ACTION_JOIN = "com.interconn.moto.JOIN"
@@ -758,6 +904,15 @@ class IntercomService : Service() {
         private const val ACTION_RETRY = "com.interconn.moto.RETRY"
         private const val ACTION_STOP = "com.interconn.moto.STOP"
         private const val EXTRA_PAYLOAD = "payload"
+        private const val ACTION_MUSIC = "com.interconn.moto.MUSIC"
+        private const val ACTION_MUSIC_TOGGLE = "com.interconn.moto.MUSIC_TOGGLE"
+        private const val ACTION_MUSIC_ADD = "com.interconn.moto.MUSIC_ADD"
+        private const val ACTION_STREAM_START = "com.interconn.moto.STREAM_START"
+        private const val ACTION_STREAM_STOP = "com.interconn.moto.STREAM_STOP"
+        private const val EXTRA_PROJECTION = "projection"
+        private const val EXTRA_COMMAND = "command"
+        private const val EXTRA_TRACK = "track"
+        private const val EXTRA_URIS = "uris"
 
         fun startHost(context: Context) = startFg(context, Intent(context, IntercomService::class.java).setAction(ACTION_HOST))
 
@@ -765,6 +920,26 @@ class IntercomService : Service() {
             context,
             Intent(context, IntercomService::class.java).setAction(ACTION_JOIN).putExtra(EXTRA_PAYLOAD, payload.encode()),
         )
+
+        fun toggleMusic(context: Context) = context.startService(Intent(context, IntercomService::class.java).setAction(ACTION_MUSIC_TOGGLE))
+
+        fun addMusic(context: Context, uris: List<Uri>) = context.startService(
+            Intent(context, IntercomService::class.java).setAction(ACTION_MUSIC_ADD)
+                .putParcelableArrayListExtra(EXTRA_URIS, ArrayList(uris)),
+        )
+
+        fun music(context: Context, command: MusicCommand, trackId: String? = null) = context.startService(
+            Intent(context, IntercomService::class.java).setAction(ACTION_MUSIC)
+                .putExtra(EXTRA_COMMAND, command.name).putExtra(EXTRA_TRACK, trackId),
+        )
+
+        /** [permission]: datos que devuelve el aviso de captura del sistema. */
+        fun startStream(context: Context, permission: Intent) = context.startService(
+            Intent(context, IntercomService::class.java).setAction(ACTION_STREAM_START)
+                .putExtra(EXTRA_PROJECTION, permission),
+        )
+
+        fun stopStream(context: Context) = context.startService(Intent(context, IntercomService::class.java).setAction(ACTION_STREAM_STOP))
 
         fun toggleMute(context: Context) = context.startService(Intent(context, IntercomService::class.java).setAction(ACTION_TOGGLE_MUTE))
         fun retry(context: Context) = context.startService(Intent(context, IntercomService::class.java).setAction(ACTION_RETRY))

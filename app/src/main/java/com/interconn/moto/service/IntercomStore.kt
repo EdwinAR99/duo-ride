@@ -3,8 +3,10 @@ package com.interconn.moto.service
 import android.content.Context
 import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.battery.BatteryLevels
+import com.interconn.moto.music.MusicUi
 import com.interconn.moto.pairing.PairingPayload
 import com.interconn.moto.session.SessionState
+import com.interconn.moto.stream.StreamUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,6 +39,8 @@ data class IntercomUiState(
     val voiceActivation: Boolean = false,
     /** Con activación por voz: se está detectando voz y transmitiendo. */
     val voiceDetected: Boolean = false,
+    val music: MusicUi = MusicUi(),
+    val stream: StreamUi = StreamUi(),
     /** Frecuencia del grupo Wi-Fi Direct, si el sistema la da. */
     val linkFrequencyMhz: Int? = null,
     /** Último error o aviso para el usuario (también tras terminar la sesión). */

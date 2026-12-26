@@ -2,9 +2,11 @@ package com.interconn.moto.ui
 
 import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.battery.BatteryLevels
+import com.interconn.moto.music.MusicUi
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.Role
 import com.interconn.moto.session.SessionState
+import com.interconn.moto.stream.StreamUi
 
 enum class Stage { HOME, PAIRING, SESSION }
 
@@ -19,6 +21,83 @@ data class PersonCard(
     val headsetBattery: Int?,
 )
 
+data class MusicCard(
+    val title: String,
+    val subtitle: String,
+    /** Se pueden añadir canciones. */
+    val canAdd: Boolean,
+    val canControl: Boolean,
+    val playing: Boolean,
+    /** Copia en curso de la canción actual (0-100), o null. */
+    val copyPercent: Int?,
+) {
+    companion object {
+        fun from(music: MusicUi, connected: Boolean): MusicCard {
+            val s = music.state
+            val current = s.current
+            val supported = music.peerSupports == true
+            val copying = music.copyPercent.takeIf { current != null && music.copyingId == current.id }
+            val subtitle = when {
+                connected && music.peerSupports == false -> "Tu compañero debe actualizar la app para compartir música"
+                music.notice != null -> music.notice
+                current == null -> "Elige canciones o audios de tu teléfono"
+                current.error != null -> current.error
+                s.playing && s.held -> "En pausa por una llamada"
+                s.running -> "Sonando"
+                copying != null -> "Copiando al otro teléfono: $copying %"
+                s.playing -> "Preparando la canción…"
+                else -> "En pausa"
+            }
+            return MusicCard(
+                title = current?.title ?: "Música compartida",
+                subtitle = subtitle,
+                canAdd = connected && supported,
+                canControl = current != null && (supported || !connected),
+                playing = s.playing,
+                copyPercent = copying,
+            )
+        }
+
+        /** Mientras se transmite, la tarjeta controla la app de música del teléfono que transmite. */
+        fun live(s: StreamUi, connected: Boolean) = MusicCard(
+            title = if (s.sending) "Transmitiendo tu audio" else "Música de tu compañero",
+            subtitle = StreamCard.from(s, connected).status,
+            canAdd = false,
+            canControl = s.sending || connected,
+            playing = s.playing,
+            copyPercent = null,
+        )
+
+        fun trackStatus(track: com.interconn.moto.music.Track, music: MusicUi): String = when {
+            track.error != null -> track.error
+            music.copyingId == track.id -> "Copiando: ${music.copyPercent} %"
+            track.id == music.state.currentId && music.state.running -> "Sonando"
+            track.hostHas && track.guestHas -> "Lista en los dos"
+            else -> "Pendiente de copiar"
+        }
+    }
+}
+
+data class StreamCard(val status: String, val sending: Boolean, val enabled: Boolean) {
+    companion object {
+        fun from(s: StreamUi, connected: Boolean) = StreamCard(
+            status = when {
+                s.sending && !connected -> "Transmisión en espera: reconectando"
+                s.sending && s.silent -> "No llega sonido. Pon música; si ya suena, esa app no permite transmitirla"
+                s.sending && !s.linked -> "Conectando el audio con tu compañero…"
+                s.live && s.linked && !s.playing -> "En pausa: no llega sonido"
+                s.sending -> "Tu compañero oye lo que suena en este teléfono"
+                s.receiving -> if (s.linked) "Sonando en directo" else "Conectando con la música de tu compañero…"
+                connected && s.peerSupports == false -> "Tu compañero debe actualizar la app para transmitir"
+                s.notice != null -> s.notice
+                else -> "Comparte lo que suena en YouTube Music u otra app"
+            },
+            sending = s.sending,
+            enabled = s.sending || (connected && s.peerSupports == true && !s.receiving),
+        )
+    }
+}
+
 /** Lo que se ve en pantalla, calculado a partir del estado del servicio. Sin Android: se prueba en el PC. */
 data class ScreenModel(
     val stage: Stage,
@@ -32,6 +111,8 @@ data class ScreenModel(
     val canMute: Boolean,
     val canRetry: Boolean,
     val confirmStop: Boolean,
+    val music: MusicCard,
+    val stream: StreamCard,
 ) {
     companion object {
         fun from(ui: IntercomUiState): ScreenModel {
@@ -73,6 +154,9 @@ data class ScreenModel(
                 canMute = stage == Stage.SESSION && s != SessionState.Failed,
                 canRetry = s == SessionState.Failed,
                 confirmStop = s == SessionState.Connected || (stage == Stage.SESSION && s != SessionState.Failed),
+                music = if (ui.stream.live) MusicCard.live(ui.stream, connected = s == SessionState.Connected)
+                else MusicCard.from(ui.music, connected = s == SessionState.Connected),
+                stream = StreamCard.from(ui.stream, connected = s == SessionState.Connected),
             )
         }
 

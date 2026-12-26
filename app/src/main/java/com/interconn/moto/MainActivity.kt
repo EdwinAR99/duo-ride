@@ -8,11 +8,16 @@ import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.media.AudioManager
+import android.media.projection.MediaProjectionConfig
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,21 +27,28 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.zxing.BarcodeFormat
 import com.interconn.moto.databinding.ActivityMainBinding
+import com.interconn.moto.music.MusicCommand
+import com.interconn.moto.music.MusicController
 import com.interconn.moto.pairing.PairingPayload
 import com.interconn.moto.service.IntercomService
 import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.LastPartnerStore
 import com.interconn.moto.service.Role
+import com.interconn.moto.ui.MusicCard
+import com.interconn.moto.ui.MusicSheet
 import com.interconn.moto.ui.PersonCard
 import com.interconn.moto.ui.ScreenModel
 import com.interconn.moto.ui.SettingsSheet
 import com.interconn.moto.ui.Stage
+import com.interconn.moto.ui.StreamCard
 import com.interconn.moto.ui.Tone
+import com.interconn.moto.ui.bindMusicVolume
 import com.interconn.moto.ui.bindVolume
 import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanContract
@@ -77,11 +89,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val musicPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty() && IntercomStore.state.value.active) IntercomService.addMusic(this, uris)
+    }
+
+    private val streamPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        if (result.resultCode == RESULT_OK && data != null && IntercomStore.state.value.active) {
+            IntercomService.startStream(this, data)
+        }
+    }
+
+    private val progressTicker = object : Runnable {
+        override fun run() {
+            renderMusicProgress(IntercomStore.state.value)
+            binding.root.postDelayed(this, 1_000)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 12+: colores tomados del fondo de pantalla (Material You).
+        DynamicColors.applyToActivityIfAvailable(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         lastPartner = LastPartnerStore(this)
+        if (!IntercomStore.state.value.active) MusicController.cleanUp(this)
 
         binding.hostButton.setOnClickListener {
             withPermissions { IntercomService.startHost(this) }
@@ -96,6 +129,19 @@ class MainActivity : AppCompatActivity() {
         binding.muteButton.setOnClickListener { IntercomService.toggleMute(this) }
         binding.retryButton.setOnClickListener { IntercomService.retry(this) }
         binding.stopButton.setOnClickListener { onStopClicked() }
+        binding.musicAdd.setOnClickListener { musicPicker.launch(arrayOf("audio/*")) }
+        binding.musicPlay.setOnClickListener { IntercomService.toggleMusic(this) }
+        binding.musicNext.setOnClickListener { IntercomService.music(this, MusicCommand.NEXT) }
+        binding.musicPrevious.setOnClickListener { IntercomService.music(this, MusicCommand.PREVIOUS) }
+        binding.streamButton.setOnClickListener {
+            if (IntercomStore.state.value.stream.sending) IntercomService.stopStream(this)
+            else streamPermission.launch(captureIntent())
+        }
+        binding.musicList.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(MusicSheet.TAG) == null) {
+                MusicSheet().show(supportFragmentManager, MusicSheet.TAG)
+            }
+        }
         binding.settingsButton.setOnClickListener {
             if (supportFragmentManager.findFragmentByTag(SettingsSheet.TAG) == null) {
                 SettingsSheet().show(supportFragmentManager, SettingsSheet.TAG)
@@ -109,10 +155,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
         bindVolume(binding.volumeSlider, binding.volumeLabel, this)
+        bindMusicVolume(binding.musicVolumeSlider, binding.musicVolumeLabel, this)
+    }
+
+    /** En sesión, Android aplica las teclas de volumen solo a la voz: aquí se aplican también a la música. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val direction = when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> AudioManager.ADJUST_RAISE
+            KeyEvent.KEYCODE_VOLUME_DOWN -> AudioManager.ADJUST_LOWER
+            else -> null
+        }
+        val ui = IntercomStore.state.value
+        if (direction != null && ui.active && (ui.stream.live || ui.music.state.running)) {
+            getSystemService(AudioManager::class.java)
+                .adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onPause() {
+        binding.root.removeCallbacks(progressTicker)
+        super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        binding.root.post(progressTicker)
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         binding.batteryCard.visibility =
             if (pm.isIgnoringBatteryOptimizations(packageName)) View.GONE else View.VISIBLE
@@ -136,6 +204,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.peopleCards.isVisible = session
         binding.volumePanel.isVisible = session
+        binding.musicCard.isVisible = session
+        renderMusic(m.music, ui)
+        renderStream(m.stream, live = ui.stream.live)
         if (session) {
             renderPerson(m.me, binding.meMic, binding.meHeadset, binding.mePhoneBattery, binding.meHeadsetBattery)
             renderPerson(m.peer, binding.peerMic, binding.peerHeadset, binding.peerPhoneBattery, binding.peerHeadsetBattery)
@@ -191,12 +262,64 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun renderMusic(m: MusicCard, ui: IntercomUiState) {
+        binding.musicTitle.text = m.title
+        // La región se anuncia al cambiar: no reescribir el mismo texto.
+        if (binding.musicSubtitle.text.toString() != m.subtitle) binding.musicSubtitle.text = m.subtitle
+        binding.musicAdd.isEnabled = m.canAdd
+        for (b in listOf(binding.musicPlay, binding.musicNext, binding.musicPrevious)) b.isEnabled = m.canControl
+        binding.musicPlay.setIconResource(if (m.playing) R.drawable.ic_pause else R.drawable.ic_play)
+        binding.musicPlay.contentDescription = getString(if (m.playing) R.string.music_pause else R.string.music_play)
+        renderMusicProgress(ui)
+    }
+
+    private fun renderStream(m: StreamCard, live: Boolean) {
+        // En directo, el estado ya está en el subtítulo de la tarjeta.
+        binding.streamStatus.isVisible = !live
+        if (binding.streamStatus.text.toString() != m.status) binding.streamStatus.text = m.status
+        binding.streamButton.setText(if (m.sending) R.string.stream_stop else R.string.stream_start)
+        // Mientras se recibe no se puede transmitir: dejar sitio al volumen.
+        binding.streamButton.isVisible = !live || m.sending
+        binding.streamButton.isEnabled = m.enabled
+    }
+
+    /** Android 14+ ofrece compartir una sola app; aquí interesa todo el teléfono, para cambiar de app. */
+    private fun captureIntent(): Intent {
+        val manager = getSystemService(MediaProjectionManager::class.java)
+        return if (Build.VERSION.SDK_INT >= 34) {
+            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+        } else {
+            manager.createScreenCaptureIntent()
+        }
+    }
+
+    /** Copia en curso o, si no, avance de la canción. */
+    private fun renderMusicProgress(ui: IntercomUiState) {
+        val copy = ScreenModel.from(ui).music.copyPercent
+        val music = ui.music
+        val elapsed = if (music.state.running) maxOf(0, SystemClock.elapsedRealtime() - music.positionAtMs) else 0
+        binding.musicProgress.progress = when {
+            copy != null -> copy * 10
+            music.durationMs > 0 -> ((music.positionMs + elapsed) * 1000 / music.durationMs).toInt().coerceIn(0, 1000)
+            else -> 0
+        }
+        binding.musicProgress.isVisible = music.state.current != null && !ui.stream.live
+    }
+
     private fun renderMute(muted: Boolean) {
-        val fg = getColor(if (muted) R.color.off_text else R.color.on_brand)
+        val button = binding.muteButton
+        val fg = MaterialColors.getColor(
+            button,
+            if (muted) com.google.android.material.R.attr.colorOnErrorContainer
+            else com.google.android.material.R.attr.colorOnPrimary,
+        )
+        val bg = MaterialColors.getColor(
+            button,
+            if (muted) com.google.android.material.R.attr.colorErrorContainer else androidx.appcompat.R.attr.colorPrimary,
+        )
         binding.muteButton.setText(if (muted) R.string.action_unmute else R.string.action_mute)
         binding.muteButton.setIconResource(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic)
-        binding.muteButton.backgroundTintList =
-            ColorStateList.valueOf(getColor(if (muted) R.color.off_bg else R.color.brand))
+        button.backgroundTintList = ColorStateList.valueOf(bg)
         binding.muteButton.setTextColor(fg)
         binding.muteButton.iconTint = ColorStateList.valueOf(fg)
     }

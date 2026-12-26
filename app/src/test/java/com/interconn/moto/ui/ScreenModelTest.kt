@@ -1,6 +1,9 @@
 package com.interconn.moto.ui
 
 import com.interconn.moto.battery.BatteryLevels
+import com.interconn.moto.music.MusicState
+import com.interconn.moto.music.MusicUi
+import com.interconn.moto.music.Track
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.PeerStatus
 import com.interconn.moto.service.Role
@@ -66,6 +69,38 @@ class ScreenModelTest {
         assertTrue(ScreenModel.isLow(15))
         assertFalse(ScreenModel.isLow(16))
         assertFalse(ScreenModel.isLow(null))
+    }
+
+    @Test
+    fun musicCardStates() {
+        fun card(ui: MusicUi, on: Boolean = true) = MusicCard.from(ui, on)
+        val ready = MusicState(tracks = listOf(Track("a", "Canción", 1, true, true)), currentId = "a")
+        val base = MusicUi(state = ready, peerSupports = true)
+
+        val empty = card(MusicUi(peerSupports = true))
+        assertTrue(empty.canAdd)
+        assertFalse(empty.canControl)
+
+        val old = card(MusicUi(peerSupports = false))
+        assertFalse(old.canAdd)
+        assertTrue(old.subtitle.contains("actualizar"))
+
+        assertEquals("En pausa", card(base).subtitle)
+        assertEquals("Sonando", card(base.copy(state = ready.copy(playing = true, running = true))).subtitle)
+        assertEquals("En pausa por una llamada", card(base.copy(state = ready.copy(playing = true, held = true))).subtitle)
+
+        val copying = card(base.copy(state = ready.copy(playing = true), copyingId = "a", copyPercent = 45))
+        assertEquals("Copiando al otro teléfono: 45 %", copying.subtitle)
+        assertEquals(45, copying.copyPercent)
+        assertNull(card(base.copy(copyingId = "otra", copyPercent = 45)).copyPercent)
+
+        val broken = ready.copy(tracks = listOf(Track("a", "Canción", 1, error = "No se puede reproducir")))
+        assertEquals("No se puede reproducir", card(base.copy(state = broken)).subtitle)
+
+        // Con el enlace caído se puede controlar, pero no añadir.
+        val offline = card(base, on = false)
+        assertTrue(offline.canControl)
+        assertFalse(offline.canAdd)
     }
 
     @Test

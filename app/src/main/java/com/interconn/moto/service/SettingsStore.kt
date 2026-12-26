@@ -14,9 +14,14 @@ data class IntercomSettings(
     val voiceActivation: Boolean = false,
     val sensitivity: VoiceGate.Sensitivity = VoiceGate.Sensitivity.MEDIUM,
     val headsetButton: Boolean = false,
+    /** Volumen de la música compartida, en %. */
+    val musicVolume: Int = 100,
 ) {
     /** Lleva a un valor válido lo que venga de fuera (disco o pantalla). */
-    fun sanitized() = copy(peerVolume = peerVolume.coerceIn(MIN_VOLUME, MAX_VOLUME))
+    fun sanitized() = copy(
+        peerVolume = peerVolume.coerceIn(MIN_VOLUME, MAX_VOLUME),
+        musicVolume = musicVolume.coerceIn(0, 100),
+    )
 
     companion object {
         const val MIN_VOLUME = 10
@@ -42,6 +47,7 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
             .putBoolean(VOICE, new.voiceActivation)
             .putString(SENSITIVITY, new.sensitivity.name)
             .putBoolean(BUTTON, new.headsetButton)
+            .putInt(MUSIC, new.musicVolume)
             .apply()
     }
 
@@ -50,6 +56,7 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
         voiceActivation = prefs.getBoolean(VOICE, false),
         sensitivity = IntercomSettings.parseSensitivity(prefs.getString(SENSITIVITY, null)),
         headsetButton = prefs.getBoolean(BUTTON, false),
+        musicVolume = prefs.getInt(MUSIC, 100),
     ).sanitized()
 
     companion object {
@@ -57,6 +64,7 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
         private const val VOICE = "voice_activation"
         private const val SENSITIVITY = "sensitivity"
         private const val BUTTON = "headset_button"
+        private const val MUSIC = "music_volume"
 
         @Volatile private var instance: SettingsStore? = null
 

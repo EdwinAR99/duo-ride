@@ -45,6 +45,29 @@ Se abren con el icono de arriba a la derecha, con o sin sesión, y se recuerdan 
 
 La pantalla muestra la batería de los teléfonos y audífonos de ambos, y suena un aviso cuando una de las tuyas baja al 15 %. Android no ofrece a las apps una forma oficial de leer la batería de los audífonos: si no se puede, aparece "no disponible".
 
+## Música compartida
+
+Con el intercom conectado, pulsa **+** en la tarjeta de música y elige canciones o audios de tu teléfono. La app los copia al otro por el enlace local, sin gastar datos, y suenan a la vez en los dos.
+
+- Cualquiera puede reproducir, pausar, cambiar o quitar canciones. Reproducir y pausar también están en la notificación.
+- El volumen de la música es propio de cada teléfono: se cambia en el botón de lista.
+- Una llamada pausa la música en ambos. Si se corta el enlace, sigue sonando.
+- Hasta 50 archivos de 200 MB cada uno. Las copias se borran al terminar la sesión.
+- Solo sirve para archivos de audio normales (MP3, M4A...). Para YouTube Music, ver la sección siguiente.
+- Con audífonos Bluetooth clásicos suena en calidad de llamada (ver Limitaciones).
+- Los dos teléfonos necesitan la versión 0.3.0 o posterior.
+
+## Transmitir el audio (YouTube Music y otras apps)
+
+Con el intercom conectado, pulsa **Transmitir audio**, acepta el aviso de Android y pon música en tu app. Tu compañero la oye en directo, con un pequeño retraso. Solo necesita internet el teléfono que transmite.
+
+- Android pide permiso cada vez y muestra un aviso de captura de pantalla. La app solo usa el audio, no la imagen.
+- Se transmite todo el audio multimedia del teléfono, también el de vídeos. No se transmiten llamadas ni notificaciones.
+- Algunas apps o canciones no permiten la captura. Si no llega sonido, la app avisa.
+- Transmite un solo teléfono a la vez. Los botones de anterior, reproducir y siguiente controlan su app de música desde cualquiera de los dos (con la 0.5.0 en ambos).
+- El volumen de la música está en la pantalla principal. Con la app abierta, las teclas de volumen cambian la voz y la música a la vez.
+- Los dos teléfonos necesitan la versión 0.4.0 o posterior.
+
 ## Ahorro de batería
 
 Si la app sale con un aviso naranja, pulsa **Excluir del ahorro de batería**. Algunos fabricantes, además, cierran apps en segundo plano por su cuenta:
