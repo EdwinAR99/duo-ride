@@ -37,7 +37,7 @@ El anfitrión escucha en un puerto fijo de su IP de grupo (que va en el QR). El 
 ### D3. Audio: WebRTC (`io.getstream:stream-webrtc-android`) con una sola pista de audio
 - `iceServers` vacío: solo candidatos *host* de la interfaz P2P, sin STUN ni TURN.
 - Opus mono, ~16-24 kbps, `usedtx=1`, `ptime` de 40 ms si la pila lo respeta. El canal HFP no reproduce más de 16 kHz, así que más bitrate solo gasta batería.
-- AEC, NS y AGC de WebRTC activados por defecto. Se compararán con el procesado de hardware (`VOICE_COMMUNICATION`) en la prueba de campo.
+- AEC, NS y AGC de WebRTC activados por defecto.
 - Silenciar = `audioTrack.setEnabled(false)` y avisar al compañero por el canal de señalización. La PeerConnection sigue abierta, así que la respuesta es inmediata.
 - **Alternativa**: UDP crudo + Opus + AudioRecord/AudioTrack propios. Menos dependencias, pero habría que reimplementar el jitter buffer, la ocultación de pérdidas y la AEC. No compensa.
 
@@ -74,13 +74,13 @@ El QR codifica `{v, ssid, passphrase, hostIp, port, sessionSecret}` en JSON comp
 
 ## Risks / Trade-offs
 
-- [Wi-Fi Direct se comporta de forma distinta según el fabricante (grupos persistentes, diálogos de confirmación, banda ignorada)] → La interfaz de enlace local permite cambiar a LocalOnlyHotspot. La Fase 1 de tareas valida el enlace en los dos teléfonos reales antes de construir más.
-- [El micrófono de los audífonos capta demasiado viento dentro del casco] → Prueba de campo antes de programar (tarea 0). Si falla, la mitigación está fuera del software: espuma antiviento, audífonos con mejor ENC o un mic con cable de casco.
+- [Wi-Fi Direct se comporta de forma distinta según el fabricante (grupos persistentes, diálogos de confirmación, banda ignorada)] → La interfaz de enlace local permite cambiar a LocalOnlyHotspot.
+- [El micrófono de los audífonos capta demasiado viento dentro del casco] → Riesgo aceptado. La mitigación está fuera del software: espuma antiviento, audífonos con mejor ENC o un mic con cable de casco.
 - [La música en HFP suena mal] → Es una limitación aceptada y conocida (ver proposal). Se recomienda LE Audio si el equipo lo admite.
 - [Los audífonos se quedan sin batería a mitad del viaje] → link-recovery mantiene la sesión. Si da tiempo, la app muestra la batería de los audífonos.
 - [Algunos fabricantes (Xiaomi, Samsung…) matan servicios en primer plano] → Asistente de exclusión de batería, más instrucciones manuales por fabricante en el README.
 - [El enrutamiento SCO varía entre versiones de Android] → Las rutas de código distintas para Android 12+ y para versiones anteriores se prueban en los dos teléfonos concretos.
-- [Coexistencia con 2.4 GHz si el teléfono no admite Wi-Fi Direct en 5 GHz] → Se acepta. Se mide en la Fase 1 si causa cortes audibles.
+- [Coexistencia con 2.4 GHz si el teléfono no admite Wi-Fi Direct en 5 GHz] → Se acepta.
 
 ## Migration Plan
 

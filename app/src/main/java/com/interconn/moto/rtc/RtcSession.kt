@@ -8,6 +8,7 @@ import org.webrtc.DataChannel
 import org.webrtc.IceCandidate
 import org.webrtc.MediaConstraints
 import org.webrtc.MediaStream
+import org.webrtc.NetworkMonitorAutoDetect
 import org.webrtc.PeerConnection
 import org.webrtc.PeerConnectionFactory
 import org.webrtc.RtpReceiver
@@ -52,6 +53,9 @@ class RtcEngine(context: Context) {
             if (initialized) return
             synchronized(this) {
                 if (initialized) return
+                // Sin esto WebRTC descarta la interfaz Wi-Fi Direct (Android no la expone como red)
+                // y no hay candidatos ICE. Tiene que ir antes de crear la primera PeerConnection.
+                NetworkMonitorAutoDetect.setIncludeWifiDirect(true)
                 PeerConnectionFactory.initialize(
                     PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions(),
                 )
