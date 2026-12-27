@@ -41,6 +41,6 @@
 ## 7. Entrega
 
 - [ ] 7.1 Instalar en los dos teléfonos la 0.7.0 firmada, que ya lleva el actualizador (`versionCode` 8). Verificar que el intercom conecta y anotar ajustes y vínculo.
-- [ ] 7.2 Subir a 0.8.0 con `versionCode` 9, escribir `novedades/0.8.0.txt` y, tras la confirmación del usuario, subir la etiqueta. Verificar que se publican el APK y `version.json`, y que su SHA-256 coincide.
-- [ ] 7.3 Actualizar los dos teléfonos desde la app. Verificar que quedan en la 0.8.0, con los ajustes y el vínculo intactos y sin aviso pendiente.
+- [x] 7.2 Subir a 0.8.0 con `versionCode` 9, escribir `novedades/0.8.0.txt` y, tras la confirmación del usuario, subir la etiqueta. Verificar que se publican el APK y `version.json`, y que su SHA-256 coincide.
+- [x] 7.3 Actualizar los dos teléfonos desde la app. Verificar que quedan en la 0.8.0, con los ajustes y el vínculo intactos y sin aviso pendiente.
 - [ ] 7.4 Probar una sesión de intercom y un envío del modo trabajo con la 0.8.0. Verificar que funcionan como en la 0.7.0.
