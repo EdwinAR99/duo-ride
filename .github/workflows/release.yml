@@ -21,7 +21,7 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
       # Huella SHA-256 del certificado, en minúsculas y sin dos puntos. Es pública (README, "Clave de firma").
-      CERT_SHA256: PENDIENTE
+      CERT_SHA256: b0429626829dcb20bc5c27e03763a2a159057fd1e08160b76d858c5ffa4adb85
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
