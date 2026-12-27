@@ -21,6 +21,7 @@ class SignalingMessageCodecTest {
         SignalingMessage.Candidate(null, 1, "candidate:2 1 udp 1 10.0.0.1 1 typ host"),
         SignalingMessage.PeerState(muted = true, inCall = false, noHeadset = true),
         SignalingMessage.PeerState(muted = false, inCall = false, noHeadset = false, phoneBattery = 80, headsetBattery = 0),
+        SignalingMessage.PeerState(muted = false, inCall = false, noHeadset = false, version = 10),
         SignalingMessage.Bye,
     )
 

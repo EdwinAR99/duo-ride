@@ -53,6 +53,10 @@ import com.interconn.moto.ui.bindVolume
 import com.interconn.moto.ui.isGranted
 import com.interconn.moto.ui.padForSystemBars
 import com.interconn.moto.ui.setStatusBarIconsFor
+import com.interconn.moto.update.UpdateSheet
+import com.interconn.moto.update.UpdateState
+import com.interconn.moto.update.UpdateStep
+import com.interconn.moto.update.Updater
 import com.interconn.moto.work.Captures
 import com.interconn.moto.work.ModeRules
 import com.interconn.moto.work.WorkActivity
@@ -60,6 +64,7 @@ import com.interconn.moto.work.WorkStore
 import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -169,10 +174,20 @@ class MainActivity : AppCompatActivity() {
                 GuideSheet().show(supportFragmentManager, GuideSheet.TAG)
             }
         }
+        binding.updateButton.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(UpdateSheet.TAG) == null) {
+                UpdateSheet().show(supportFragmentManager, UpdateSheet.TAG)
+            }
+        }
         binding.batteryButton.setOnClickListener { BatterySaver.requestExclusion(this) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    combine(Updater.get(this@MainActivity).state, WorkStore.get(this@MainActivity).config) { s, work ->
+                        s.takeIf { !work.active }
+                    }.collect { renderUpdate(it) }
+                }
                 IntercomStore.state.collect { render(it) }
             }
         }
@@ -197,6 +212,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        Updater.get(this).checkOnOpen()
         // Primer uso. Con una sesión activa, el recorrido espera a la siguiente apertura.
         if (!guide.tourSeen && !IntercomStore.state.value.active) startActivity(Intent(this, TourActivity::class.java))
     }
@@ -230,6 +246,8 @@ class MainActivity : AppCompatActivity() {
         binding.peopleCards.isVisible = session
         binding.volumePanel.isVisible = session
         binding.musicCard.isVisible = session
+        binding.versionText.isVisible = m.versionNotice != null
+        if (binding.versionText.text.toString() != m.versionNotice.orEmpty()) binding.versionText.text = m.versionNotice
         renderMusic(m.music, ui)
         renderStream(m.stream, live = ui.stream.live)
         if (session) {
@@ -243,6 +261,15 @@ class MainActivity : AppCompatActivity() {
         binding.retryButton.setText(if (m.firstAttempt) R.string.action_try_again else R.string.action_retry)
         binding.stopButton.isVisible = !home
         binding.stopButton.setText(if (m.stage == Stage.PAIRING) R.string.cancel else R.string.action_stop)
+    }
+
+    /** Está dentro del panel de inicio: durante una sesión no se ve. */
+    private fun renderUpdate(s: UpdateState?) {
+        val release = s?.release
+        binding.updateButton.isVisible = release != null
+        if (release == null) return
+        val text = if (s.step == UpdateStep.READY) R.string.update_ready_home else R.string.update_available
+        binding.updateButton.text = getString(text, release.versionName)
     }
 
     private fun renderStatus(m: ScreenModel) {

@@ -27,11 +27,11 @@ Sin servidores, sin cuentas y sin cobertura.
 
 - Dos teléfonos con Android 10 o superior y Wi-Fi Direct, con la misma versión de la app.
 - Audífonos con micrófono para cada uno, Bluetooth o con cable.
-- Internet, solo si transmites música de una app en línea y solo en el teléfono que transmite.
+- Internet solo para instalar o actualizar la app, y en el teléfono que transmite música de una app en línea.
 
 ## Empezar
 
-1. [Instala la app](#compilar-e-instalar) en los dos teléfonos. La primera vez, un recorrido explica cada función y pide los permisos. Se puede saltar.
+1. [Instala la app](#instalar-y-actualizar) en los dos teléfonos. La primera vez, un recorrido explica cada función y pide los permisos. Se puede saltar.
 2. En uno, pulsa **Crear intercom**. Aparece un QR.
 3. En el otro, pulsa **Unirse** y escanéalo.
 4. Cuando ponga **Conectado**, ya pueden hablar. Pueden bloquear los teléfonos.
@@ -46,6 +46,19 @@ Si se pierde la conexión, la app reintenta sola durante 2 minutos y avisa con u
 
 > [!TIP]
 > Antes del primer viaje, excluye la app del [ahorro de batería](#la-app-se-cierra-sola). Es la causa más habitual de cortes con la pantalla apagada.
+
+## Instalar y actualizar
+
+Desde cada teléfono, descarga `intercom-moto.apk` de la [última versión](https://github.com/EdwinAR99/intercom-moto/releases/latest) y ábrelo. Android te pedirá permitir instalar apps desde el navegador.
+
+Después, la app avisa en el inicio cuando hay una versión nueva. Tócalo para ver las novedades, descargarla e instalarla. La primera vez, Android pide permitir que Intercom Moto instale aplicaciones.
+
+- Los dos teléfonos deben tener la misma versión. Si no, la app avisa al conectar.
+- No busca ni instala nada durante un intercom o con el modo trabajo activo.
+- Los ajustes y el vínculo del modo trabajo se conservan.
+
+> [!IMPORTANT]
+> Si instalaste la app antes de que se publicara aquí, desinstálala primero: tenía otra firma. Se pierden los ajustes y el vínculo del modo trabajo, solo esa vez.
 
 ## Música
 
@@ -107,6 +120,7 @@ Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
 | **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
 | **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. |
 | **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
+| **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
 
 ## Problemas frecuentes
 
@@ -141,6 +155,8 @@ Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparec
 
 La voz y la música van directamente de un teléfono al otro. La app no tiene servidores, cuentas ni estadísticas propias. Solo se conecta un teléfono que haya escaneado el QR de la sesión.
 
+Para buscar versiones nuevas, la app consulta GitHub, que ve la dirección IP del teléfono como cualquier página web. No envía datos tuyos y la búsqueda automática se puede apagar en Ajustes.
+
 En el modo trabajo, las capturas van cifradas al otro teléfono, no se guardan en su galería y se borran al apagar el modo. La original sigue en la galería del teléfono de trabajo: bórrala si tiene datos de clientes. La dirección que eliges sí se entrega a Waze o Google Maps.
 
 El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la envía, pero [manda a Google métricas de uso y datos del dispositivo](https://developers.google.com/ml-kit/android-data-disclosure), como el modelo y la versión de Android.
@@ -164,6 +180,8 @@ Hacen falta JDK 17 o superior y el Android SDK (platform 36). El wrapper descarg
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Se instala como **Intercom Moto (dev)**, aparte de la app publicada y con sus propios datos. No busca actualizaciones.
+
 Sin cable: copia `app-debug.apk` al teléfono y ábrelo. Android te pedirá permitir instalar apps desde esa fuente.
 
 Pruebas y análisis, sin teléfono:
@@ -184,13 +202,16 @@ El código está en [app/src/main/java/com/interconn/moto/](app/src/main/java/co
 | `rtc/`, `audio/` | Voz con WebRTC, ruta de audio, activación por voz y botón de audífonos |
 | `music/`, `stream/` | Canciones compartidas y transmisión en directo |
 | `work/` | Modo trabajo: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
+| `update/` | Buscar, descargar e instalar versiones nuevas |
 | `battery/`, `ui/` | Baterías y pantallas |
 
 Los requisitos están en [openspec/specs/](openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](openspec/changes/archive/).
 
-### APK firmado
+### Clave de firma
 
-1. Genera una clave **una sola vez** y guárdala fuera del repositorio. Si la pierdes, no podrás actualizar la app instalada sin desinstalarla.
+Android solo actualiza una app si la versión nueva lleva la misma firma. Genera la clave **una sola vez** y guarda una copia fuera del PC: si la pierdes, nadie podrá actualizar sin desinstalar.
+
+1. Crea la clave. Usa solo letras y números en las contraseñas.
 
    ```sh
    keytool -genkeypair -v -keystore ~/claves/intercom-moto.jks -alias intercom -keyalg RSA -keysize 2048 -validity 10000
@@ -205,11 +226,33 @@ Los requisitos están en [openspec/specs/](openspec/specs/) y las decisiones de 
    keyPassword=...
    ```
 
-3. Compila e instala en ambos teléfonos:
+3. Compila y mira la huella SHA-256 del certificado. Cópiala en `CERT_SHA256`, en [release.yml](.github/workflows/release.yml). Es pública.
 
    ```sh
    ./gradlew assembleRelease
-   adb install -r app/build/outputs/apk/release/app-release.apk
+   apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
    ```
 
-Sin `keystore.properties`, `assembleRelease` genera un APK sin firmar que no se puede instalar.
+   `apksigner` está en la carpeta `build-tools` del Android SDK. Sin `keystore.properties`, el APK sale sin firmar y no se puede instalar.
+
+4. En GitHub, crea el entorno `release` (Settings > Environments), limítalo a etiquetas `v*` y guarda ahí la clave. `gh` pide cada valor sin mostrarlo:
+
+   ```sh
+   base64 -w 0 ~/claves/intercom-moto.jks | gh secret set KEYSTORE_BASE64 --env release
+   gh secret set STORE_PASSWORD --env release
+   gh secret set KEY_ALIAS --env release
+   gh secret set KEY_PASSWORD --env release
+   ```
+
+### Publicar una versión
+
+1. Sube `versionCode` y `versionName` en [app/build.gradle.kts](app/build.gradle.kts).
+2. Escribe las novedades en `novedades/<versión>.txt`, por ejemplo `novedades/0.8.0.txt`. Se ven en GitHub y en la app.
+3. Haz commit y sube la etiqueta:
+
+   ```sh
+   git tag v0.8.0
+   git push origin main v0.8.0
+   ```
+
+GitHub ejecuta las pruebas, firma el APK y lo publica junto a `version.json`, el archivo que consulta la app. Si algo no cuadra, no publica nada. Para comprobar la versión antes de subirla: `python scripts/release.py check v0.8.0`.

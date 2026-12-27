@@ -1,5 +1,6 @@
 package com.interconn.moto.ui
 
+import com.interconn.moto.BuildConfig
 import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.battery.BatteryLevels
 import com.interconn.moto.music.MusicUi
@@ -7,6 +8,7 @@ import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.Role
 import com.interconn.moto.session.SessionState
 import com.interconn.moto.stream.StreamUi
+import com.interconn.moto.update.UpdateRules
 
 enum class Stage { HOME, PAIRING, SESSION }
 
@@ -117,9 +119,11 @@ data class ScreenModel(
     val confirmStop: Boolean,
     val music: MusicCard,
     val stream: StreamCard,
+    /** Los dos teléfonos tienen versiones distintas (spec app-updates). */
+    val versionNotice: String?,
 ) {
     companion object {
-        fun from(ui: IntercomUiState): ScreenModel {
+        fun from(ui: IntercomUiState, ownVersion: Int = BuildConfig.VERSION_CODE): ScreenModel {
             val s = ui.session
             val stage = when (s) {
                 SessionState.Idle -> Stage.HOME
@@ -156,6 +160,8 @@ data class ScreenModel(
                 music = if (ui.stream.live) MusicCard.live(ui.stream, connected = s == SessionState.Connected)
                 else MusicCard.from(ui.music, connected = s == SessionState.Connected),
                 stream = StreamCard.from(ui.stream, connected = s == SessionState.Connected),
+                versionNotice = ui.peer?.takeIf { s == SessionState.Connected }
+                    ?.let { UpdateRules.versionNotice(ownVersion, it.version) },
             )
         }
 

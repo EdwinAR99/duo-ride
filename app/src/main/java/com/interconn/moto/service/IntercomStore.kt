@@ -19,6 +19,8 @@ data class PeerStatus(
     val inCall: Boolean,
     val noHeadset: Boolean,
     val battery: BatteryLevels = BatteryLevels(),
+    /** versionCode de su app, o null si es anterior a la 0.8.0. */
+    val version: Int? = null,
 )
 
 /** Lo que la Activity y la notificación muestran. Lo escribe solo el servicio. */

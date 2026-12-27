@@ -44,6 +44,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Instalar sus propias actualizaciones, siempre con confirmación -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- QR -->
     <uses-permission android:name="android.permission.CAMERA" />
 
@@ -109,6 +112,10 @@
             android:name=".service.IntercomService"
             android:exported="false"
             android:foregroundServiceType="microphone|mediaProjection" />
+
+        <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false" />
 
         <!-- Escáner QR en vertical -->
         <activity

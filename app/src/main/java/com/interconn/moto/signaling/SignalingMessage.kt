@@ -30,6 +30,8 @@ sealed interface SignalingMessage {
         val music: Boolean = false,
         /** El compañero puede transmitir y recibir audio en directo (desde la 0.4.0). */
         val stream: Boolean = false,
+        /** versionCode del compañero (desde la 0.8.0). */
+        val version: Int? = null,
     ) : SignalingMessage
     /** Fin de sesión pedido por el usuario. */
     data object Bye : SignalingMessage
@@ -88,6 +90,7 @@ sealed interface SignalingMessage {
                     .putOpt("headsetBat", msg.headsetBattery)
                     .putOpt("music", true.takeIf { msg.music })
                     .putOpt("stream", true.takeIf { msg.stream })
+                    .putOpt("ver", msg.version)
                 Bye -> o.put(T, "bye")
                 is StreamPort -> o.put(T, "sport").put("port", msg.port)
                 is StreamState -> o.put(T, "sstate").put("on", msg.active).put("play", msg.playing)
@@ -128,6 +131,7 @@ sealed interface SignalingMessage {
                     headsetBattery = BatteryLevels.valid(o.optInt("headsetBat", -1)),
                     music = o.optBoolean("music", false),
                     stream = o.optBoolean("stream", false),
+                    version = o.optInt("ver", 0).takeIf { it > 0 },
                 )
                 "bye" -> Bye
                 "sport" -> o.getInt("port").takeIf { it in 1..65535 }?.let(::StreamPort)

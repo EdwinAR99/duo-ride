@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -12,10 +13,19 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
+import com.interconn.moto.BuildConfig
 import com.interconn.moto.R
 import com.interconn.moto.audio.VoiceGate.Sensitivity
 import com.interconn.moto.databinding.SheetSettingsBinding
+import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.SettingsStore
+import com.interconn.moto.update.CheckState
+import com.interconn.moto.update.UpdateRules
+import com.interconn.moto.update.UpdateSheet
+import com.interconn.moto.update.UpdateState
+import com.interconn.moto.update.Updater
+import com.interconn.moto.work.WorkStore
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -61,6 +71,45 @@ class SettingsSheet : BottomSheetDialogFragment() {
                 }
             }
         }
+        bindUpdates(b)
+    }
+
+    private fun bindUpdates(b: SheetSettingsBinding) {
+        val updater = Updater.get(b.root.context)
+        b.updateInstalled.text = getString(R.string.update_installed, BuildConfig.VERSION_NAME)
+        b.updateAutoSwitch.isEnabled = Updater.ENABLED
+        b.updateAutoSwitch.isChecked = updater.state.value.auto
+        b.updateAutoSwitch.setOnCheckedChangeListener { _, on -> updater.setAuto(on) }
+        b.updateCheckButton.setOnClickListener {
+            if (updater.state.value.release == null) return@setOnClickListener updater.check(manual = true)
+            if (parentFragmentManager.findFragmentByTag(UpdateSheet.TAG) == null) {
+                UpdateSheet().show(parentFragmentManager, UpdateSheet.TAG)
+            }
+            dismiss()
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(updater.state, IntercomStore.state, WorkStore.get(b.root.context).config) { s, intercom, work ->
+                    s to UpdateRules.canAct(intercom.active, work.active)
+                }.collect { (s, free) -> renderUpdates(b, s, free) }
+            }
+        }
+    }
+
+    private fun renderUpdates(b: SheetSettingsBinding, s: UpdateState, free: Boolean) {
+        b.updateCheckButton.isEnabled = Updater.ENABLED && free && s.check != CheckState.CHECKING
+        b.updateCheckButton.text = s.release?.let { getString(R.string.update_see, it.versionName) }
+            ?: getString(R.string.update_check)
+        val status = when {
+            !Updater.ENABLED -> R.string.update_dev_build
+            !free -> R.string.update_busy
+            s.check == CheckState.CHECKING -> R.string.update_checking
+            s.check == CheckState.UP_TO_DATE -> R.string.update_up_to_date
+            s.check == CheckState.FAILED -> R.string.update_check_failed
+            else -> null
+        }?.let(::getString).orEmpty()
+        b.updateCheckStatus.isVisible = status.isNotEmpty()
+        if (b.updateCheckStatus.text.toString() != status) b.updateCheckStatus.text = status
     }
 
     companion object {

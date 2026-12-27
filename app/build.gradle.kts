@@ -38,6 +38,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Convive en el teléfono con la app publicada, que lleva otra firma.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = false
             if (keystoreProps.isNotEmpty()) {
@@ -53,6 +57,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 

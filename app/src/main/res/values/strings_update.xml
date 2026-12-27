@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Actualizaciones desde GitHub -->
+<resources>
+    <string name="update_available">Versión %1$s disponible</string>
+    <string name="update_ready_home">Versión %1$s lista para instalar</string>
+    <string name="update_title">Versión %1$s</string>
+    <string name="update_size">Descarga de %1$s</string>
+    <string name="update_data_hint">Si no estás en una red Wi-Fi con internet propio, se usarán datos móviles.</string>
+    <string name="update_download">Descargar</string>
+    <string name="update_downloading">Descargando: %1$d %%</string>
+    <string name="update_waiting">Esperando la conexión: %1$d %%</string>
+    <string name="update_preparing">Preparando la instalación…</string>
+    <string name="update_ready">Lista para instalar. La app se cerrará; ábrela de nuevo al terminar. Tus ajustes se conservan.</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_busy">Termina el intercom o apaga el modo trabajo para buscar o instalar versiones.</string>
+    <string name="update_allow_title">Permitir la instalación</string>
+    <string name="update_allow_message">Android pide que autorices a Intercom Moto a instalar aplicaciones. Solo se usa para sus propias actualizaciones.\n\nActiva «Permitir» y vuelve a la app.</string>
+    <string name="update_allow_open">Abrir ajustes</string>
+    <string name="update_error_download">No se pudo descargar. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="update_error_space">No hay espacio suficiente en el teléfono. Libera espacio e inténtalo de nuevo.</string>
+    <string name="update_error_damaged">La descarga llegó dañada y se borró. Descárgala otra vez.</string>
+    <string name="update_error_cancelled">No se instaló. Puedes hacerlo cuando quieras.</string>
+    <string name="update_error_blocked">Android bloqueó la instalación. Revisa los ajustes de seguridad del teléfono.</string>
+    <string name="update_error_install">Android no pudo instalar esta versión. La actual sigue funcionando.</string>
+
+    <string name="update_section">Actualizaciones</string>
+    <string name="update_installed">Versión instalada: %1$s</string>
+    <string name="update_auto">Buscar al abrir la app</string>
+    <string name="update_auto_hint">Como máximo una vez al día. Consulta GitHub, sin enviar datos tuyos.</string>
+    <string name="update_check">Buscar actualizaciones</string>
+    <string name="update_see">Ver la versión %1$s</string>
+    <string name="update_checking">Buscando…</string>
+    <string name="update_up_to_date">La app está al día.</string>
+    <string name="update_check_failed">No se pudo comprobar. Revisa la conexión y vuelve a intentarlo.</string>
+    <string name="update_dev_build">Esta es una versión de desarrollo: no busca actualizaciones.</string>
+
+    <string name="guide_update_title">Actualizar la app</string>
+    <string name="guide_update_body">Los dos teléfonos deben tener la misma versión.\n\n• Si hay una nueva, el inicio lo avisa. Tócalo para ver las novedades y descargarla. También puedes buscarla en Ajustes.\n\n• La primera vez, Android pide permitir que Intercom Moto instale aplicaciones. Solo se usa para sus actualizaciones.\n\n• No se busca ni se instala nada durante un intercom o con el modo trabajo activo.\n\n• Para buscar versiones, la app se conecta a GitHub sin enviar datos tuyos. Puedes apagar la búsqueda automática en Ajustes.</string>
+</resources>

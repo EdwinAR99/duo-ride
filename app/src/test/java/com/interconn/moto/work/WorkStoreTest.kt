@@ -72,7 +72,7 @@ class WorkStoreTest {
     }
 }
 
-private class FakePrefs : SharedPreferences {
+internal class FakePrefs : SharedPreferences {
     val values = mutableMapOf<String, Any?>()
 
     override fun getAll() = values
@@ -81,7 +81,7 @@ private class FakePrefs : SharedPreferences {
     override fun contains(key: String) = key in values
     override fun getStringSet(key: String, def: MutableSet<String>?) = throw UnsupportedOperationException()
     override fun getInt(key: String, def: Int) = throw UnsupportedOperationException()
-    override fun getLong(key: String, def: Long) = throw UnsupportedOperationException()
+    override fun getLong(key: String, def: Long) = values[key] as Long? ?: def
     override fun getFloat(key: String, def: Float) = throw UnsupportedOperationException()
     override fun registerOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
     override fun unregisterOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
@@ -91,7 +91,7 @@ private class FakePrefs : SharedPreferences {
         override fun putBoolean(key: String, value: Boolean) = apply { values[key] = value }
         override fun putStringSet(key: String, value: MutableSet<String>?) = throw UnsupportedOperationException()
         override fun putInt(key: String, value: Int) = throw UnsupportedOperationException()
-        override fun putLong(key: String, value: Long) = throw UnsupportedOperationException()
+        override fun putLong(key: String, value: Long) = apply { values[key] = value }
         override fun putFloat(key: String, value: Float) = throw UnsupportedOperationException()
         override fun remove(key: String) = apply { values.remove(key) }
         override fun clear() = apply { values.clear() }

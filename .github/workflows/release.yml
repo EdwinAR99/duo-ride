@@ -1,0 +1,87 @@
+name: Publicar versión
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Entorno limitado a etiquetas v*: guarda la clave de firma.
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      # Huella SHA-256 del certificado, en minúsculas y sin dos puntos. Es pública (README, "Clave de firma").
+      CERT_SHA256: PENDIENTE
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Comprobar versión y novedades
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/test_release.py
+          last=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+            --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [ -n "$last" ]; then
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern version.json --output "$RUNNER_TEMP/previous.json"
+            python3 scripts/release.py check "$TAG" "$RUNNER_TEMP/previous.json"
+          else
+            python3 scripts/release.py check "$TAG"
+          fi
+
+      - name: Pruebas y análisis
+        run: bash gradlew testDebugUnitTest lintDebug
+
+      - name: Compilar y firmar
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          trap 'rm -f keystore.properties "$RUNNER_TEMP/release.jks"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/release.jks"
+            printf 'storePassword=%s\n' "$STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+          } > keystore.properties
+          bash gradlew --no-daemon assembleRelease
+
+      - name: Comprobar la firma
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          certs=$("$tools/apksigner" verify --print-certs "$apk")
+          found=$(printf '%s\n' "$certs" | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u)
+          if [ "$found" != "$CERT_SHA256" ]; then
+            echo "::error::Firmado con $found, se esperaba $CERT_SHA256"
+            exit 1
+          fi
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk dist/intercom-moto.apk
+          python3 scripts/release.py manifest dist/intercom-moto.apk dist/version.json
+          gh release create "$TAG" dist/intercom-moto.apk dist/version.json --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest --title "Intercom Moto ${TAG#v}" --notes-file "novedades/${TAG#v}.txt"

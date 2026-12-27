@@ -26,6 +26,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import com.interconn.moto.BuildConfig
 import com.interconn.moto.MainActivity
 import com.interconn.moto.R
 import com.interconn.moto.audio.AudioRouter
@@ -594,6 +595,7 @@ class IntercomService : Service() {
                 headsetBattery = batteryMonitor?.levels?.headset,
                 music = true,
                 stream = true,
+                version = BuildConfig.VERSION_CODE,
             ),
         )
     }
@@ -610,6 +612,7 @@ class IntercomService : Service() {
                 peer = PeerStatus(
                     message.muted, message.inCall, message.noHeadset,
                     BatteryLevels(message.phoneBattery, message.headsetBattery),
+                    message.version,
                 )
                 publish()
             }
