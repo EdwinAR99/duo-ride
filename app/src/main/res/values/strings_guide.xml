@@ -11,7 +11,7 @@
     <string name="tour_granted">Permiso concedido</string>
     <string name="tour_battery_done">Excluida del ahorro de batería</string>
 
-    <string name="tour_welcome_title">Bienvenido a Intercom Moto</string>
+    <string name="tour_welcome_title">Bienvenido a Dúo Ride</string>
     <string name="tour_welcome_body">Habla y escucha música con tu copiloto. Necesitan dos teléfonos con esta app y unos audífonos con micrófono para cada uno.\n\nNo hacen falta internet ni punto de acceso.</string>
 
     <string name="guide_connect_title">Conectar los teléfonos</string>

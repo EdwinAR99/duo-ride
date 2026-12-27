@@ -126,7 +126,7 @@ class Updater private constructor(private val context: Context) {
         // El APK se copia entero otra vez al instalarlo.
         if (folder.usableSpace < release.size * 2) return fail(UpdateError.NO_SPACE)
         val request = DownloadManager.Request(Uri.parse(release.apkUrl))
-            .setTitle("Intercom Moto ${release.versionName}")
+            .setTitle("Dúo Ride ${release.versionName}")
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationInExternalFilesDir(context, FOLDER, FILE)
@@ -346,7 +346,7 @@ class Updater private constructor(private val context: Context) {
         val ENABLED = !BuildConfig.DEBUG
         private const val TAG = "Updater"
         private const val FOLDER = "updates"
-        private const val FILE = "intercom-moto.apk"
+        private const val FILE = "duo-ride.apk"
 
         // Solo guarda el contexto de la aplicación.
         @android.annotation.SuppressLint("StaticFieldLeak")

@@ -13,7 +13,7 @@ data class ReleaseInfo(
     val notes: String,
 ) {
     /** Se construye aquí: el archivo no puede enviar la descarga a otro sitio. */
-    val apkUrl: String get() = "$RELEASES/download/v$versionName/intercom-moto.apk"
+    val apkUrl: String get() = "$RELEASES/download/v$versionName/duo-ride.apk"
 
     fun encode(): String = JSONObject()
         .put("versionCode", versionCode)
@@ -24,7 +24,7 @@ data class ReleaseInfo(
         .toString()
 
     companion object {
-        private const val RELEASES = "https://github.com/EdwinAR99/intercom-moto/releases"
+        private const val RELEASES = "https://github.com/EdwinAR99/duo-ride/releases"
         const val LATEST_URL = "$RELEASES/latest/download/version.json"
         const val MAX_JSON_BYTES = 64 * 1024
         private const val MAX_APK_BYTES = 500L * 1024 * 1024

@@ -1,7 +1,7 @@
 """Comprobaciones y version.json de una publicación. Uso, desde la raíz del repositorio:
 
   python scripts/release.py check v0.8.0 [version.json de la última publicada]
-  python scripts/release.py manifest intercom-moto.apk version.json
+  python scripts/release.py manifest duo-ride.apk version.json
 """
 import hashlib
 import json

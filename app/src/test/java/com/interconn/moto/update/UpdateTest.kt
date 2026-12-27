@@ -32,7 +32,7 @@ class UpdateTest {
     fun readsAValidRelease() {
         assertEquals(release, ReleaseInfo.decode(release.encode()))
         assertEquals(
-            "https://github.com/EdwinAR99/intercom-moto/releases/download/v0.8.0/intercom-moto.apk", release.apkUrl,
+            "https://github.com/EdwinAR99/duo-ride/releases/download/v0.8.0/duo-ride.apk", release.apkUrl,
         )
         assertEquals(release, with("sha256", abc.uppercase()))
         assertEquals("campos futuros", release, with("otro", 1))

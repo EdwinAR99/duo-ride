@@ -7,7 +7,7 @@ Un repartidor usa dos teléfonos: uno guardado, con la app de domicilios, y otro
 ## What Changes
 
 - **Apartado nuevo, "Modo trabajo"**, separado del intercom. Cada teléfono se configura una vez como "de trabajo" o "de la moto" y se vinculan con un QR.
-- **Enviar una captura**: en el teléfono de trabajo se comparte la captura con Intercom Moto y llega al de la moto por el punto de acceso, sin gastar datos móviles.
+- **Enviar una captura**: en el teléfono de trabajo se comparte la captura con Dúo Ride y llega al de la moto por el punto de acceso, sin gastar datos móviles.
 - **Leer la dirección**: el teléfono de la moto muestra la captura y las direcciones encontradas. El usuario elige una y puede corregirla.
 - **Abrir la navegación**: botones grandes para llevar esa dirección a Waze o Google Maps.
 - **Recientes**: las últimas capturas quedan en el teléfono de la moto mientras el modo esté activo.

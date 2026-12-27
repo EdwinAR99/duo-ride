@@ -2,7 +2,7 @@
 
 <img src="docs/icono.svg" alt="" width="112">
 
-# Intercom Moto
+# Dúo Ride
 
 Habla y escucha música con tu copiloto usando dos teléfonos Android y sus audífonos.<br>
 Sin servidores, sin cuentas y sin cobertura.
@@ -49,16 +49,16 @@ Si se pierde la conexión, la app reintenta sola durante 2 minutos y avisa con u
 
 ## Instalar y actualizar
 
-Desde cada teléfono, descarga `intercom-moto.apk` de la [última versión](https://github.com/EdwinAR99/intercom-moto/releases/latest) y ábrelo. Android te pedirá permitir instalar apps desde el navegador.
+Desde cada teléfono, descarga `duo-ride.apk` de la [última versión](https://github.com/EdwinAR99/duo-ride/releases/latest) y ábrelo. Android te pedirá permitir instalar apps desde el navegador.
 
-Después, la app avisa en el inicio cuando hay una versión nueva. Tócalo para ver las novedades, descargarla e instalarla. La primera vez, Android pide permitir que Intercom Moto instale aplicaciones.
+Después, la app avisa en el inicio cuando hay una versión nueva. Tócalo para ver las novedades, descargarla e instalarla. La primera vez, Android pide permitir que Dúo Ride instale aplicaciones.
 
 - Los dos teléfonos deben tener la misma versión. Si no, la app avisa al conectar.
 - No busca ni instala nada durante un intercom o con el modo trabajo activo.
 - Los ajustes y el vínculo del modo trabajo se conservan.
 
 > [!IMPORTANT]
-> Si instalaste la app antes de que se publicara aquí, desinstálala primero: tenía otra firma. Se pierden los ajustes y el vínculo del modo trabajo, solo esa vez.
+> Si tenías "Intercom Moto", el nombre anterior, desinstálala: para Android, Dúo Ride es otra app. Se pierden los ajustes y el vínculo del modo trabajo, solo esa vez.
 
 ## Música
 
@@ -128,8 +128,8 @@ Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
 
 Si la app muestra un aviso de batería, pulsa **Excluir del ahorro de batería**. Algunos fabricantes, además, cierran apps en segundo plano por su cuenta:
 
-- **Samsung**: Ajustes > Batería > Límites de uso en segundo plano > quitar Intercom Moto de "Aplicaciones en suspensión" y "en suspensión profunda". En Ajustes > Aplicaciones > Intercom Moto > Batería, elegir **Sin restricciones**.
-- **Xiaomi / Redmi / POCO (MIUI / HyperOS)**: Ajustes > Aplicaciones > Administrar aplicaciones > Intercom Moto > activar **Inicio automático**, y en Ahorro de batería elegir **Sin restricciones**. En la vista de apps recientes, mantener pulsada la app y tocar el **candado**.
+- **Samsung**: Ajustes > Batería > Límites de uso en segundo plano > quitar Dúo Ride de "Aplicaciones en suspensión" y "en suspensión profunda". En Ajustes > Aplicaciones > Dúo Ride > Batería, elegir **Sin restricciones**.
+- **Xiaomi / Redmi / POCO (MIUI / HyperOS)**: Ajustes > Aplicaciones > Administrar aplicaciones > Dúo Ride > activar **Inicio automático**, y en Ahorro de batería elegir **Sin restricciones**. En la vista de apps recientes, mantener pulsada la app y tocar el **candado**.
 - Otros fabricantes: ver <https://dontkillmyapp.com>.
 
 ### No se crea la red o no aparece el QR
@@ -180,7 +180,7 @@ Hacen falta JDK 17 o superior y el Android SDK (platform 36). El wrapper descarg
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Se instala como **Intercom Moto (dev)**, aparte de la app publicada y con sus propios datos. No busca actualizaciones.
+Se instala como **Dúo Ride (dev)**, aparte de la app publicada y con sus propios datos. No busca actualizaciones.
 
 Sin cable: copia `app-debug.apk` al teléfono y ábrelo. Android te pedirá permitir instalar apps desde esa fuente.
 
@@ -211,18 +211,19 @@ Los requisitos están en [openspec/specs/](openspec/specs/) y las decisiones de 
 
 Android solo actualiza una app si la versión nueva lleva la misma firma. Genera la clave **una sola vez** y guarda una copia fuera del PC: si la pierdes, nadie podrá actualizar sin desinstalar.
 
-1. Crea la clave. Usa solo letras y números en las contraseñas.
+1. Crea la clave. Te pedirá una contraseña (usa solo letras y números) y tus datos, que puedes dejar en blanco; al final, confirma. En PowerShell:
 
-   ```sh
-   keytool -genkeypair -v -keystore ~/claves/intercom-moto.jks -alias intercom -keyalg RSA -keysize 2048 -validity 10000
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME\claves"
+   & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$HOME\claves\duo-ride.jks" -alias duoride -keyalg RSA -keysize 2048 -validity 10000
    ```
 
-2. Crea `keystore.properties` en la raíz del proyecto (está en `.gitignore`):
+2. Crea `keystore.properties` en la raíz del proyecto (está en `.gitignore`). Las dos contraseñas son la misma:
 
    ```properties
-   storeFile=C:/Users/<tu-usuario>/claves/intercom-moto.jks
+   storeFile=C:/Users/<tu-usuario>/claves/duo-ride.jks
    storePassword=...
-   keyAlias=intercom
+   keyAlias=duoride
    keyPassword=...
    ```
 
@@ -237,8 +238,8 @@ Android solo actualiza una app si la versión nueva lleva la misma firma. Genera
 
 4. En GitHub, crea el entorno `release` (Settings > Environments), limítalo a etiquetas `v*` y guarda ahí la clave. `gh` pide cada valor sin mostrarlo:
 
-   ```sh
-   base64 -w 0 ~/claves/intercom-moto.jks | gh secret set KEYSTORE_BASE64 --env release
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\claves\duo-ride.jks")) | gh secret set KEYSTORE_BASE64 --env release
    gh secret set STORE_PASSWORD --env release
    gh secret set KEY_ALIAS --env release
    gh secret set KEY_PASSWORD --env release

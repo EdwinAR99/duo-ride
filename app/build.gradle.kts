@@ -17,7 +17,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.interconn.moto"
+        // El código conserva el paquete original; esto es lo que identifica la app instalada.
+        applicationId = "com.duoride.app"
         minSdk = 29
         targetSdk = 36
         versionCode = 8

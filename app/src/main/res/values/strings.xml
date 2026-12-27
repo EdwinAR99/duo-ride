@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Intercom Moto</string>
+    <string name="app_name">Dúo Ride</string>
     <string name="host">Crear intercom</string>
     <string name="join">Unirse</string>
     <string name="rejoin">Reconectar con el último anfitrión</string>
@@ -15,7 +15,7 @@
     <string name="scan_prompt">Escanea el QR del teléfono anfitrión</string>
     <string name="battery_action">El ahorro de batería puede cerrar la app. <u>Arreglar</u></string>
     <string name="battery_allow">Excluir del ahorro de batería</string>
-    <string name="error_invalid_qr">Ese QR no es de Intercom Moto o está dañado. Vuelve a escanear.</string>
+    <string name="error_invalid_qr">Ese QR no es de Dúo Ride o está dañado. Vuelve a escanear.</string>
     <string name="error_permissions">Hacen falta los permisos de micrófono y dispositivos cercanos para usar el intercom.</string>
     <string name="error_location_off">En esta versión de Android, Wi-Fi Direct necesita la ubicación activada. Actívala e inténtalo de nuevo.</string>
     <string name="home_title">Habla con tu copiloto</string>

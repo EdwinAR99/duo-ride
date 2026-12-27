@@ -6,6 +6,7 @@
 - [x] 1.2 Revisar todo el historial y las imágenes en busca de claves, datos personales o de clientes. Verificar que no queda ninguno y enseñar el resultado al usuario antes de publicar.
 - [ ] 1.3 Con `modo-trabajo` archivado, crear `main` y, tras la confirmación del usuario, el repositorio público (D9). Verificar que el código se ve sin iniciar sesión en GitHub.
 - [ ] 1.4 Dar al APK de depuración su propio identificador (D7). Verificar que se instala junto al firmado.
+- [ ] 1.5 Cambiar el nombre, el icono y el identificador (D10). Verificar que no queda el nombre antiguo en la app ni en el README, y en un teléfono que el icono se ve completo, también con iconos temáticos.
 
 ## 2. Publicación (release-publishing)
 

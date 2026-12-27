@@ -14,7 +14,7 @@
     <string name="update_install">Instalar</string>
     <string name="update_busy">Termina el intercom o apaga el modo trabajo para buscar o instalar versiones.</string>
     <string name="update_allow_title">Permitir la instalación</string>
-    <string name="update_allow_message">Android pide que autorices a Intercom Moto a instalar aplicaciones. Solo se usa para sus propias actualizaciones.\n\nActiva «Permitir» y vuelve a la app.</string>
+    <string name="update_allow_message">Android pide que autorices a Dúo Ride a instalar aplicaciones. Solo se usa para sus propias actualizaciones.\n\nActiva «Permitir» y vuelve a la app.</string>
     <string name="update_allow_open">Abrir ajustes</string>
     <string name="update_error_download">No se pudo descargar. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="update_error_space">No hay espacio suficiente en el teléfono. Libera espacio e inténtalo de nuevo.</string>
@@ -35,5 +35,5 @@
     <string name="update_dev_build">Esta es una versión de desarrollo: no busca actualizaciones.</string>
 
     <string name="guide_update_title">Actualizar la app</string>
-    <string name="guide_update_body">Los dos teléfonos deben tener la misma versión.\n\n• Si hay una nueva, el inicio lo avisa. Tócalo para ver las novedades y descargarla. También puedes buscarla en Ajustes.\n\n• La primera vez, Android pide permitir que Intercom Moto instale aplicaciones. Solo se usa para sus actualizaciones.\n\n• No se busca ni se instala nada durante un intercom o con el modo trabajo activo.\n\n• Para buscar versiones, la app se conecta a GitHub sin enviar datos tuyos. Puedes apagar la búsqueda automática en Ajustes.</string>
+    <string name="guide_update_body">Los dos teléfonos deben tener la misma versión.\n\n• Si hay una nueva, el inicio lo avisa. Tócalo para ver las novedades y descargarla. También puedes buscarla en Ajustes.\n\n• La primera vez, Android pide permitir que Dúo Ride instale aplicaciones. Solo se usa para sus actualizaciones.\n\n• No se busca ni se instala nada durante un intercom o con el modo trabajo activo.\n\n• Para buscar versiones, la app se conecta a GitHub sin enviar datos tuyos. Puedes apagar la búsqueda automática en Ajustes.</string>
 </resources>

@@ -7,7 +7,7 @@ Lleva la dirección de un pedido desde una captura del teléfono de trabajo hast
 ## ADDED Requirements
 
 ### Requirement: Enviar una captura al compartirla
-Intercom Moto SHALL aparecer en el menú Compartir de Android para una imagen. En el teléfono de trabajo vinculado, elegirla SHALL enviarla sin más pasos y SHALL mostrar si llegó.
+Dúo Ride SHALL aparecer en el menú Compartir de Android para una imagen. En el teléfono de trabajo vinculado, elegirla SHALL enviarla sin más pasos y SHALL mostrar si llegó.
 
 #### Scenario: Envío correcto
 - **WHEN** el usuario comparte una captura y el teléfono de la moto está activo en el punto de acceso

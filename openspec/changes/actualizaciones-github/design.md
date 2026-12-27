@@ -14,7 +14,7 @@ Motivación en proposal.md - Why. Condiciones que marcan el diseño:
        |
   Actions: comprobar -> tests -> compilar -> firmar -> publicar
        |
-  Release v0.8.0:  intercom-moto.apk  +  version.json
+  Release v0.8.0:  duo-ride.apk  +  version.json
        |
   App:  version.json -> ¿más nueva? -> aviso -> [Descargar]
           -> SHA-256 correcto -> [Instalar] -> confirma Android
@@ -37,7 +37,7 @@ Motivación en proposal.md - Why. Condiciones que marcan el diseño:
 Cada versión incluye `version.json` con `versionCode`, `versionName`, `size`, `sha256` y `notes`. La app lo pide en `https://github.com/EdwinAR99/<repositorio>/releases/latest/download/version.json`.
 - **Alternativa**: `GET /releases/latest`. Sin token admite 60 consultas por hora y dirección IP, y los operadores móviles suelen compartir una IP entre muchos usuarios. Además obliga a comparar nombres de versión en vez de `versionCode`.
 
-La app construye la dirección del APK con `versionName` (`releases/download/v<versión>/intercom-moto.apk`), sin aceptar una dirección escrita en el archivo. Así tampoco se mezclan dos versiones si se publica otra a mitad. `versionName` solo se acepta con el formato `n.n.n`; el tamaño máximo de `version.json` es 64 KB.
+La app construye la dirección del APK con `versionName` (`releases/download/v<versión>/duo-ride.apk`), sin aceptar una dirección escrita en el archivo. Así tampoco se mezclan dos versiones si se publica otra a mitad. `versionName` solo se acepta con el formato `n.n.n`; el tamaño máximo de `version.json` es 64 KB.
 
 ### D2. Paquete `update`
 - `ReleaseInfo`: lectura y validación de `version.json`.
@@ -69,7 +69,7 @@ La garantía de origen es la firma: Android rechaza un APK firmado con otra clav
 ### D7. Firma
 Una clave RSA nueva, creada por el usuario en su PC con el comando del README. Hay tres copias: el PC, un sitio seguro fuera de él y los secretos de GitHub. Las contraseñas las escribe el usuario directamente en `keystore.properties` y en `gh secret set`, nunca en una conversación ni en un archivo del repositorio.
 
-El APK de depuración pasa a llamarse `com.interconn.moto.debug`, para instalarlo junto al publicado sin choque de firmas. En él, la búsqueda de actualizaciones está desactivada.
+El APK de depuración pasa a llamarse `com.duoride.app.debug`, para instalarlo junto al publicado sin choque de firmas. En él, la búsqueda de actualizaciones está desactivada.
 
 ### D8. Flujos de GitHub Actions
 - `ci.yml`: en `main` y en propuestas de cambio, ejecuta `testDebugUnitTest lintDebug`, sin secretos y con permiso de solo lectura.
@@ -83,7 +83,12 @@ El APK de depuración pasa a llamarse `com.interconn.moto.debug`, para instalarl
 Las acciones de terceros se fijan por el identificador del commit. No se usa `pull_request_target`, que daría secretos a propuestas ajenas.
 
 ### D9. Repositorio
-Nombre propuesto: `intercom-moto`, en la cuenta EdwinAR99. La rama `main` se crea desde la actual al cerrar la 0.7.0. Una revisión inicial del historial no encontró claves escritas en el código, ni correos, teléfonos o rutas personales; la tarea 1.2 la repite sobre lo que se vaya a publicar, imágenes incluidas.
+Nombre propuesto: `duo-ride`, en la cuenta EdwinAR99. La rama `main` se crea desde la actual al cerrar la 0.7.0. Una revisión inicial del historial no encontró claves escritas en el código, ni correos, teléfonos o rutas personales; la tarea 1.2 la repite sobre lo que se vaya a publicar, imágenes incluidas.
+
+### D10. Nombre, icono e identificador
+El usuario eligió el nombre "Dúo Ride" y el icono de dos cascos. El nombre anterior se parecía a Intermoto, otra app de intercomunicador. El identificador pasa a `com.duoride.app` ahora, porque después de publicar obligaría a todos a reinstalar. Para Android es otra app: no reemplaza a "Intercom Moto", que hay que desinstalar.
+- El paquete del código (`com.interconn.moto`), los estilos y las etiquetas de los QR no cambian: no se ven, y así los QR siguen siendo compatibles.
+- Los changes archivados conservan el nombre antiguo.
 
 ## Risks / Trade-offs
 

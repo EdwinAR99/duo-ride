@@ -12,7 +12,9 @@ Hoy cada versión se compila en el PC y se instala a mano en los dos teléfonos,
 - **Actualizar desde la app**: muestra las novedades y el tamaño, descarga al pulsar y pide a Android que instale. El usuario confirma siempre.
 - **Sin interrumpir**: no se busca, descarga ni instala nada nuevo con un intercom o el modo trabajo activos.
 - **Aviso de versiones distintas** al conectar el intercom.
-- **BREAKING**: la app pasa a firmarse con una clave propia. Hay que desinstalar una vez la versión actual en cada teléfono; se pierden los ajustes y el vínculo del modo trabajo.
+- **BREAKING**: la app pasa a firmarse con una clave propia. También cambia de identificador. Hay que desinstalar una vez la versión actual en cada teléfono; se pierden los ajustes y el vínculo del modo trabajo.
+
+- **Nombre e icono nuevos**: la app pasa a llamarse Dúo Ride, con un icono de dos cascos.
 
 **Fuera de alcance:**
 - Instalar sin confirmación o descargar sin que el usuario lo pida.

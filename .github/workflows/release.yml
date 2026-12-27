@@ -81,7 +81,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk dist/intercom-moto.apk
-          python3 scripts/release.py manifest dist/intercom-moto.apk dist/version.json
-          gh release create "$TAG" dist/intercom-moto.apk dist/version.json --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --latest --title "Intercom Moto ${TAG#v}" --notes-file "novedades/${TAG#v}.txt"
+          cp app/build/outputs/apk/release/app-release.apk dist/duo-ride.apk
+          python3 scripts/release.py manifest dist/duo-ride.apk dist/version.json
+          gh release create "$TAG" dist/duo-ride.apk dist/version.json --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest --title "Dúo Ride ${TAG#v}" --notes-file "novedades/${TAG#v}.txt"

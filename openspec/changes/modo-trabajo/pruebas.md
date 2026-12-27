@@ -7,7 +7,7 @@ Cubre las 14 tareas pendientes de tasks.md: cinco bloques en casa y uno en la ca
 ## Preparación
 
 - Instalar en los dos el mismo APK, `app/build/outputs/apk/debug/app-debug.apk`, compilado con el código actual.
-- En T, borrar los datos de Intercom Moto desde los ajustes de Android. También se borran los ajustes del intercom.
+- En T, borrar los datos de Dúo Ride desde los ajustes de Android. También se borran los ajustes del intercom.
 - En M, encender los datos móviles si tiene SIM.
 - Tener en la galería de T unas 10 capturas reales de pedidos, una foto sin texto y un archivo de texto renombrado a `.jpg`. No guardar las capturas en el repositorio.
 
