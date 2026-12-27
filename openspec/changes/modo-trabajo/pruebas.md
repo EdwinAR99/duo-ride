@@ -9,7 +9,8 @@ Cubre las 14 tareas pendientes de tasks.md: cinco bloques en casa y uno en la ca
 - **27-12-2026:** el usuario informa de que las pruebas en los teléfonos salieron bien, hechas con "Intercom Moto", la app antes del cambio de nombre. No se anotó el resultado de cada fila.
 - **Falta anotar:** cuántas direcciones se leyeron bien (C3).
 - **Aplazada por el usuario:** la jornada real (F).
-- **Por repetir con Dúo Ride, aplazado por el usuario:** A3, A4, B1 y E2, por el cambio de identificador y de firma; y la captura de la sesión para el README (E5).
+- **Repetido con Dúo Ride 0.8.0 (27-12-2026):** el usuario informa de que el intercom y el modo trabajo funcionan bien. No se anotó el resultado de cada fila.
+- **Aplazada por el usuario:** la captura de la sesión para el README (E5).
 
 ## Preparación
 
