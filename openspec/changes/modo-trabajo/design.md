@@ -70,7 +70,8 @@ Al llegar una captura publica una notificación de prioridad alta. No abre la pa
 ML Kit Text Recognition, alfabeto latino, con el modelo incluido en la app: funciona desde el primer uso y sin internet. Se ejecuta en el teléfono de la moto, donde se confirma el resultado.
 - **Alternativa**: modelo descargado por Google Play. El APK pesa menos, pero puede no estar listo la primera vez.
 - No envía la imagen ni el texto, pero sí métricas de uso y datos del dispositivo a Google. El README y la guía lo dicen.
-- El APK de depuración pasa de 60 a 104 MB, porque lleva la biblioteca para cuatro tipos de procesador. Por decisión del usuario se quitan las de x86 (`abiFilters`): no funciona en emuladores x86.
+- El APK de depuración pasa de 60 a 104 MB, porque lleva la biblioteca para cuatro tipos de procesador. Por decisión del usuario se quitan las de x86 (`abiFilters`): no funciona en emuladores x86. Sin ellas, el de depuración pesa unos 57 MB (compilación del 26-12-2026).
+- Primera captura real de un pedido de la app de domicilios (26-12-2026): 1 de 1 direcciones leída bien, según el usuario. Falta probar más y en modo avión.
 
 ### D8. `AddressFinder`
 Clase pura que recibe las líneas leídas y devuelve candidatas. Se asume el formato colombiano: tipo de vía (Calle, Cl, Carrera, Cra, Kr, Avenida, Av, Diagonal, Dg, Transversal, Tv, Circular) seguido de número, `#` o `No.`, y placa. Admite letras, "Bis", puntos cardinales, espacios irregulares y direcciones partidas en dos líneas. No corrige dígitos dudosos: eso lo hace el usuario.

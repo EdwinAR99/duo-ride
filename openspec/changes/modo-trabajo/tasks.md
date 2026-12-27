@@ -41,6 +41,7 @@
 - [x] 7.1 Subir la versión a 0.7.0. Verificar que `./gradlew testDebugUnitTest lintDebug assembleDebug` termina sin errores.
 - [ ] 7.2 Usarlo en una jornada real con los dos teléfonos. Verificar que los pedidos pasan de la captura a la navegación sin escribir la dirección, que el servicio sigue activo al final y que el consumo de batería es aceptable.
 - [ ] 7.3 Con el modo trabajo apagado y el punto de acceso apagado, crear un intercom entre los dos teléfonos. Verificar que la voz y la música funcionan como en la 0.6.0.
+- [ ] 7.4 Comprobar en los teléfonos dos casos de la spec companion-link sin tarea propia. Verificar que, con los datos móviles del teléfono de trabajo apagados y su punto de acceso encendido, las capturas llegan; y que, tras generar un QR nuevo, el teléfono vinculado antes deja de recibir hasta escanearlo.
 
 ## 8. Rediseño (intercom-ui)
 
