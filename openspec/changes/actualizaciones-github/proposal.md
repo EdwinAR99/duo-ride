@@ -40,4 +40,4 @@ Hoy cada versión se compila en el PC y se instala a mano en los dos teléfonos,
 - Dependencias de la app: ninguna nueva.
 - Privacidad: la app se conecta a GitHub, que ve la dirección IP del teléfono. No se envía ningún dato del usuario.
 - Riesgo principal: perder la clave de firma, porque ninguna app instalada podría actualizarse.
-- Depende de `modo-trabajo` (0.7.0), que debe cerrarse antes.
+- Incluye el código de `modo-trabajo` (0.7.0), que sigue abierto por pruebas aplazadas.

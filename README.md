@@ -8,8 +8,6 @@ Habla y escucha música con tu copiloto usando dos teléfonos Android y sus aud�
 Sin servidores, sin cuentas y sin cobertura.
 
 <img src="docs/inicio.png" alt="Pantalla de inicio con los botones Unirse y Crear intercom" width="240">
-&nbsp;&nbsp;
-<img src="docs/sesion.png" alt="Sesión conectada, con el estado de ambos, los controles de música y el botón Silenciar" width="240">
 
 </div>
 
@@ -164,6 +162,7 @@ El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la 
 ## Límites conocidos
 
 - El modo trabajo envía una foto, no la pantalla en vivo: cada dirección nueva necesita otra captura.
+- El modo trabajo aún no se ha probado durante una jornada completa: no se conoce su consumo de batería.
 - Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
 - Las canciones del teléfono, el botón de los audífonos y la activación por voz están programados, pero aún no se han probado entre dos teléfonos.
 

@@ -4,9 +4,16 @@ Cubre las 14 tareas pendientes de tasks.md: cinco bloques en casa y uno en la ca
 
 **T** es el teléfono de trabajo y **M** el de la moto.
 
+## Resultado
+
+- **27-12-2026:** el usuario informa de que las pruebas en los teléfonos salieron bien, hechas con "Intercom Moto", la app antes del cambio de nombre. No se anotó el resultado de cada fila.
+- **Falta anotar:** cuántas direcciones se leyeron bien (C3).
+- **Aplazada por el usuario:** la jornada real (F).
+- **Por repetir con Dúo Ride, aplazado por el usuario:** A3, A4, B1 y E2, por el cambio de identificador y de firma; y la captura de la sesión para el README (E5).
+
 ## Preparación
 
-- Instalar en los dos el mismo APK, `app/build/outputs/apk/debug/app-debug.apk`, compilado con el código actual.
+- Instalar en los dos el mismo APK firmado, `app/build/outputs/apk/release/app-release.apk`, compilado con el código actual.
 - En T, borrar los datos de Dúo Ride desde los ajustes de Android. También se borran los ajustes del intercom.
 - En M, encender los datos móviles si tiene SIM.
 - Tener en la galería de T unas 10 capturas reales de pedidos, una foto sin texto y un archivo de texto renombrado a `.jpg`. No guardar las capturas en el repositorio.

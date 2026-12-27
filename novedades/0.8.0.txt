@@ -1,0 +1,6 @@
+Primera versión publicada en GitHub.
+
+• La app avisa de las versiones nuevas y las descarga e instala cuando tú lo decides.
+• Nombre e icono nuevos: Intercom Moto ahora se llama Dúo Ride.
+• Al conectar el intercom, avisa si los dos teléfonos tienen versiones distintas.
+• Modo trabajo: pasa la dirección de un pedido a Waze o Google Maps en el otro teléfono.

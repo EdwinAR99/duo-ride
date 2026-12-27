@@ -4,7 +4,7 @@
 
 - [ ] 1.1 El usuario crea la clave de firma y `keystore.properties` (D7) y guarda una copia fuera del PC. Verificar que `./gradlew assembleRelease` genera un APK firmado, que `apksigner verify --print-certs` muestra su huella y que git ignora los dos archivos.
 - [x] 1.2 Revisar todo el historial y las imágenes en busca de claves, datos personales o de clientes. Verificar que no queda ninguno y enseñar el resultado al usuario antes de publicar.
-- [ ] 1.3 Con `modo-trabajo` archivado, crear `main` y, tras la confirmación del usuario, el repositorio público (D9). Verificar que el código se ve sin iniciar sesión en GitHub.
+- [ ] 1.3 Crear `main` y, tras la confirmación del usuario, el repositorio público (D9). Verificar que el código se ve sin iniciar sesión en GitHub.
 - [ ] 1.4 Dar al APK de depuración su propio identificador (D7). Verificar que se instala junto al firmado.
 - [ ] 1.5 Cambiar el nombre, el icono y el identificador (D10). Verificar que no queda el nombre antiguo en la app ni en el README, y en un teléfono que el icono se ve completo, también con iconos temáticos.
 
@@ -40,7 +40,7 @@
 
 ## 7. Entrega
 
-- [ ] 7.1 Instalar en los dos teléfonos la versión de prueba firmada con `versionCode` 9. Verificar que el intercom conecta y anotar ajustes y vínculo.
-- [ ] 7.2 Subir a 0.8.0 con `versionCode` 10, escribir `novedades/0.8.0.txt` y, tras la confirmación del usuario, subir la etiqueta. Verificar que se publican el APK y `version.json`, y que su SHA-256 coincide.
+- [ ] 7.1 Instalar en los dos teléfonos la 0.7.0 firmada, que ya lleva el actualizador (`versionCode` 8). Verificar que el intercom conecta y anotar ajustes y vínculo.
+- [ ] 7.2 Subir a 0.8.0 con `versionCode` 9, escribir `novedades/0.8.0.txt` y, tras la confirmación del usuario, subir la etiqueta. Verificar que se publican el APK y `version.json`, y que su SHA-256 coincide.
 - [ ] 7.3 Actualizar los dos teléfonos desde la app. Verificar que quedan en la 0.8.0, con los ajustes y el vínculo intactos y sin aviso pendiente.
 - [ ] 7.4 Probar una sesión de intercom y un envío del modo trabajo con la 0.8.0. Verificar que funcionan como en la 0.7.0.

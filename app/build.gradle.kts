@@ -21,8 +21,8 @@ android {
         applicationId = "com.duoride.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.7.0"
+        versionCode = 9
+        versionName = "0.8.0"
         // Solo procesadores de teléfono. Para usar un emulador x86, añadir "x86_64".
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

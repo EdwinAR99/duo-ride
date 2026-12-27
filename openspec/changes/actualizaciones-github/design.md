@@ -83,7 +83,7 @@ El APK de depuración pasa a llamarse `com.duoride.app.debug`, para instalarlo j
 Las acciones de terceros se fijan por el identificador del commit. No se usa `pull_request_target`, que daría secretos a propuestas ajenas.
 
 ### D9. Repositorio
-Nombre propuesto: `duo-ride`, en la cuenta EdwinAR99. La rama `main` se crea desde la actual al cerrar la 0.7.0. Una revisión inicial del historial no encontró claves escritas en el código, ni correos, teléfonos o rutas personales; la tarea 1.2 la repite sobre lo que se vaya a publicar, imágenes incluidas.
+Nombre propuesto: `duo-ride`, en la cuenta EdwinAR99. La rama `main` se crea desde la actual. Una revisión inicial del historial no encontró claves escritas en el código, ni correos, teléfonos o rutas personales; la tarea 1.2 la repite sobre lo que se vaya a publicar, imágenes incluidas.
 
 ### D10. Nombre, icono e identificador
 El usuario eligió el nombre "Dúo Ride" y el icono de dos cascos. El nombre anterior se parecía a Intermoto, otra app de intercomunicador. El identificador pasa a `com.duoride.app` ahora, porque después de publicar obligaría a todos a reinstalar. Para Android es otra app: no reemplaza a "Intercom Moto", que hay que desinstalar.
@@ -102,9 +102,9 @@ El usuario eligió el nombre "Dúo Ride" y el icono de dos cascos. El nombre ant
 ## Migration Plan
 
 1. Crear la clave cuanto antes. Si se instala una 0.7.0 firmada con ella antes de la jornada de prueba, el vínculo y los ajustes se pierden solo una vez, al principio.
-2. Cerrar y archivar `modo-trabajo`; crear `main` y el repositorio.
-3. Instalar en los dos teléfonos una versión de prueba firmada, con el actualizador y `versionCode` 9.
-4. Publicar la 0.8.0 con `versionCode` 10 y actualizar los teléfonos desde la app. Así la primera publicación también prueba el proceso completo.
+2. Crear `main` y el repositorio. `modo-trabajo` sigue abierto por las pruebas que el usuario aplazó el 27-12-2026; no bloquea la publicación.
+3. Instalar en los dos teléfonos la 0.7.0 firmada, con el actualizador y `versionCode` 8.
+4. Publicar la 0.8.0 con `versionCode` 9 y actualizar los teléfonos desde la app. Así la primera publicación también prueba el proceso completo.
 
 Para volver atrás: marcar la versión como borrador deja de ofrecerla; quien ya la instaló necesita una versión posterior.
 
