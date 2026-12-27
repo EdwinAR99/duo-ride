@@ -1,153 +1,93 @@
 <div align="center">
 
-<img src="docs/icono.svg" alt="" width="112">
+<img src="docs/icono.svg" alt="Icono de Dúo Ride: dos cascos" width="120">
 
 # Dúo Ride
 
-Habla y escucha música con tu copiloto usando dos teléfonos Android y sus audífonos.<br>
-Sin servidores, sin cuentas y sin cobertura.
+**Habla y escucha música con tu copiloto usando dos teléfonos Android y sus audífonos.**<br>
+Sin servidores propios, sin cuentas y sin cobertura.
 
-<img src="docs/inicio.png" alt="Pantalla de inicio con los botones Unirse y Crear intercom" width="240">
+[![Última versión](https://img.shields.io/github/v/release/EdwinAR99/duo-ride?label=versi%C3%B3n&color=C73E08)](https://github.com/EdwinAR99/duo-ride/releases/latest)
+[![Pruebas](https://github.com/EdwinAR99/duo-ride/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EdwinAR99/duo-ride/actions/workflows/ci.yml)
+![Android 10 o superior](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
+
+[**Descargar APK**](https://github.com/EdwinAR99/duo-ride/releases/latest/download/duo-ride.apk) ·
+[Guía de uso](docs/guia.md) ·
+[Desarrollo](docs/desarrollo.md) ·
+[Informar de un problema](https://github.com/EdwinAR99/duo-ride/issues)
+
+<br>
+
+<img src="docs/inicio.png" alt="Pantalla de inicio de Dúo Ride, con los botones Crear intercom, Unirse y Modo trabajo" width="280">
 
 </div>
 
-## Qué hace
+## Características
 
-- **Voz en los dos sentidos** entre teléfonos conectados directamente por Wi-Fi Direct. Se emparejan con un QR.
-- **Música juntos**: transmite lo que suena en YouTube Music u otra app, o comparte canciones guardadas en el teléfono.
-- **Pensado para la moto**: botón de silenciar grande, funcionamiento con la pantalla apagada, tonos de aviso y reconexión automática.
-- **Estado de un vistazo**: conexión, micrófono y batería de los teléfonos y audífonos de ambos.
-- **Ajustes propios en cada teléfono**: volumen del compañero y de la música, activación por voz y silencio con el botón de los audífonos.
+| | |
+|---|---|
+| 🎙️ **Voz en los dos sentidos** | Los teléfonos se conectan directamente por Wi-Fi Direct y se emparejan con un QR. |
+| 🎵 **Música juntos** | Transmite lo que suena en YouTube Music u otra app, o comparte canciones del teléfono. |
+| 🏍️ **Pensado para la moto** | Botón de silenciar grande, uso con la pantalla apagada, tonos de aviso y reconexión automática. |
+| 🔋 **Estado de un vistazo** | Conexión, micrófono y batería de los teléfonos y audífonos de ambos. |
+| 📍 **Modo trabajo** | Pasa la dirección de un pedido del teléfono de trabajo a Waze o Google Maps en el de la moto. |
+| 🔄 **Actualizaciones desde la app** | Avisa de las versiones nuevas y las instala cuando tú lo decides. |
 
-- **Modo trabajo**: aparte del intercom, pasa la dirección de un pedido desde el teléfono de trabajo a Waze o Google Maps en el de la moto.
+## Requisitos
 
-## Qué necesitas
-
-- Dos teléfonos con Android 10 o superior y Wi-Fi Direct, con la misma versión de la app.
+- Dos teléfonos con **Android 10 o superior** y Wi-Fi Direct, con la misma versión de la app.
 - Audífonos con micrófono para cada uno, Bluetooth o con cable.
-- Internet solo para instalar o actualizar la app, y en el teléfono que transmite música de una app en línea.
+- Internet solo para instalar o actualizar la app, para Waze y Maps, y en el teléfono que transmite música de una app en línea.
 
-## Empezar
+## Instalación
 
-1. [Instala la app](#instalar-y-actualizar) en los dos teléfonos. La primera vez, un recorrido explica cada función y pide los permisos. Se puede saltar.
-2. En uno, pulsa **Crear intercom**. Aparece un QR.
-3. En el otro, pulsa **Unirse** y escanéalo.
-4. Cuando ponga **Conectado**, ya pueden hablar. Pueden bloquear los teléfonos.
+1. En cada teléfono, descarga [**duo-ride.apk**](https://github.com/EdwinAR99/duo-ride/releases/latest/download/duo-ride.apk).
+2. Ábrelo y permite instalar apps desde el navegador cuando Android lo pida.
+3. Sigue el recorrido inicial, que explica cada permiso antes de pedirlo.
 
-No conectes un teléfono al punto de acceso del otro: la app crea su propia red. Deja el Wi-Fi encendido y el punto de acceso apagado en los dos.
-
-El icono de información, arriba a la derecha, abre una guía de uso, también durante una sesión. Desde ella se puede repetir el recorrido.
-
-**Silenciar** y **Terminar** también están en la notificación.
-
-Si se pierde la conexión, la app reintenta sola durante 2 minutos y avisa con un tono. Mientras el anfitrión no termine la sesión, el invitado puede volver con **Reconectar con el último anfitrión**, sin escanear.
-
-> [!TIP]
-> Antes del primer viaje, excluye la app del [ahorro de batería](#la-app-se-cierra-sola). Es la causa más habitual de cortes con la pantalla apagada.
-
-## Instalar y actualizar
-
-Desde cada teléfono, descarga `duo-ride.apk` de la [última versión](https://github.com/EdwinAR99/duo-ride/releases/latest) y ábrelo. Android te pedirá permitir instalar apps desde el navegador.
-
-Después, la app avisa en el inicio cuando hay una versión nueva. Tócalo para ver las novedades, descargarla e instalarla. La primera vez, Android pide permitir que Dúo Ride instale aplicaciones.
-
-- Los dos teléfonos deben tener la misma versión. Si no, la app avisa al conectar.
-- No busca ni instala nada durante un intercom o con el modo trabajo activo.
-- Los ajustes y el vínculo del modo trabajo se conservan.
+Las siguientes versiones se instalan [desde la propia app](docs/guia.md#instalar-y-actualizar).
 
 > [!IMPORTANT]
-> Si tenías "Intercom Moto", el nombre anterior, desinstálala: para Android, Dúo Ride es otra app. Se pierden los ajustes y el vínculo del modo trabajo, solo esa vez.
+> Si tenías "Intercom Moto", el nombre anterior, desinstálala: para Android, Dúo Ride es otra app.
 
-## Música
+## Primeros pasos
 
-Hay dos formas de compartirla, siempre con el intercom conectado:
+**Intercom**
 
-| | Transmitir audio | Canciones del teléfono |
-|---|---|---|
-| **Para** | YouTube Music y otras apps | Archivos MP3, M4A... |
-| **Internet** | Solo en el teléfono que transmite | No hace falta |
-| **Si se corta el enlace** | Se detiene y vuelve sola | Sigue sonando |
-| **Suena en los dos** | Con un pequeño retraso | A la vez |
+1. Enciende el Wi-Fi y apaga el punto de acceso en los dos teléfonos.
+2. En uno, pulsa **Crear intercom**. Aparece un QR.
+3. En el otro, pulsa **Unirse** y escanéalo.
+4. Cuando ponga **Conectado**, ya pueden hablar y bloquear los teléfonos.
 
-Los botones de anterior, reproducir y siguiente funcionan desde cualquiera de los dos teléfonos. El volumen de la música es propio de cada uno. Con la app abierta y música sonando, las teclas de volumen cambian la voz y la música a la vez.
+**Modo trabajo**, para repartidores con dos teléfonos. Este sí necesita el punto de acceso encendido en el teléfono de trabajo: [cómo configurarlo](docs/guia.md#modo-trabajo).
 
-### Transmitir audio
+> [!TIP]
+> Antes del primer viaje, excluye la app del [ahorro de batería](docs/guia.md#la-app-se-cierra-sola). Es la causa más habitual de cortes con la pantalla apagada.
 
-Pulsa **Transmitir audio**, acepta el aviso de Android y pon música en tu app.
+## Cómo funciona
 
-- Android pide permiso cada vez y habla de capturar la pantalla. La app solo usa el sonido, no la imagen.
-- Se transmite todo el audio multimedia, también el de vídeos. No se transmiten llamadas ni notificaciones.
-- Algunas apps o canciones no permiten la captura. Si no llega sonido, la app avisa.
-- Transmite un solo teléfono a la vez.
+```mermaid
+flowchart LR
+    subgraph Intercom
+        A["Piloto"] <-->|"Voz y música<br>Wi-Fi Direct"| B["Copiloto"]
+    end
+    subgraph Trabajo["Modo trabajo"]
+        C["Teléfono de trabajo"] -->|"Captura cifrada<br>punto de acceso"| D["Teléfono de la moto"]
+        D --> E["Waze o Google Maps"]
+    end
+```
 
-### Canciones del teléfono
+Nada pasa por un servidor intermedio. La dirección se lee en el propio teléfono, sin internet.
 
-Pulsa **Canciones** y elige los archivos. La app los copia al otro teléfono y los reproduce en ambos.
+## Documentación
 
-- Hasta 50 archivos de 200 MB cada uno. Las copias se borran al terminar la sesión.
-- En **Lista** se eligen o se quitan canciones.
-- Una llamada pausa la música en los dos.
-
-## Modo trabajo
-
-Para repartidores con dos teléfonos: uno guardado, con la app de domicilios, y otro en el soporte con el mapa. Es un apartado distinto del intercom y no se usan a la vez.
-
-**Al contrario que el intercom, necesita el punto de acceso encendido** en el teléfono de trabajo, con el de la moto conectado a él.
-
-Una sola vez:
-
-1. En el teléfono de trabajo, abre **Modo trabajo** y elige **Teléfono de trabajo**. Aparece un QR.
-2. En el de la moto, elige **Teléfono de la moto** y escanéalo.
-
-Cada día, pulsa **Activar modo trabajo** en el de la moto. En cada pedido:
-
-1. En el teléfono de trabajo, haz una captura donde se vea la dirección, pulsa **Compartir** y elige **Enviar a la moto**. Cuando ponga **Enviado**, puedes bloquearlo.
-2. En el de la moto, toca el aviso, comprueba la dirección y pulsa **Waze** o **Maps**.
-
-- Elige la dirección siempre con la moto detenida.
-- Reconoce direcciones colombianas, como "Cra 15 # 93-60". Con otras, elige una de las líneas leídas o escríbela.
-- La captura no gasta datos móviles y se lee sin internet. Waze y Maps sí los usan.
-- Se guardan las 10 últimas capturas hasta que apagas el modo.
-
-## Ajustes
-
-Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
-
-| Ajuste | Por defecto | Qué hace |
-|---|---|---|
-| **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
-| **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. |
-| **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
-| **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
-
-## Problemas frecuentes
-
-### La app se cierra sola
-
-Si la app muestra un aviso de batería, pulsa **Excluir del ahorro de batería**. Algunos fabricantes, además, cierran apps en segundo plano por su cuenta:
-
-- **Samsung**: Ajustes > Batería > Límites de uso en segundo plano > quitar Dúo Ride de "Aplicaciones en suspensión" y "en suspensión profunda". En Ajustes > Aplicaciones > Dúo Ride > Batería, elegir **Sin restricciones**.
-- **Xiaomi / Redmi / POCO (MIUI / HyperOS)**: Ajustes > Aplicaciones > Administrar aplicaciones > Dúo Ride > activar **Inicio automático**, y en Ahorro de batería elegir **Sin restricciones**. En la vista de apps recientes, mantener pulsada la app y tocar el **candado**.
-- Otros fabricantes: ver <https://dontkillmyapp.com>.
-
-### No se crea la red o no aparece el QR
-
-- Apaga el **punto de acceso** móvil: muchos teléfonos no pueden mantenerlo junto con Wi-Fi Direct.
-- Enciende el **Wi-Fi**, aunque no esté conectado a ninguna red.
-- La app reintenta durante unos 30 segundos. Si se detiene, pulsa **Reintentar**.
-
-### No encuentra el otro teléfono
-
-- En Android 10 a 12, activa la **ubicación**. La app no la usa, pero el sistema la exige para Wi-Fi Direct.
-- Si el anfitrión empezó una sesión nueva, escanea su nuevo QR.
-
-### La música suena como una llamada
-
-Muchos audífonos Bluetooth bajan la calidad mientras el micrófono está activo. Es un límite del perfil Bluetooth HFP, no de la app. Con teléfono y audífonos compatibles con **LE Audio**, la app lo usa automáticamente.
-
-### La batería de los audífonos no aparece
-
-Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparece "no disponible".
+| Documento | Contenido |
+|---|---|
+| [Guía de uso](docs/guia.md) | Música, modo trabajo, ajustes, actualizaciones y problemas frecuentes |
+| [Desarrollo](docs/desarrollo.md) | Compilar, estructura del código, firma y publicación de versiones |
+| [Especificaciones](openspec/specs/) | Qué debe cumplir cada función |
+| [Versiones](https://github.com/EdwinAR99/duo-ride/releases) | Novedades y descargas |
 
 ## Privacidad
 
@@ -166,93 +106,18 @@ El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la 
 - Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
 - Las canciones del teléfono, el botón de los audífonos y la activación por voz están programados, pero aún no se han probado entre dos teléfonos.
 
-## Para desarrollar
+## Desarrollo
 
-App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC. Las letras Overpass y Barlow se incluyen bajo la licencia SIL Open Font License ([textos](app/src/main/assets/licenses)).
-
-### Compilar e instalar
-
-Hacen falta JDK 17 o superior y el Android SDK (platform 36). El wrapper descarga Gradle.
+App nativa en Kotlin, con vistas XML, Material 3 y WebRTC. Con JDK 17 o superior y el Android SDK (platform 36):
 
 ```sh
+git clone https://github.com/EdwinAR99/duo-ride.git
+cd duo-ride
 ./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Se instala como **Dúo Ride (dev)**, aparte de la app publicada y con sus propios datos. No busca actualizaciones.
+Más detalles en [Desarrollo](docs/desarrollo.md). Los errores y las ideas se reciben en [Issues](https://github.com/EdwinAR99/duo-ride/issues).
 
-Sin cable: copia `app-debug.apk` al teléfono y ábrelo. Android te pedirá permitir instalar apps desde esa fuente.
+## Licencia
 
-Pruebas y análisis, sin teléfono:
-
-```sh
-./gradlew testDebugUnitTest lintDebug
-```
-
-### Estructura
-
-El código está en [app/src/main/java/com/interconn/moto/](app/src/main/java/com/interconn/moto/):
-
-| Carpeta | Contenido |
-|---|---|
-| `service/` | Servicio en primer plano, dueño de la sesión, y ajustes |
-| `session/` | Máquina de estados: conectar, recuperar y terminar |
-| `link/`, `pairing/`, `signaling/` | Wi-Fi Direct, QR y mensajes entre teléfonos |
-| `rtc/`, `audio/` | Voz con WebRTC, ruta de audio, activación por voz y botón de audífonos |
-| `music/`, `stream/` | Canciones compartidas y transmisión en directo |
-| `work/` | Modo trabajo: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
-| `update/` | Buscar, descargar e instalar versiones nuevas |
-| `battery/`, `ui/` | Baterías y pantallas |
-
-Los requisitos están en [openspec/specs/](openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](openspec/changes/archive/).
-
-### Clave de firma
-
-Android solo actualiza una app si la versión nueva lleva la misma firma. Genera la clave **una sola vez** y guarda una copia fuera del PC: si la pierdes, nadie podrá actualizar sin desinstalar.
-
-1. Crea la clave. Te pedirá una contraseña (usa solo letras y números) y tus datos, que puedes dejar en blanco; al final, confirma. En PowerShell:
-
-   ```powershell
-   New-Item -ItemType Directory -Force "$HOME\claves"
-   & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$HOME\claves\duo-ride.jks" -alias duoride -keyalg RSA -keysize 2048 -validity 10000
-   ```
-
-2. Crea `keystore.properties` en la raíz del proyecto (está en `.gitignore`). Las dos contraseñas son la misma:
-
-   ```properties
-   storeFile=C:/Users/<tu-usuario>/claves/duo-ride.jks
-   storePassword=...
-   keyAlias=duoride
-   keyPassword=...
-   ```
-
-3. Compila y mira la huella SHA-256 del certificado. Cópiala en `CERT_SHA256`, en [release.yml](.github/workflows/release.yml). Es pública.
-
-   ```sh
-   ./gradlew assembleRelease
-   apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
-   ```
-
-   `apksigner` está en la carpeta `build-tools` del Android SDK. Sin `keystore.properties`, el APK sale sin firmar y no se puede instalar.
-
-4. En GitHub, crea el entorno `release` (Settings > Environments), limítalo a etiquetas `v*` y guarda ahí la clave. `gh` pide cada valor sin mostrarlo:
-
-   ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\claves\duo-ride.jks")) | gh secret set KEYSTORE_BASE64 --env release
-   gh secret set STORE_PASSWORD --env release
-   gh secret set KEY_ALIAS --env release
-   gh secret set KEY_PASSWORD --env release
-   ```
-
-### Publicar una versión
-
-1. Sube `versionCode` y `versionName` en [app/build.gradle.kts](app/build.gradle.kts).
-2. Escribe las novedades en `novedades/<versión>.txt`, por ejemplo `novedades/0.8.0.txt`. Se ven en GitHub y en la app.
-3. Haz commit y sube la etiqueta:
-
-   ```sh
-   git tag v0.8.0
-   git push origin main v0.8.0
-   ```
-
-GitHub ejecuta las pruebas, firma el APK y lo publica junto a `version.json`, el archivo que consulta la app. Si algo no cuadra, no publica nada. Para comprobar la versión antes de subirla: `python scripts/release.py check v0.8.0`.
+El proyecto todavía no tiene una licencia: el código se puede consultar, pero no hay permiso para reutilizarlo. Las letras Overpass y Barlow se incluyen bajo la [SIL Open Font License](app/src/main/assets/licenses).

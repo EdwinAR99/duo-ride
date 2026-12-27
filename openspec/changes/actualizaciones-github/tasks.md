@@ -2,18 +2,18 @@
 
 ## 1. Clave y repositorio
 
-- [ ] 1.1 El usuario crea la clave de firma y `keystore.properties` (D7) y guarda una copia fuera del PC. Verificar que `./gradlew assembleRelease` genera un APK firmado, que `apksigner verify --print-certs` muestra su huella y que git ignora los dos archivos.
+- [x] 1.1 El usuario crea la clave de firma y `keystore.properties` (D7) y guarda una copia fuera del PC. Verificar que `./gradlew assembleRelease` genera un APK firmado, que `apksigner verify --print-certs` muestra su huella y que git ignora los dos archivos.
 - [x] 1.2 Revisar todo el historial y las imágenes en busca de claves, datos personales o de clientes. Verificar que no queda ninguno y enseñar el resultado al usuario antes de publicar.
-- [ ] 1.3 Crear `main` y, tras la confirmación del usuario, el repositorio público (D9). Verificar que el código se ve sin iniciar sesión en GitHub.
+- [x] 1.3 Crear `main` y, tras la confirmación del usuario, el repositorio público (D9). Verificar que el código se ve sin iniciar sesión en GitHub.
 - [ ] 1.4 Dar al APK de depuración su propio identificador (D7). Verificar que se instala junto al firmado.
 - [ ] 1.5 Cambiar el nombre, el icono y el identificador (D10). Verificar que no queda el nombre antiguo en la app ni en el README, y en un teléfono que el icono se ve completo, también con iconos temáticos.
 
 ## 2. Publicación (release-publishing)
 
-- [ ] 2.1 Crear `ci.yml` (D8). Verificar que se ejecuta y pasa en `main`, sin acceso a secretos.
-- [ ] 2.2 El usuario carga la clave y las contraseñas en el entorno `release`, limitado a etiquetas `v*`. Verificar con `gh secret list --env release` que están los nombres esperados.
+- [x] 2.1 Crear `ci.yml` (D8). Verificar que se ejecuta y pasa en `main`, sin acceso a secretos.
+- [x] 2.2 El usuario carga la clave y las contraseñas en el entorno `release`, limitado a etiquetas `v*`. Verificar con `gh secret list --env release` que están los nombres esperados.
 - [x] 2.3 Escribir en un script las comprobaciones de etiqueta, `versionCode` y novedades, y la creación de `version.json`. Verificar en local los casos correctos y los tres rechazos de la spec.
-- [ ] 2.4 Crear `release.yml` (D8). Verificar que una etiqueta equivocada falla sin publicar nada, y borrarla después.
+- [x] 2.4 Crear `release.yml` (D8). Verificar que una etiqueta equivocada falla sin publicar nada, y borrarla después.
 - [x] 2.5 Documentar en el README cómo publicar una versión y cómo guardar la clave. Verificar que los pasos coinciden con los flujos.
 
 ## 3. Buscar versiones (app-updates)

@@ -1,0 +1,97 @@
+# Desarrollo
+
+[← Volver al README](../README.md)
+
+- [Compilar e instalar](#compilar-e-instalar)
+- [Estructura](#estructura)
+- [Clave de firma](#clave-de-firma)
+- [Publicar una versión](#publicar-una-versión)
+
+App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC. Las letras Overpass y Barlow se incluyen bajo la licencia SIL Open Font License ([textos](../app/src/main/assets/licenses)).
+
+## Compilar e instalar
+
+Hacen falta JDK 17 o superior y el Android SDK (platform 36). El wrapper descarga Gradle.
+
+```sh
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Se instala como **Dúo Ride (dev)**, aparte de la app publicada y con sus propios datos. No busca actualizaciones.
+
+Sin cable: copia `app-debug.apk` al teléfono y ábrelo. Android te pedirá permitir instalar apps desde esa fuente.
+
+Pruebas y análisis, sin teléfono:
+
+```sh
+./gradlew testDebugUnitTest lintDebug
+```
+
+## Estructura
+
+El código está en [app/src/main/java/com/interconn/moto/](../app/src/main/java/com/interconn/moto/):
+
+| Carpeta | Contenido |
+|---|---|
+| `service/` | Servicio en primer plano, dueño de la sesión, y ajustes |
+| `session/` | Máquina de estados: conectar, recuperar y terminar |
+| `link/`, `pairing/`, `signaling/` | Wi-Fi Direct, QR y mensajes entre teléfonos |
+| `rtc/`, `audio/` | Voz con WebRTC, ruta de audio, activación por voz y botón de audífonos |
+| `music/`, `stream/` | Canciones compartidas y transmisión en directo |
+| `work/` | Modo trabajo: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
+| `update/` | Buscar, descargar e instalar versiones nuevas |
+| `battery/`, `ui/` | Baterías y pantallas |
+
+Los requisitos están en [openspec/specs/](../openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](../openspec/changes/archive/).
+
+## Clave de firma
+
+Android solo actualiza una app si la versión nueva lleva la misma firma. Genera la clave **una sola vez** y guarda una copia fuera del PC: si la pierdes, nadie podrá actualizar sin desinstalar.
+
+1. Crea la clave. Te pedirá una contraseña (usa solo letras y números) y tus datos, que puedes dejar en blanco; al final, confirma. En PowerShell:
+
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME\claves"
+   & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$HOME\claves\duo-ride.jks" -alias duoride -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Crea `keystore.properties` en la raíz del proyecto (está en `.gitignore`). Las dos contraseñas son la misma:
+
+   ```properties
+   storeFile=C:/Users/<tu-usuario>/claves/duo-ride.jks
+   storePassword=...
+   keyAlias=duoride
+   keyPassword=...
+   ```
+
+3. Compila y mira la huella SHA-256 del certificado. Cópiala en `CERT_SHA256`, en [release.yml](../.github/workflows/release.yml). Es pública.
+
+   ```sh
+   ./gradlew assembleRelease
+   apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+   ```
+
+   `apksigner` está en la carpeta `build-tools` del Android SDK. Sin `keystore.properties`, el APK sale sin firmar y no se puede instalar.
+
+4. En GitHub, crea el entorno `release` (Settings > Environments), limítalo a etiquetas `v*` y guarda ahí la clave. `gh` pide cada valor sin mostrarlo:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\claves\duo-ride.jks")) | gh secret set KEYSTORE_BASE64 --env release
+   gh secret set STORE_PASSWORD --env release
+   gh secret set KEY_ALIAS --env release
+   gh secret set KEY_PASSWORD --env release
+   ```
+
+## Publicar una versión
+
+1. Sube `versionCode` y `versionName` en [app/build.gradle.kts](../app/build.gradle.kts).
+2. Escribe las novedades en `novedades/<versión>.txt`, por ejemplo `novedades/0.8.0.txt`. Se ven en GitHub y en la app.
+3. Haz commit y sube la etiqueta:
+
+   ```sh
+   git tag v0.8.0
+   git push origin main v0.8.0
+   ```
+
+GitHub ejecuta las pruebas, firma el APK y lo publica junto a `version.json`, el archivo que consulta la app. Si algo no cuadra, no publica nada. Para comprobar la versión antes de subirla: `python scripts/release.py check v0.8.0`.

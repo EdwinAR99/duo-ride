@@ -6,7 +6,7 @@ plugins {
 }
 
 // Firma de release: se lee de keystore.properties (fuera del control de versiones).
-// Ver README.md, sección "APK de release".
+// Ver docs/desarrollo.md, sección "Clave de firma".
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
