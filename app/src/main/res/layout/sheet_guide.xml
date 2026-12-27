@@ -14,7 +14,7 @@
             android:layout_height="wrap_content"
             android:accessibilityHeading="true"
             android:text="@string/guide"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
 
         <TextView
             android:layout_width="match_parent"
@@ -22,7 +22,7 @@
             android:layout_marginTop="24dp"
             android:accessibilityHeading="true"
             android:text="@string/guide_connect_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
         <TextView
             android:layout_width="match_parent"
@@ -37,7 +37,7 @@
             android:layout_marginTop="24dp"
             android:accessibilityHeading="true"
             android:text="@string/guide_music_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
         <TextView
             android:layout_width="match_parent"
@@ -52,7 +52,7 @@
             android:layout_marginTop="24dp"
             android:accessibilityHeading="true"
             android:text="@string/guide_settings_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
         <TextView
             android:layout_width="match_parent"
@@ -66,8 +66,23 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:accessibilityHeading="true"
+            android:text="@string/guide_work_title"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/guide_work_body"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
             android:text="@string/guide_problems_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
         <TextView
             android:layout_width="match_parent"
@@ -78,7 +93,7 @@
 
         <Button
             android:id="@+id/replayButton"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Interconn.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"

@@ -8,13 +8,13 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.color.DynamicColors
 import com.interconn.moto.R
 import com.interconn.moto.databinding.ActivityTourBinding
 import com.interconn.moto.databinding.ItemTourBinding
@@ -39,10 +39,11 @@ class TourActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        DynamicColors.applyToActivityIfAvailable(this)
+        enableEdgeToEdge()
         store = GuideStore(this)
         binding = ActivityTourBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
 
         binding.progress.max = steps.size
         binding.pager.adapter = pages
@@ -121,7 +122,7 @@ class TourActivity : AppCompatActivity() {
         b.granted.setText(R.string.tour_battery_done)
         b.denied.isVisible = false
         b.allowButton.isVisible = !excluded
-        b.allowButton.setText(R.string.battery_action)
+        b.allowButton.setText(R.string.battery_allow)
         b.allowButton.setOnClickListener { BatterySaver.requestExclusion(this) }
         b.settingsButton.isVisible = false
     }
@@ -131,7 +132,7 @@ class TourActivity : AppCompatActivity() {
     private fun pageOf(step: TourStep) = when (step) {
         TourStep.WELCOME -> Page(R.drawable.ic_headset, R.string.tour_welcome_title, R.string.tour_welcome_body)
         TourStep.CONNECT -> Page(
-            R.drawable.ic_intercom, R.string.guide_connect_title, R.string.guide_connect_body,
+            R.drawable.ic_phone_share, R.string.guide_connect_title, R.string.guide_connect_body,
             when {
                 Build.VERSION.SDK_INT >= 33 -> R.string.tour_connect_why
                 Build.VERSION.SDK_INT >= 31 -> R.string.tour_connect_why_31

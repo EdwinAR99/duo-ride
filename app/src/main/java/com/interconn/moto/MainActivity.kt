@@ -12,14 +12,17 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.zxing.BarcodeFormat
@@ -48,6 +51,12 @@ import com.interconn.moto.ui.TourActivity
 import com.interconn.moto.ui.bindMusicVolume
 import com.interconn.moto.ui.bindVolume
 import com.interconn.moto.ui.isGranted
+import com.interconn.moto.ui.padForSystemBars
+import com.interconn.moto.ui.setStatusBarIconsFor
+import com.interconn.moto.work.Captures
+import com.interconn.moto.work.ModeRules
+import com.interconn.moto.work.WorkActivity
+import com.interconn.moto.work.WorkStore
 import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -109,14 +118,21 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Android 12+: colores tomados del fondo de pantalla (Material You).
-        DynamicColors.applyToActivityIfAvailable(this)
+        enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars(binding.header)
+        if (resources.configuration.fontScale >= 1.3f) stackPeopleCards()
         lastPartner = LastPartnerStore(this)
         guide = GuideStore(this)
         if (!IntercomStore.state.value.active) MusicController.cleanUp(this)
 
+        Captures.get(this).clearIfOff(WorkStore.get(this).config.value)
+
+        binding.workButton.setOnClickListener {
+            showLocalError(null)
+            startActivity(Intent(this, WorkActivity::class.java))
+        }
         binding.hostButton.setOnClickListener {
             withPermissions { IntercomService.startHost(this) }
         }
@@ -193,7 +209,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         binding.root.post(progressTicker)
-        binding.batteryCard.isVisible = !BatterySaver.isExcluded(this)
+        binding.batteryButton.isVisible = !BatterySaver.isExcluded(this)
         render(IntercomStore.state.value)
     }
 
@@ -207,8 +223,7 @@ class MainActivity : AppCompatActivity() {
         binding.messageText.text = message
         binding.messageText.isVisible = !message.isNullOrEmpty()
 
-        binding.homeIntro.isVisible = home
-        binding.homeButtons.isVisible = home
+        binding.homePanel.isVisible = home
         binding.rejoinButton.isVisible = home && lastPartner.load() != null
         renderQr(m.qr)
 
@@ -238,15 +253,35 @@ class MainActivity : AppCompatActivity() {
             Tone.OFF -> Triple(R.drawable.ic_error, R.color.off_bg, R.color.off_text)
         }
         val color = getColor(fg)
-        binding.statusCard.setCardBackgroundColor(getColor(bg))
+        binding.header.setBackgroundColor(getColor(bg))
+        setStatusBarIconsFor(getColor(bg))
+        // En el inicio no hay nada que informar: la cabecera dice para qué sirve la app.
+        val home = m.stage == Stage.HOME
+        val status = if (home) getString(R.string.home_title) else m.status
+        val detail = if (home) getString(R.string.home_intro) else m.detail
+        binding.statusIcon.isVisible = !home
         binding.statusIcon.setImageResource(icon)
         binding.statusIcon.imageTintList = ColorStateList.valueOf(color)
         // La región se anuncia al cambiar: no reescribir el mismo texto.
-        if (binding.statusText.text.toString() != m.status) binding.statusText.text = m.status
+        if (binding.statusText.text.toString() != status) binding.statusText.text = status
         binding.statusText.setTextColor(color)
-        binding.detailText.text = m.detail
-        binding.detailText.setTextColor(color)
-        binding.detailText.isVisible = m.detail.isNotEmpty()
+        binding.detailText.text = detail
+        binding.detailText.isVisible = detail.isNotEmpty()
+    }
+
+    /** Con letra muy grande, dos tarjetas en una fila parten las palabras. */
+    private fun stackPeopleCards() {
+        binding.peopleCards.orientation = LinearLayout.VERTICAL
+        for (card in binding.peopleCards.children) {
+            card.updateLayoutParams<LinearLayout.LayoutParams> {
+                width = LinearLayout.LayoutParams.MATCH_PARENT
+                height = LinearLayout.LayoutParams.WRAP_CONTENT
+                weight = 0f
+                marginStart = 0
+                marginEnd = 0
+                bottomMargin = (12 * resources.displayMetrics.density).toInt()
+            }
+        }
     }
 
     private fun renderPerson(p: PersonCard?, mic: TextView, headset: TextView, phoneBat: TextView, headsetBat: TextView) {
@@ -261,9 +296,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderBattery(view: TextView, label: Int, level: Int?) {
-        view.text = getString(label, ScreenModel.batteryText(level))
+        view.text = getString(label, ScreenModel.batteryText(level).replace(' ', '\u00A0'))
         val low = ScreenModel.isLow(level)
-        view.setTypeface(null, if (low) Typeface.BOLD else Typeface.NORMAL)
+        view.typeface = Typeface.create(view.typeface, if (low) 700 else 400, false)
         view.setTextColor(
             MaterialColors.getColor(
                 view,
@@ -374,6 +409,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun withPermissions(action: () -> Unit) {
+        if (!ModeRules.canStartIntercom(WorkStore.get(this).config.value)) {
+            showLocalError(getString(R.string.work_active_blocks_intercom))
+            return
+        }
         showLocalError(null)
         val missing = AppPermissions.toStart(Build.VERSION.SDK_INT, ::isGranted, guide.asked)
         if (missing.isEmpty()) {

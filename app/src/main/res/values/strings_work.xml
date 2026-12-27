@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modo trabajo: llevar la dirección de un pedido al teléfono de la moto. -->
+<resources>
+    <string name="work_mode">Modo trabajo</string>
+    <string name="work_back">Volver</string>
+    <string name="work_close">Cerrar</string>
+    <string name="work_change">Cambiar</string>
+
+    <string name="work_intro">Pasa la dirección de un pedido a Waze o Google Maps, sin escribirla.</string>
+    <string name="work_role_work">Teléfono de trabajo</string>
+    <string name="work_role_work_hint">Tiene la app de domicilios y comparte internet.</string>
+    <string name="work_role_bike">Teléfono de la moto</string>
+    <string name="work_role_bike_hint">Va en el soporte y muestra el mapa.</string>
+    <string name="work_role_to_work">Usar como teléfono de trabajo</string>
+    <string name="work_role_to_bike">Usar como teléfono de la moto</string>
+    <string name="work_change_role">Cambiar la función de este teléfono</string>
+    <string name="work_change_role_message">Se deshace el vínculo actual y tendrás que escanear el QR otra vez.</string>
+
+    <string name="work_link_title">Vincular (solo una vez)</string>
+    <string name="work_link_body">En el teléfono de la moto, abre «Modo trabajo», elige «Teléfono de la moto» y escanea este código.</string>
+    <string name="work_use_title">En cada pedido</string>
+    <string name="work_use_body">1. Deja encendido el punto de acceso de este teléfono, con el otro conectado.\n2. Haz una captura donde se vea la dirección.\n3. Pulsa «Compartir» y elige «Enviar a la moto».\n4. Cuando ponga «Enviado», ya puedes bloquear este teléfono.</string>
+    <string name="work_qr_description">Código QR para vincular el teléfono de la moto</string>
+    <string name="work_new_qr">Generar otro QR</string>
+    <string name="work_new_qr_message">El teléfono vinculado dejará de recibir capturas hasta que escanee el nuevo código.</string>
+
+    <string name="work_bike_setup">En el otro teléfono, abre «Modo trabajo», elige «Teléfono de trabajo» y escanea el código que aparece.</string>
+    <string name="work_scan">Escanear el código</string>
+    <string name="work_scan_again">Escanear otro QR</string>
+    <string name="work_scan_prompt">Escanea el QR del teléfono de trabajo</string>
+    <string name="work_wrong_qr">Ese QR no es del modo trabajo. Escanea el que aparece en «Modo trabajo» en el otro teléfono.</string>
+    <string name="work_turn_on">Activar modo trabajo</string>
+    <string name="work_turn_off">Apagar modo trabajo</string>
+    <string name="work_turn_off_title">¿Apagar el modo trabajo?</string>
+    <string name="work_turn_off_message">Se borrarán de este teléfono las capturas y direcciones recibidas.</string>
+    <string name="work_intercom_active">Termina antes el intercom. No se pueden usar los dos modos a la vez.</string>
+    <string name="work_active_blocks_intercom">El modo trabajo está activo. Ábrelo y apágalo para usar el intercom.</string>
+    <string name="work_no_notifications">Sin permiso de notificaciones no verás el aviso cuando llegue una captura con el mapa abierto. Puedes concederlo en los ajustes de Android.</string>
+
+    <string name="work_image_description">Captura recibida. Toca para verla a pantalla completa.</string>
+    <string name="work_image_full">Captura a pantalla completa. Amplía con dos dedos.</string>
+    <string name="work_reading">Leyendo la dirección…</string>
+    <string name="work_check_address">Comprueba la dirección antes de abrir el mapa.</string>
+    <string name="work_choose_address">Hay varias direcciones. Elige una.</string>
+    <string name="work_choose_line">No reconocí una dirección. Elige la línea correcta o escríbela.</string>
+    <string name="work_no_text">No se pudo leer texto en la captura. Escribe la dirección.</string>
+    <string name="work_recents">Anteriores</string>
+    <string name="work_waze">Ir con Waze</string>
+    <string name="work_maps">Ir con Maps</string>
+    <string name="work_no_waze">Waze no está instalada en este teléfono.</string>
+    <string name="work_no_maps">Google Maps no está instalada en este teléfono.</string>
+    <string name="work_no_apps">Instala Waze o Google Maps en este teléfono.</string>
+
+    <string name="work_channel">Modo trabajo activo</string>
+    <string name="work_capture_channel">Capturas recibidas</string>
+    <string name="work_notification">Listo para recibir capturas</string>
+    <string name="work_capture_title">Captura recibida</string>
+    <string name="work_capture_no_address">Toca para elegir o escribir la dirección</string>
+    <string name="work_capture_choose">Hay %1$d direcciones. Toca para elegir</string>
+
+    <string name="share_label">Enviar a la moto</string>
+    <string name="share_sending">Enviando…</string>
+    <string name="share_sending_detail">No bloquees el teléfono todavía.</string>
+    <string name="share_sent">Enviado</string>
+    <string name="share_sent_detail">La captura está en el teléfono de la moto. Ya puedes bloquear este.</string>
+    <string name="share_no_answer">No llegó</string>
+    <string name="share_no_answer_detail">Comprueba que el punto de acceso de este teléfono está encendido, que el de la moto está conectado a él y que allí el modo trabajo está activo.</string>
+    <string name="share_bad_image">No se puede abrir la imagen</string>
+    <string name="share_bad_image_detail">Haz otra captura y compártela de nuevo.</string>
+    <string name="share_blocked">No se envió</string>
+    <string name="share_intercom_active">Hay un intercom activo. Termínalo antes de usar el modo trabajo.</string>
+    <string name="share_not_linked">Falta vincular el teléfono de la moto. Abre el modo trabajo para hacerlo.</string>
+    <string name="share_is_bike">Este es el teléfono de la moto. Las capturas se envían desde el de trabajo.</string>
+    <string name="share_setup">Abrir modo trabajo</string>
+
+    <string name="guide_work_title">Modo trabajo: llevar direcciones a la moto</string>
+    <string name="guide_work_body">Es aparte del intercom y no se usan a la vez. Al contrario que el intercom, necesita el punto de acceso encendido.\n\n1. El teléfono de trabajo, con la app de domicilios, enciende su punto de acceso. El de la moto se conecta a él.\n2. La primera vez, abre «Modo trabajo» en los dos, elige qué teléfono es cada uno y escanea el código.\n3. En el de la moto, pulsa «Activar modo trabajo».\n4. En cada pedido, haz una captura en el de trabajo, pulsa «Compartir» y elige «Enviar a la moto».\n5. En el de la moto, toca el aviso, comprueba la dirección y ábrela en Waze o Maps.\n\nElige la dirección siempre con la moto detenida.\n\nAl apagar el modo se borran las capturas del teléfono de la moto. Las originales siguen en la galería del de trabajo: bórralas si tienen datos de clientes. El lector de texto, de Google, no envía las capturas, pero sí métricas de uso y el modelo del teléfono.</string>
+
+    <string name="work_home_hint">Lleva la dirección de un pedido a Waze o Maps</string>
+    <string name="work_question">¿Cuál es este teléfono?</string>
+    <string name="work_bike_setup_title">Vincula los teléfonos</string>
+    <string name="work_status_off">Apagado</string>
+    <string name="work_status_off_detail">Actívalo al empezar la jornada para recibir las direcciones.</string>
+    <string name="work_status_waiting">Esperando un pedido</string>
+    <string name="work_status_waiting_detail">Ya puedes abrir Waze o Maps. Te avisaré cuando llegue una captura.</string>
+    <string name="work_status_no_wifi">Falta la conexión</string>
+    <string name="work_status_no_wifi_detail">Conecta el Wi-Fi al punto de acceso del teléfono de trabajo.</string>
+    <string name="work_pill_waiting">Recibiendo</string>
+    <string name="work_pill_no_wifi">Sin Wi-Fi</string>
+    <string name="work_tap_to_zoom">Toca para ampliar</string>
+    <string name="work_received_at">Captura de las %1$s</string>
+    <string name="work_address_hint">Escribe la dirección</string>
+    <string name="work_edit">Corregir la dirección</string>
+</resources>

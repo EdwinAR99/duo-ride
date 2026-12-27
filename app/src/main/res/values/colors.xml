@@ -1,17 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Señal: tema de día. -->
 <resources>
-    <color name="brand">#B23C00</color>
+    <color name="brand">#C73E08</color>
     <color name="on_brand">#FFFFFF</color>
-    <color name="brand_container">#FFDBCC</color>
-    <color name="on_brand_container">#3A0F00</color>
-    <color name="warning_bg">#FFF3E0</color>
-    <color name="warning_text">#5D4037</color>
-    <color name="ok_bg">#C8E6C9</color>
-    <color name="ok_text">#1B5E20</color>
-    <color name="busy_bg">#FFECB3</color>
-    <color name="busy_text">#5F4300</color>
-    <color name="off_bg">#FFCDD2</color>
-    <color name="off_text">#8E1010</color>
-    <color name="idle_bg">#ECEFF1</color>
-    <color name="idle_text">#37474F</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#17181A</color>
+    <color name="on_surface_muted">#55585E</color>
+    <color name="card">#F1F1EE</color>
+    <color name="card_strong">#E3E3DE</color>
+    <color name="outline">#77797E</color>
+    <color name="outline_soft">#D5D5D0</color>
+    <color name="error">#A3161A</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="on_header">#FFFFFF</color>
+    <color name="header_muted">#FFFFFF</color>
+    <color name="hill">#A93205</color>
+    <color name="road">#17181A</color>
+    <color name="road_mark">#FFFFFF</color>
+    <color name="home_primary">#FFFFFF</color>
+    <color name="on_home_primary">#17181A</color>
+    <color name="home_secondary">#C73E08</color>
+    <color name="on_home_secondary">#FFFFFF</color>
+    <color name="warning_text">#8A5200</color>
+    <color name="idle_bg">#C73E08</color>
+    <color name="idle_text">#FFFFFF</color>
+    <color name="ok_bg">#0B7A3B</color>
+    <color name="ok_text">#FFFFFF</color>
+    <color name="ok_on_surface">#0B7A3B</color>
+    <color name="busy_bg">#8A5200</color>
+    <color name="busy_text">#FFFFFF</color>
+    <color name="off_bg">#A3161A</color>
+    <color name="muted_bg">#A3161A</color>
+    <color name="off_text">#FFFFFF</color>
 </resources>

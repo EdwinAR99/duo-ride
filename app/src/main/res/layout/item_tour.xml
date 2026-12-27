@@ -8,7 +8,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
         android:paddingVertical="24dp">
@@ -21,7 +20,7 @@
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
             app:contentPadding="24dp"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Interconn"
             app:tint="?attr/colorOnPrimaryContainer" />
 
         <TextView
@@ -30,8 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:accessibilityHeading="true"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+            android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
         <TextView
             android:id="@+id/body"
@@ -79,7 +77,7 @@
 
                 <Button
                     android:id="@+id/allowButton"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/Widget.Interconn.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -88,7 +86,7 @@
 
                 <Button
                     android:id="@+id/settingsButton"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Interconn.Button.Text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="56dp"

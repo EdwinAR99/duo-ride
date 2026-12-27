@@ -20,8 +20,10 @@ android {
         applicationId = "com.interconn.moto"
         minSdk = 29
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.6.0"
+        versionCode = 8
+        versionName = "0.7.0"
+        // Solo procesadores de teléfono. Para usar un emulador x86, añadir "x86_64".
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -72,6 +74,9 @@ dependencies {
     implementation("io.getstream:stream-webrtc-android:1.3.9")
     // Generación y escaneo de QR
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // Leer la dirección de una captura, en el teléfono y sin internet
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     testImplementation("junit:junit:4.13.2")
     // org.json real para los tests JVM (el de android.jar es un stub)

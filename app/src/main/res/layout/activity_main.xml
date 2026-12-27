@@ -1,185 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
-
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/idle_bg"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="12dp">
-
+        android:paddingBottom="16dp">
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
-
+            android:minHeight="64dp"
+            android:orientation="horizontal"
+            android:paddingEnd="8dp"
+            android:paddingStart="20dp">
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/app_name"
-                android:textAppearance="?attr/textAppearanceTitleLarge" />
-
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/on_header" />
             <Button
                 android:id="@+id/guideButton"
-                style="@style/Widget.Material3.Button.IconButton"
+                style="@style/Widget.Interconn.Button.Icon"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:contentDescription="@string/guide"
-                app:icon="@drawable/ic_info" />
-
+                app:icon="@drawable/ic_info"
+                app:iconTint="@color/on_header" />
             <Button
                 android:id="@+id/settingsButton"
-                style="@style/Widget.Material3.Button.IconButton"
+                style="@style/Widget.Interconn.Button.Icon"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:contentDescription="@string/settings"
-                app:icon="@drawable/ic_tune" />
+                app:icon="@drawable/ic_tune"
+                app:iconTint="@color/on_header" />
         </LinearLayout>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/statusCard"
-            style="@style/Widget.Interconn.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="88dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="12dp">
-
-                <ImageView
-                    android:id="@+id/statusIcon"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:importantForAccessibility="no" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/statusText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:accessibilityLiveRegion="polite"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-                    <TextView
-                        android:id="@+id/detailText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:id="@+id/messageText"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorError"
-            android:visibility="gone" />
-
-        <ScrollView
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp">
+            <ImageView
+                android:id="@+id/statusIcon"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:layout_marginEnd="12dp" />
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite"
+                android:layout_weight="1"
+                android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/detailText"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="12dp"
-            android:layout_weight="1"
-            android:scrollbars="none">
-
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:paddingHorizontal="20dp"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="@color/header_muted" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/messageText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorError"
+        android:visibility="gone" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
             <LinearLayout
+                android:id="@+id/homePanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/batteryCard"
-                    style="@style/Widget.Interconn.Card"
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp"
+                    android:background="@color/idle_bg"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/road" />
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:visibility="gone"
-                    app:cardBackgroundColor="@color/warning_bg">
-
+                    android:background="@color/road"
+                    android:orientation="vertical"
+                    android:paddingBottom="20dp"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="12dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/battery_warning"
-                            android:textColor="@color/warning_text" />
-
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
                         <Button
-                            android:id="@+id/batteryButton"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/battery_action" />
+                            android:id="@+id/hostButton"
+                            app:iconGravity="textTop"
+                            android:paddingHorizontal="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:minHeight="96dp"
+                            android:text="@string/host"
+                            android:textColor="@color/on_home_primary"
+                            app:backgroundTint="@color/home_primary"
+                            app:icon="@drawable/ic_headset"
+                            app:iconSize="28dp"
+                            app:iconTint="@color/on_home_primary" />
+                        <Button
+                            android:id="@+id/joinButton"
+                            app:iconGravity="textTop"
+                            android:paddingHorizontal="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:minHeight="96dp"
+                            android:text="@string/join"
+                            android:textColor="@color/on_home_secondary"
+                            app:backgroundTint="@color/home_secondary"
+                            app:icon="@drawable/ic_qr"
+                            app:iconSize="28dp"
+                            app:iconTint="@color/on_home_secondary" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
-                    android:id="@+id/homeIntro"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="40dp">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="112dp"
-                        android:layout_height="112dp"
-                        android:background="?attr/colorPrimaryContainer"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_headset"
-                        app:contentPadding="28dp"
-                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
-                        app:tint="?attr/colorOnPrimaryContainer" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
-                        android:gravity="center"
-                        android:text="@string/home_title"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-                    <TextView
+                    <Button
+                        android:id="@+id/rejoinButton"
+                        style="@style/Widget.Interconn.Button.Text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:text="@string/home_intro"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:minHeight="56dp"
+                        android:text="@string/rejoin"
+                        android:textColor="@color/on_header"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_sync"
+                        app:iconTint="@color/on_header" />
                 </LinearLayout>
-
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/workButton"
+                        style="@style/Widget.Interconn.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:layout_marginTop="16dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:minHeight="104dp"
+                            android:orientation="horizontal"
+                            android:padding="18dp">
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:background="?attr/colorPrimary"
+                                android:importantForAccessibility="no"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/ic_navigation"
+                                app:contentPadding="14dp"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Interconn"
+                                app:tint="?attr/colorOnPrimary" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/work_mode"
+                                    android:textAppearance="?attr/textAppearanceTitleLarge" />
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/work_home_hint"
+                                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                            </LinearLayout>
+                            <ImageView
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron"
+                                app:tint="?attr/colorOnSurfaceVariant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="16dp">
                 <ImageView
                     android:id="@+id/qrImage"
                     android:layout_width="280dp"
                     android:layout_height="280dp"
                     android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
                     android:background="#FFFFFF"
                     android:contentDescription="@string/qr_description"
                     android:padding="8dp"
@@ -214,7 +267,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="14dp">
 
                             <TextView
                                 android:layout_width="match_parent"
@@ -278,7 +331,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="14dp">
 
                             <TextView
                                 android:layout_width="match_parent"
@@ -345,7 +398,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -361,7 +414,7 @@
                                 android:scaleType="fitCenter"
                                 android:src="@drawable/ic_music"
                                 app:contentPadding="14dp"
-                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Interconn"
                                 app:tint="?attr/colorOnSecondaryContainer" />
 
                             <LinearLayout
@@ -407,9 +460,10 @@
 
                             <Button
                                 android:id="@+id/musicPrevious"
-                                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
+                                style="@style/Widget.Interconn.Button.Icon.Tonal"
+                                android:layout_width="0dp"
+                                android:layout_height="64dp"
+                                android:layout_weight="1"
                                 android:contentDescription="@string/music_previous"
                                 android:insetLeft="0dp"
                                 android:insetTop="0dp"
@@ -422,10 +476,11 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/musicPlay"
-                                style="@style/Widget.Material3.Button.IconButton.Filled"
-                                android:layout_width="72dp"
-                                android:layout_height="72dp"
-                                android:layout_marginHorizontal="20dp"
+                                style="@style/Widget.Interconn.Button.Icon.Filled"
+                                android:layout_width="0dp"
+                                android:layout_height="64dp"
+                                android:layout_marginHorizontal="12dp"
+                                android:layout_weight="1"
                                 android:contentDescription="@string/music_play"
                                 android:insetLeft="0dp"
                                 android:insetTop="0dp"
@@ -438,9 +493,10 @@
 
                             <Button
                                 android:id="@+id/musicNext"
-                                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
+                                style="@style/Widget.Interconn.Button.Icon.Tonal"
+                                android:layout_width="0dp"
+                                android:layout_height="64dp"
+                                android:layout_weight="1"
                                 android:contentDescription="@string/music_next"
                                 android:insetLeft="0dp"
                                 android:insetTop="0dp"
@@ -464,9 +520,10 @@
 
                         <Button
                             android:id="@+id/streamButton"
-                            style="@style/Widget.Material3.Button.TonalButton.Icon"
+                            style="@style/Widget.Interconn.Button.Tonal"
                             android:layout_width="match_parent"
-                            android:layout_height="56dp"
+                            android:layout_height="wrap_content"
+        android:minHeight="56dp"
                             android:layout_marginTop="12dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
@@ -481,9 +538,10 @@
 
                             <Button
                                 android:id="@+id/musicAdd"
-                                style="@style/Widget.Material3.Button.TextButton.Icon"
+                                style="@style/Widget.Interconn.Button.Text"
                                 android:layout_width="0dp"
-                                android:layout_height="56dp"
+                                android:layout_height="wrap_content"
+        android:minHeight="56dp"
                                 android:layout_weight="1"
                                 android:text="@string/music_add_short"
                                 android:contentDescription="@string/music_add"
@@ -492,9 +550,10 @@
 
                             <Button
                                 android:id="@+id/musicList"
-                                style="@style/Widget.Material3.Button.TextButton.Icon"
+                                style="@style/Widget.Interconn.Button.Text"
                                 android:layout_width="0dp"
-                                android:layout_height="56dp"
+                                android:layout_height="wrap_content"
+        android:minHeight="56dp"
                                 android:layout_weight="1"
                                 android:text="@string/music_list_short"
                                 app:icon="@drawable/ic_list"
@@ -565,69 +624,57 @@
                             app:tickVisible="false" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <Button
+                    android:id="@+id/batteryButton"
+                    style="@style/Widget.Interconn.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start|center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/battery_action"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_battery"
+                    app:iconTint="@color/warning_text" />
             </LinearLayout>
-        </ScrollView>
-
-        <!-- Fuera del desplazamiento: los controles siempre están a la vista. -->
-        <LinearLayout
-            android:id="@+id/homeButtons"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <Button
-                android:id="@+id/rejoinButton"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:text="@string/rejoin"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/joinButton"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:text="@string/join"
-                android:textSize="18sp" />
-
-            <Button
-                android:id="@+id/hostButton"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:text="@string/host"
-                android:textSize="18sp" />
         </LinearLayout>
+    </ScrollView>
+    <!-- Fuera del desplazamiento: los controles siempre están a la vista. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/muteButton"
+        android:layout_width="match_parent"
+        android:layout_height="136dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/action_mute"
+        android:textSize="30sp"
+        android:visibility="gone"
+        app:icon="@drawable/ic_mic"
+        app:iconGravity="textTop"
+        app:iconSize="52dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/muteButton"
-            android:layout_width="match_parent"
-            android:layout_height="112dp"
-            android:layout_marginTop="8dp"
-            android:text="@string/action_mute"
-            android:textSize="22sp"
-            android:visibility="gone"
-            app:cornerRadius="32dp"
-            app:icon="@drawable/ic_mic"
-            app:iconGravity="textTop"
-            app:iconSize="40dp" />
+    <Button
+        android:id="@+id/retryButton"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_marginHorizontal="20dp"
+        android:text="@string/action_retry"
+        android:textSize="22sp"
+        android:visibility="gone" />
 
-        <Button
-            android:id="@+id/retryButton"
-            android:layout_width="match_parent"
-            android:layout_height="80dp"
-            android:text="@string/action_retry"
-            android:textSize="18sp"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/stopButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="4dp"
-            android:text="@string/action_stop"
-            android:textColor="?attr/colorError"
-            android:visibility="gone" />
-    </LinearLayout>
-</FrameLayout>
+    <Button
+        android:id="@+id/stopButton"
+        style="@style/Widget.Interconn.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="4dp"
+        android:text="@string/action_stop"
+        android:textColor="?attr/colorOnSurface"
+        android:visibility="gone" />
+</LinearLayout>

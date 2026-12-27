@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/settings"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
 
         <TextView
             android:id="@+id/volumeLabel"
@@ -37,10 +37,11 @@
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/voiceSwitch"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="16dp"
             android:text="@string/voice_activation"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
         <TextView
             android:layout_width="match_parent"
@@ -64,25 +65,31 @@
 
             <Button
                 android:id="@+id/sensitivityLow"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:paddingHorizontal="4dp"
+                style="@style/Widget.Interconn.Button.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
+            android:minHeight="56dp"
                 android:layout_weight="1"
                 android:text="@string/sensitivity_low" />
 
             <Button
                 android:id="@+id/sensitivityMedium"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:paddingHorizontal="4dp"
+                style="@style/Widget.Interconn.Button.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
+            android:minHeight="56dp"
                 android:layout_weight="1"
                 android:text="@string/sensitivity_medium" />
 
             <Button
                 android:id="@+id/sensitivityHigh"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:paddingHorizontal="4dp"
+                style="@style/Widget.Interconn.Button.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
+            android:minHeight="56dp"
                 android:layout_weight="1"
                 android:text="@string/sensitivity_high" />
 
@@ -91,10 +98,11 @@
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/buttonSwitch"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="16dp"
             android:text="@string/headset_button"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
         <TextView
             android:layout_width="match_parent"

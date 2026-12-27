@@ -21,6 +21,8 @@ Sin servidores, sin cuentas y sin cobertura.
 - **Estado de un vistazo**: conexión, micrófono y batería de los teléfonos y audífonos de ambos.
 - **Ajustes propios en cada teléfono**: volumen del compañero y de la música, activación por voz y silencio con el botón de los audífonos.
 
+- **Modo trabajo**: aparte del intercom, pasa la dirección de un pedido desde el teléfono de trabajo a Waze o Google Maps en el de la moto.
+
 ## Qué necesitas
 
 - Dos teléfonos con Android 10 o superior y Wi-Fi Direct, con la misma versión de la app.
@@ -31,7 +33,7 @@ Sin servidores, sin cuentas y sin cobertura.
 
 1. [Instala la app](#compilar-e-instalar) en los dos teléfonos. La primera vez, un recorrido explica cada función y pide los permisos. Se puede saltar.
 2. En uno, pulsa **Crear intercom**. Aparece un QR.
-3. En el otro, pulsa **Unirse (escanear QR)** y escanéalo.
+3. En el otro, pulsa **Unirse** y escanéalo.
 4. Cuando ponga **Conectado**, ya pueden hablar. Pueden bloquear los teléfonos.
 
 No conectes un teléfono al punto de acceso del otro: la app crea su propia red. Deja el Wi-Fi encendido y el punto de acceso apagado en los dos.
@@ -75,6 +77,27 @@ Pulsa **Canciones** y elige los archivos. La app los copia al otro teléfono y l
 - En **Lista** se eligen o se quitan canciones.
 - Una llamada pausa la música en los dos.
 
+## Modo trabajo
+
+Para repartidores con dos teléfonos: uno guardado, con la app de domicilios, y otro en el soporte con el mapa. Es un apartado distinto del intercom y no se usan a la vez.
+
+**Al contrario que el intercom, necesita el punto de acceso encendido** en el teléfono de trabajo, con el de la moto conectado a él.
+
+Una sola vez:
+
+1. En el teléfono de trabajo, abre **Modo trabajo** y elige **Teléfono de trabajo**. Aparece un QR.
+2. En el de la moto, elige **Teléfono de la moto** y escanéalo.
+
+Cada día, pulsa **Activar modo trabajo** en el de la moto. En cada pedido:
+
+1. En el teléfono de trabajo, haz una captura donde se vea la dirección, pulsa **Compartir** y elige **Enviar a la moto**. Cuando ponga **Enviado**, puedes bloquearlo.
+2. En el de la moto, toca el aviso, comprueba la dirección y pulsa **Waze** o **Maps**.
+
+- Elige la dirección siempre con la moto detenida.
+- Reconoce direcciones colombianas, como "Cra 15 # 93-60". Con otras, elige una de las líneas leídas o escríbela.
+- La captura no gasta datos móviles y se lee sin internet. Waze y Maps sí los usan.
+- Se guardan las 10 últimas capturas hasta que apagas el modo.
+
 ## Ajustes
 
 Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
@@ -116,16 +139,21 @@ Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparec
 
 ## Privacidad
 
-La voz y la música van directamente de un teléfono al otro. La app no tiene servidores, cuentas ni estadísticas de uso. Solo se conecta un teléfono que haya escaneado el QR de la sesión.
+La voz y la música van directamente de un teléfono al otro. La app no tiene servidores, cuentas ni estadísticas propias. Solo se conecta un teléfono que haya escaneado el QR de la sesión.
+
+En el modo trabajo, las capturas van cifradas al otro teléfono, no se guardan en su galería y se borran al apagar el modo. La original sigue en la galería del teléfono de trabajo: bórrala si tiene datos de clientes. La dirección que eliges sí se entrega a Waze o Google Maps.
+
+El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la envía, pero [manda a Google métricas de uso y datos del dispositivo](https://developers.google.com/ml-kit/android-data-disclosure), como el modelo y la versión de Android.
 
 ## Límites conocidos
 
+- El modo trabajo envía una foto, no la pantalla en vivo: cada dirección nueva necesita otra captura.
 - Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
 - Las canciones del teléfono, el botón de los audífonos y la activación por voz están programados, pero aún no se han probado entre dos teléfonos.
 
 ## Para desarrollar
 
-App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC.
+App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC. Las letras Overpass y Barlow se incluyen bajo la licencia SIL Open Font License ([textos](app/src/main/assets/licenses)).
 
 ### Compilar e instalar
 
@@ -155,6 +183,7 @@ El código está en [app/src/main/java/com/interconn/moto/](app/src/main/java/co
 | `link/`, `pairing/`, `signaling/` | Wi-Fi Direct, QR y mensajes entre teléfonos |
 | `rtc/`, `audio/` | Voz con WebRTC, ruta de audio, activación por voz y botón de audífonos |
 | `music/`, `stream/` | Canciones compartidas y transmisión en directo |
+| `work/` | Modo trabajo: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
 | `battery/`, `ui/` | Baterías y pantallas |
 
 Los requisitos están en [openspec/specs/](openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](openspec/changes/archive/).

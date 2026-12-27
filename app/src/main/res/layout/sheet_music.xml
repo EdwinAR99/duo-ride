@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/music"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
 
         <TextView
             android:id="@+id/musicVolumeLabel"
@@ -50,9 +50,10 @@
 
         <Button
             android:id="@+id/musicStop"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.Interconn.Button.Outlined"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="12dp"
             android:text="@string/music_stop" />
     </LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carretera entre montañas, para la cabecera del inicio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp" android:height="190dp"
+    android:viewportWidth="390" android:viewportHeight="190">
+    <path android:fillColor="@color/hill"
+        android:pathData="M0,95C60,40 110,60 160,88C215,40 290,25 390,90V190H0Z" />
+    <path android:fillColor="@color/road"
+        android:pathData="M250,78C200,100 330,118 230,142C190,152 150,168 130,190H350C345,160 400,130 300,104C275,97 262,88 268,78Z" />
+    <!-- Línea central discontinua: los vectores de Android no admiten trazos a rayas. -->
+    <path android:strokeColor="@color/road_mark" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M257,84L257,92M266,102L278,109M290,118L293,127M283,138L271,144M259,152L252,160M246,170L243,180" />
+</vector>
