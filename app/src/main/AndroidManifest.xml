@@ -66,6 +66,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.TourActivity"
+            android:exported="false" />
+
         <service
             android:name=".service.IntercomService"
             android:exported="false"

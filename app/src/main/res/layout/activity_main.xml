@@ -26,6 +26,14 @@
                 android:textAppearance="?attr/textAppearanceTitleLarge" />
 
             <Button
+                android:id="@+id/guideButton"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@string/guide"
+                app:icon="@drawable/ic_info" />
+
+            <Button
                 android:id="@+id/settingsButton"
                 style="@style/Widget.Material3.Button.IconButton"
                 android:layout_width="56dp"

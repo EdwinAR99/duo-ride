@@ -7,6 +7,7 @@
     <string name="action_mute">Silenciar</string>
     <string name="action_unmute">Activar micrófono</string>
     <string name="action_retry">Reconectar</string>
+    <string name="action_try_again">Reintentar</string>
     <string name="action_stop">Terminar</string>
     <string name="channel_name">Intercom activo</string>
     <string name="qr_description">Código QR de emparejamiento</string>
@@ -18,7 +19,7 @@
     <string name="error_permissions">Hacen falta los permisos de micrófono y dispositivos cercanos para usar el intercom.</string>
     <string name="error_location_off">En esta versión de Android, Wi-Fi Direct necesita la ubicación activada. Actívala e inténtalo de nuevo.</string>
     <string name="home_title">Hablen sin internet</string>
-    <string name="home_intro">Un teléfono crea el intercom y el otro se une escaneando su código.</string>
+    <string name="home_intro">Un teléfono crea el intercom y el otro se une escaneando su código. No hacen falta internet ni punto de acceso.</string>
     <string name="settings">Ajustes</string>
     <string name="you">Tú</string>
     <string name="partner">Compañero</string>

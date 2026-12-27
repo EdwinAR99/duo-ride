@@ -104,12 +104,16 @@ data class ScreenModel(
     val status: String,
     val tone: Tone,
     val detail: String,
+    /** Qué revisar si el enlace no se establece (spec device-pairing). */
+    val help: String?,
     val me: PersonCard,
     val peer: PersonCard?,
     val qr: String?,
     val muted: Boolean,
     val canMute: Boolean,
     val canRetry: Boolean,
+    /** Todavía no se ha conectado: "Reintentar" en vez de "Reconectar". */
+    val firstAttempt: Boolean,
     val confirmStop: Boolean,
     val music: MusicCard,
     val stream: StreamCard,
@@ -125,14 +129,7 @@ data class ScreenModel(
             }
             return ScreenModel(
                 stage = stage,
-                status = when (s) {
-                    SessionState.Idle -> "Listo para conectar"
-                    SessionState.Linking -> if (ui.role == Role.HOST) "Creando red…" else "Uniéndose…"
-                    SessionState.Signaling -> if (ui.waitingForPeer) "Esperando al compañero" else "Conectando…"
-                    is SessionState.Recovering -> "Reconectando"
-                    SessionState.Connected -> "Conectado"
-                    SessionState.Failed -> "Desconectado"
-                },
+                status = ui.sessionLabel(),
                 tone = when (s) {
                     SessionState.Idle -> Tone.IDLE
                     SessionState.Connected -> Tone.OK
@@ -147,17 +144,34 @@ data class ScreenModel(
                     },
                     ui.linkFrequencyMhz?.let { if (it >= 5000) "Wi-Fi 5 GHz" else "Wi-Fi 2.4 GHz" },
                 ).joinToString(" · "),
+                help = help(ui),
                 me = me(ui),
                 peer = if (s == SessionState.Connected) ui.peer?.let(::peer) else null,
                 qr = ui.qrPayload?.takeIf { ui.role == Role.HOST && stage == Stage.PAIRING },
                 muted = ui.userMuted,
                 canMute = stage == Stage.SESSION && s != SessionState.Failed,
                 canRetry = s == SessionState.Failed,
+                firstAttempt = !ui.everConnected,
                 confirmStop = s == SessionState.Connected || (stage == Stage.SESSION && s != SessionState.Failed),
                 music = if (ui.stream.live) MusicCard.live(ui.stream, connected = s == SessionState.Connected)
                 else MusicCard.from(ui.music, connected = s == SessionState.Connected),
                 stream = StreamCard.from(ui.stream, connected = s == SessionState.Connected),
             )
+        }
+
+        /**
+         * Depende del estado y no del código de error: Android da errores distintos, o ninguno,
+         * cuando el punto de acceso o el Wi-Fi impiden crear la red (design.md de guia-primer-uso, D7).
+         */
+        private fun help(ui: IntercomUiState): String? {
+            val failing = ui.session is SessionState.Recovering || ui.session == SessionState.Failed
+            if (!failing || ui.everConnected || ui.linkEstablished) return null
+            return if (ui.role == Role.HOST) {
+                "No se pudo crear la red. Apaga el punto de acceso y deja el Wi-Fi encendido."
+            } else {
+                "No se encuentra al anfitrión. En los dos teléfonos, enciende el Wi-Fi y apaga el punto de acceso. " +
+                    "Comprueba que el anfitrión sigue mostrando ese QR."
+            }
         }
 
         private fun me(ui: IntercomUiState): PersonCard {

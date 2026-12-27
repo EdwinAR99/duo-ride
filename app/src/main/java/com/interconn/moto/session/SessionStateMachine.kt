@@ -25,6 +25,8 @@ sealed interface SessionEvent {
     /** El usuario crea o se une a una sesión, o pide reconectar tras un fallo. */
     data object Start : SessionEvent
     data object LinkUp : SessionEvent
+    /** Anfitrión: el enlace está arriba y todavía no hay invitado. */
+    data object WaitingForPeer : SessionEvent
     data object LinkLost : SessionEvent
     /** Un intento de levantar el enlace o el canal falló (p. ej. Wi-Fi apagado): reintentar pronto. */
     data object LinkAttemptFailed : SessionEvent
@@ -147,6 +149,11 @@ object SessionStateMachine {
                 },
             )
             SessionEvent.LinkUp -> Transition(state, listOf(SessionEffect.OpenSignaling))
+            // La red se creó tras algún fallo: esperar al invitado sin límite, como en un primer intento normal.
+            // En marcha sigue contando el límite de recuperación.
+            SessionEvent.WaitingForPeer ->
+                if (state.wasConnected) Transition(state)
+                else Transition(SessionState.Signaling, listOf(SessionEffect.CancelTimer))
             // Canal listo: darle a la negociación una ventana completa antes del siguiente reset.
             SessionEvent.SignalingReady -> Transition(
                 state,

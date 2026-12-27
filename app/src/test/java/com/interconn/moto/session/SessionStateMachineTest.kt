@@ -237,4 +237,23 @@ class SessionStateMachineTest {
             assertEquals(Transition(SessionState.Failed), reduce(SessionState.Failed, it, t0))
         }
     }
+
+    @Test
+    fun hostWaitsWithoutLimitIfTheLinkComesUpAfterAFailure() {
+        val retrying = SessionState.Recovering(attempt = 2, sinceMs = 0, wasConnected = false)
+        val up = SessionStateMachine.reduce(retrying, SessionEvent.LinkUp, 20_000)
+        assertEquals(listOf(SessionEffect.OpenSignaling), up.effects)
+        val waiting = SessionStateMachine.reduce(up.state, SessionEvent.WaitingForPeer, 20_000)
+        assertEquals(Transition(SessionState.Signaling, listOf(SessionEffect.CancelTimer)), waiting)
+    }
+
+    @Test
+    fun hostKeepsTheRecoveryLimitOnceConnected() {
+        val moving = SessionState.Recovering(attempt = 2, sinceMs = 0, wasConnected = true)
+        assertEquals(Transition(moving), SessionStateMachine.reduce(moving, SessionEvent.WaitingForPeer, 20_000))
+        assertEquals(
+            Transition(SessionState.Signaling),
+            SessionStateMachine.reduce(SessionState.Signaling, SessionEvent.WaitingForPeer, 0),
+        )
+    }
 }

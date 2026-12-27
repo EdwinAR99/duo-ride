@@ -29,10 +29,14 @@ Sin servidores, sin cuentas y sin cobertura.
 
 ## Empezar
 
-1. [Instala la app](#compilar-e-instalar) en los dos teléfonos.
+1. [Instala la app](#compilar-e-instalar) en los dos teléfonos. La primera vez, un recorrido explica cada función y pide los permisos. Se puede saltar.
 2. En uno, pulsa **Crear intercom**. Aparece un QR.
 3. En el otro, pulsa **Unirse (escanear QR)** y escanéalo.
 4. Cuando ponga **Conectado**, ya pueden hablar. Pueden bloquear los teléfonos.
+
+No conectes un teléfono al punto de acceso del otro: la app crea su propia red. Deja el Wi-Fi encendido y el punto de acceso apagado en los dos.
+
+El icono de información, arriba a la derecha, abre una guía de uso, también durante una sesión. Desde ella se puede repetir el recorrido.
 
 **Silenciar** y **Terminar** también están en la notificación.
 
@@ -90,6 +94,12 @@ Si la app muestra un aviso de batería, pulsa **Excluir del ahorro de batería**
 - **Samsung**: Ajustes > Batería > Límites de uso en segundo plano > quitar Intercom Moto de "Aplicaciones en suspensión" y "en suspensión profunda". En Ajustes > Aplicaciones > Intercom Moto > Batería, elegir **Sin restricciones**.
 - **Xiaomi / Redmi / POCO (MIUI / HyperOS)**: Ajustes > Aplicaciones > Administrar aplicaciones > Intercom Moto > activar **Inicio automático**, y en Ahorro de batería elegir **Sin restricciones**. En la vista de apps recientes, mantener pulsada la app y tocar el **candado**.
 - Otros fabricantes: ver <https://dontkillmyapp.com>.
+
+### No se crea la red o no aparece el QR
+
+- Apaga el **punto de acceso** móvil: muchos teléfonos no pueden mantenerlo junto con Wi-Fi Direct.
+- Enciende el **Wi-Fi**, aunque no esté conectado a ninguna red.
+- La app reintenta durante unos 30 segundos. Si se detiene, pulsa **Reintentar**.
 
 ### No encuentra el otro teléfono
 

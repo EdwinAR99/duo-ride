@@ -29,6 +29,10 @@ data class IntercomUiState(
     val waitingForPeer: Boolean = false,
     /** Texto del QR (solo anfitrión, cuando el enlace está arriba). */
     val qrPayload: String? = null,
+    /** La sesión llegó a estar conectada: distingue "Reconectando" de un primer intento. */
+    val everConnected: Boolean = false,
+    /** Hubo enlace Wi-Fi Direct en esta sesión, aunque ahora esté caído. */
+    val linkEstablished: Boolean = false,
     val userMuted: Boolean = false,
     /** Micrófono silenciado porque se desconectaron los audífonos. */
     val autoMuted: Boolean = false,
@@ -49,21 +53,34 @@ data class IntercomUiState(
     val active: Boolean get() = session != SessionState.Idle
     val micOpen: Boolean get() = !userMuted && !autoMuted && !inCall
 
+    /** Estado corto, común a la pantalla y la notificación. */
+    fun sessionLabel(): String {
+        val linking = if (role == Role.HOST) "Creando red…" else "Uniéndose…"
+        return when (session) {
+            SessionState.Idle -> "Listo para conectar"
+            SessionState.Linking -> linking
+            SessionState.Signaling -> if (waitingForPeer) "Esperando al compañero" else "Conectando…"
+            is SessionState.Recovering -> when {
+                everConnected -> "Reconectando"
+                linkEstablished -> "Conectando…"
+                else -> linking
+            }
+            SessionState.Failed -> if (everConnected) "Desconectado" else "No se pudo conectar"
+            SessionState.Connected -> "Conectado"
+        }
+    }
+
     /** Estado en una línea (spec link-recovery, "Estado de conexión visible"). */
-    fun statusText(): String = when (val s = session) {
-        SessionState.Idle -> "Inactivo"
-        SessionState.Linking -> if (role == Role.HOST) "Creando red…" else "Uniéndose…"
-        SessionState.Signaling -> if (waitingForPeer) "Esperando al compañero" else "Conectando…"
-        is SessionState.Recovering -> "Reconectando…"
-        SessionState.Failed -> "Desconectado"
+    fun statusText(): String = when (session) {
         SessionState.Connected -> when {
             inCall -> "En llamada telefónica"
             route?.isHeadset == false -> "Conectado · sin audífonos"
             peer?.inCall == true -> "Conectado · compañero en llamada"
             peer?.noHeadset == true -> "Conectado · compañero sin audífonos"
             peer?.muted == true -> "Conectado · compañero silenciado"
-            else -> "Conectado"
+            else -> sessionLabel()
         }
+        else -> sessionLabel()
     }.let { if (session == SessionState.Connected && userMuted) "$it · micrófono silenciado" else it }
 }
 

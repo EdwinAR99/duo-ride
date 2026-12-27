@@ -1,28 +1,20 @@
 package com.interconn.moto
 
-import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.media.AudioManager
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.KeyEvent
-import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -40,6 +32,10 @@ import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.LastPartnerStore
 import com.interconn.moto.service.Role
+import com.interconn.moto.ui.AppPermissions
+import com.interconn.moto.ui.BatterySaver
+import com.interconn.moto.ui.GuideSheet
+import com.interconn.moto.ui.GuideStore
 import com.interconn.moto.ui.MusicCard
 import com.interconn.moto.ui.MusicSheet
 import com.interconn.moto.ui.PersonCard
@@ -48,8 +44,10 @@ import com.interconn.moto.ui.SettingsSheet
 import com.interconn.moto.ui.Stage
 import com.interconn.moto.ui.StreamCard
 import com.interconn.moto.ui.Tone
+import com.interconn.moto.ui.TourActivity
 import com.interconn.moto.ui.bindMusicVolume
 import com.interconn.moto.ui.bindVolume
+import com.interconn.moto.ui.isGranted
 import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -59,6 +57,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var lastPartner: LastPartnerStore
+    private lateinit var guide: GuideStore
     private var renderedQr: String? = null
     /** Acción a ejecutar cuando se concedan los permisos. */
     private var pendingAction: (() -> Unit)? = null
@@ -66,7 +65,8 @@ class MainActivity : AppCompatActivity() {
     private var localError: String? = null
 
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            guide.addAsked(result.keys)
             val action = pendingAction
             pendingAction = null
             if (!hasRequiredPermissions()) {
@@ -114,6 +114,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         lastPartner = LastPartnerStore(this)
+        guide = GuideStore(this)
         if (!IntercomStore.state.value.active) MusicController.cleanUp(this)
 
         binding.hostButton.setOnClickListener {
@@ -147,7 +148,12 @@ class MainActivity : AppCompatActivity() {
                 SettingsSheet().show(supportFragmentManager, SettingsSheet.TAG)
             }
         }
-        binding.batteryButton.setOnClickListener { openBatterySettings() }
+        binding.guideButton.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(GuideSheet.TAG) == null) {
+                GuideSheet().show(supportFragmentManager, GuideSheet.TAG)
+            }
+        }
+        binding.batteryButton.setOnClickListener { BatterySaver.requestExclusion(this) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -173,6 +179,12 @@ class MainActivity : AppCompatActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Primer uso. Con una sesión activa, el recorrido espera a la siguiente apertura.
+        if (!guide.tourSeen && !IntercomStore.state.value.active) startActivity(Intent(this, TourActivity::class.java))
+    }
+
     override fun onPause() {
         binding.root.removeCallbacks(progressTicker)
         super.onPause()
@@ -181,9 +193,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         binding.root.post(progressTicker)
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        binding.batteryCard.visibility =
-            if (pm.isIgnoringBatteryOptimizations(packageName)) View.GONE else View.VISIBLE
+        binding.batteryCard.isVisible = !BatterySaver.isExcluded(this)
         render(IntercomStore.state.value)
     }
 
@@ -193,7 +203,7 @@ class MainActivity : AppCompatActivity() {
         val session = m.stage == Stage.SESSION
 
         renderStatus(m)
-        val message = localError ?: ui.message
+        val message = localError ?: m.help ?: ui.message
         binding.messageText.text = message
         binding.messageText.isVisible = !message.isNullOrEmpty()
 
@@ -215,6 +225,7 @@ class MainActivity : AppCompatActivity() {
         binding.muteButton.isVisible = m.canMute
         renderMute(m.muted)
         binding.retryButton.isVisible = m.canRetry
+        binding.retryButton.setText(if (m.firstAttempt) R.string.action_try_again else R.string.action_retry)
         binding.stopButton.isVisible = !home
         binding.stopButton.setText(if (m.stage == Stage.PAIRING) R.string.cancel else R.string.action_stop)
     }
@@ -353,26 +364,7 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ permisos
 
-    private fun requiredPermissions(): List<String> = buildList {
-        add(Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.NEARBY_WIFI_DEVICES)
-        else add(Manifest.permission.ACCESS_FINE_LOCATION)
-    }
-
-    /** Android pide la aproximada junto con la precisa (Android 10-12). */
-    private fun companionPermissions(): List<String> =
-        if (Build.VERSION.SDK_INT < 33) listOf(Manifest.permission.ACCESS_COARSE_LOCATION) else emptyList()
-
-    /** Mejoran la experiencia, pero el intercom funciona sin ellos. */
-    private fun optionalPermissions(): List<String> = buildList {
-        if (Build.VERSION.SDK_INT >= 31) add(Manifest.permission.BLUETOOTH_CONNECT)
-        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
-        add(Manifest.permission.READ_PHONE_STATE)
-    }
-
-    private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
-
-    private fun hasRequiredPermissions() = requiredPermissions().all(::granted)
+    private fun hasRequiredPermissions() = AppPermissions.hasRequired(Build.VERSION.SDK_INT, ::isGranted)
 
     /** Android 10-12: Wi-Fi Direct no encuentra grupos con la ubicación apagada. */
     private fun locationReady(): Boolean {
@@ -383,7 +375,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun withPermissions(action: () -> Unit) {
         showLocalError(null)
-        val missing = (requiredPermissions() + companionPermissions() + optionalPermissions()).filterNot(::granted)
+        val missing = AppPermissions.toStart(Build.VERSION.SDK_INT, ::isGranted, guide.asked)
         if (missing.isEmpty()) {
             if (locationReady()) action() else showLocalError(getString(R.string.error_location_off))
         } else {
@@ -397,15 +389,4 @@ class MainActivity : AppCompatActivity() {
         .setPrompt(getString(R.string.scan_prompt))
         .setBeepEnabled(false)
         .setOrientationLocked(false)
-
-    // ------------------------------------------------------------------ batería
-
-    private fun openBatterySettings() {
-        val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-        try {
-            startActivity(direct)
-        } catch (e: ActivityNotFoundException) {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        }
-    }
 }

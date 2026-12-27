@@ -405,10 +405,11 @@ class IntercomService : Service() {
             SessionEffect.PlayLostTone -> tones?.playDisconnected()
             SessionEffect.PlayRecoveredTone -> tones?.playConnected()
             is SessionEffect.NotifyFailed -> {
-                pendingMessage = if (!effect.wasConnected && role == Role.GUEST) {
-                    "No se encuentra al anfitrión. ¿QR caducado? Vuelve a escanearlo."
-                } else {
-                    "No se pudo reconectar. Pulsa Reconectar o Terminar."
+                pendingMessage = when {
+                    !effect.wasConnected && role == Role.GUEST ->
+                        "No se encuentra al anfitrión. ¿QR caducado? Vuelve a escanearlo."
+                    !everConnected -> "Tu compañero no se conectó. Pulsa Reintentar para volver a mostrar el QR."
+                    else -> "No se pudo reconectar. Pulsa Reconectar o Terminar."
                 }
                 // Sin conexión no hace falta mantener el teléfono despierto.
                 releaseLocks()
@@ -422,6 +423,8 @@ class IntercomService : Service() {
             Role.HOST -> if (connection?.isOpen == true) {
                 // El invitado ya estaba conectado (p. ej. el grupo se recreó sin cortar el socket).
                 dispatch(SessionEvent.SignalingReady)
+            } else {
+                dispatch(SessionEvent.WaitingForPeer)
             }
             Role.GUEST -> connectAsGuest()
             null -> Unit
@@ -813,6 +816,8 @@ class IntercomService : Service() {
             session = state,
             waitingForPeer = role == Role.HOST && state == SessionState.Signaling && connection == null,
             qrPayload = if (role == Role.HOST) linkInfo?.let { hostCredentials?.toPayload(it.hostAddress)?.encode() } else null,
+            everConnected = everConnected,
+            linkEstablished = linkInfo != null,
             userMuted = userMuted,
             autoMuted = autoMuted,
             inCall = inCall,
@@ -855,7 +860,8 @@ class IntercomService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         if (ui.session == SessionState.Failed) {
-            builder.addAction(0, getString(R.string.action_retry), serviceIntent(ACTION_RETRY, 1))
+            val label = if (ui.everConnected) R.string.action_retry else R.string.action_try_again
+            builder.addAction(0, getString(label), serviceIntent(ACTION_RETRY, 1))
         } else {
             builder.addAction(
                 0,
