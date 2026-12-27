@@ -25,7 +25,7 @@ Sin servidores propios, sin cuentas y sin cobertura.
 
 ## Características
 
-| | |
+| Función | Qué hace |
 |---|---|
 | 🎙️ **Voz en los dos sentidos** | Los teléfonos se conectan directamente por Wi-Fi Direct y se emparejan con un QR. |
 | 🎵 **Música juntos** | Transmite lo que suena en YouTube Music u otra app, o comparte canciones del teléfono. |
