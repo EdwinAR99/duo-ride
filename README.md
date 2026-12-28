@@ -118,7 +118,7 @@ El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la 
 - El modo trabajo aún no se ha probado durante una jornada completa: no se conoce su consumo de batería.
 - Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
 - La voz puede tener algún corte ocasional. Se está investigando la causa.
-- La activación por voz falla a menudo: casi nunca abre el micrófono. Viene apagada; se recomienda dejarla así.
+- La activación por voz se corrigió en la 0.8.1 y funciona en casa, pero aún no se ha probado con viento y motor. En la 0.8.0 no vuelve a abrir el micrófono tras el primer silencio.
 - Las canciones del teléfono y el botón de los audífonos están programados, pero aún no se han probado entre dos teléfonos.
 
 ## Desarrollo

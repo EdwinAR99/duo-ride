@@ -98,7 +98,7 @@ Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
 | **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
-| **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. En la versión 0.8.0 casi nunca abre el micrófono: se recomienda dejarla apagada. |
+| **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. En la versión 0.8.0 no funciona: actualiza a la 0.8.1. |
 | **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
 | **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
 

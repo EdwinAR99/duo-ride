@@ -1,0 +1,7 @@
+La activación por voz vuelve a funcionar.
+
+• Corregido: al callar, el micrófono se apagaba y la app ya no volvía a oírte. Ahora se reabre cada vez que hablas.
+• La voz se detecta después de quitar el eco y el ruido.
+• Nuevo diagnóstico en Ajustes: anota en el teléfono los cortes y la calidad de la conexión para encontrar fallos. No guarda tu voz y solo sale del teléfono si lo compartes.
+
+Actualiza los dos teléfonos: cada uno corrige su propio micrófono.
