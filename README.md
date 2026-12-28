@@ -27,10 +27,10 @@ No servers of its own, no accounts and no mobile coverage needed.
   <tr>
     <td align="center" valign="top" width="33%"><img src="docs/capturas/en/inicio.png" alt="Home screen, with the Create intercom, Join and Delivery mode buttons" width="240"><br><b>Home</b><br>Create an intercom or join one</td>
     <td align="center" valign="top" width="33%"><img src="docs/capturas/en/qr.png" alt="Host screen showing the session QR code while it waits for the other phone" width="240"><br><b>Connect</b><br>The other phone scans the QR code</td>
-    <td align="center" valign="top" width="33%"><img src="docs/capturas/sesion.png" alt="Connected session, with each person's microphone, headset and battery, and the mute button. Shown in Spanish" width="240"><br><b>Talk</b><br>Mute with a single tap</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/en/sesion.png" alt="Connected session, with each person's microphone, headset and battery, and the mute button." width="240"><br><b>Talk</b><br>Mute with a single tap</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/capturas/musica.png" alt="Session streaming audio, with previous, pause and next buttons. Shown in Spanish" width="240"><br><b>Music</b><br>You both hear what one phone plays</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/en/musica.png" alt="Session streaming audio, with previous, pause and next buttons." width="240"><br><b>Music</b><br>You both hear what one phone plays</td>
     <td align="center" valign="top" width="33%"><img src="docs/capturas/en/modo-domicilios.png" alt="Delivery mode, choosing between the orders phone and the bike phone" width="240"><br><b>Delivery mode</b><br>Choose what each phone does</td>
     <td align="center" valign="top" width="33%"><img src="docs/capturas/en/ajustes.png" alt="Settings, with the partner volume and the sections, each showing its current value" width="240"><br><b>Settings</b><br>Volume, microphone and headset</td>
   </tr>

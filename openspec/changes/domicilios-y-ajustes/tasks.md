@@ -22,7 +22,7 @@
 - [x] 3.1 Escribir `README.md` completo en inglés, pasar el español a `README.es.md`, eliminar `README.en.md` y corregir los enlaces de `docs/` (D6). Verificar que los dos tienen las mismas secciones y que ningún enlace está roto.
 - [x] 3.2 Retirar de los dos README "Actualizaciones desde la app", "Estado de un vistazo" y "Español e inglés", también de los pies de las capturas. Verificar que quedan cuatro características y que Instalación sigue explicando cómo actualizar.
 - [x] 3.3 Hacer las capturas de inicio, QR, modo domicilios y ajustes en inglés, y renovar inicio, modo domicilios y ajustes en español (D7). Verificar que no muestran datos personales ni un QR activo, y que el usuario las aprueba.
-- [ ] 3.4 Hacer en inglés las capturas de sesión y música, con los dos teléfonos. Verificar que el usuario las aprueba y que `README.md` ya no usa imágenes en español.
+- [x] 3.4 Hacer en inglés las capturas de sesión y música, con los dos teléfonos. Verificar que el usuario las aprueba y que `README.md` ya no usa imágenes en español.
 - [ ] 3.5 Con aprobación del usuario, cambiar la descripción y los temas del repositorio (D8). Verificar con `gh repo view`.
 
 ## 4. Versión 0.9.1
