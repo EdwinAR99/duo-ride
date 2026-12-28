@@ -316,9 +316,10 @@ class MainActivity : AppCompatActivity() {
         binding.micLevel.isVisible = show
         binding.peerMicSpace.isVisible = show && sideBySide
         // El texto pasa de una línea a dos al callar: reservarlas evita que la barra salte.
-        val lines = if (show && sideBySide) 2 else 1
-        binding.meMic.minLines = lines
-        binding.peerMic.minLines = lines
+        // Con minHeight y no minLines, que deja un alto algo distinto con una línea y con dos.
+        for (mic in listOf(binding.meMic, binding.peerMic)) {
+            mic.minHeight = if (show && sideBySide) 2 * mic.lineHeight else 0
+        }
     }
 
     private fun stackPeopleCards() {
