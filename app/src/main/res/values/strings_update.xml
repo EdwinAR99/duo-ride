@@ -12,7 +12,7 @@
     <string name="update_preparing">Preparing the installation…</string>
     <string name="update_ready">Ready to install. The app will close; open it again when it finishes. Your settings are kept.</string>
     <string name="update_install">Install</string>
-    <string name="update_busy">End the intercom or turn off work mode to check for or install versions.</string>
+    <string name="update_busy">End the intercom or turn off delivery mode to check for or install versions.</string>
     <string name="update_allow_title">Allow installation</string>
     <string name="update_allow_message">Android asks you to allow Dúo Ride to install apps. It\'s only used for its own updates.\n\nTurn on “Allow” and come back to the app.</string>
     <string name="update_allow_open">Open settings</string>
@@ -40,5 +40,5 @@
     <string name="update_dev_build">This is a development version: it doesn\'t check for updates.</string>
 
     <string name="guide_update_title">Updating the app</string>
-    <string name="guide_update_body">Both phones need the same version.\n\n• If there\'s a new one, the home screen tells you. Tap it to see what\'s new and download it. You can also check in Settings.\n\n• The first time, Android asks you to allow Dúo Ride to install apps. It\'s only used for its updates.\n\n• Nothing is checked or installed during an intercom or while work mode is on.\n\n• To check for versions, the app connects to GitHub without sending any of your data. You can turn off automatic checks in Settings.</string>
+    <string name="guide_update_body">Both phones need the same version.\n\n• If there\'s a new one, the home screen tells you. Tap it to see what\'s new and download it. You can also check in Settings.\n\n• The first time, Android asks you to allow Dúo Ride to install apps. It\'s only used for its updates.\n\n• Nothing is checked or installed during an intercom or while delivery mode is on.\n\n• To check for versions, the app connects to GitHub without sending any of your data. You can turn off automatic checks in Settings.</string>
 </resources>

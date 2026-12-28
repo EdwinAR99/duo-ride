@@ -8,14 +8,21 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.ComponentDialog
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.interconn.moto.BuildConfig
@@ -44,8 +51,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-/** Panel de ajustes. Cada cambio se guarda y se aplica al momento. */
+/**
+ * Panel de ajustes: una lista de apartados y, dentro de cada uno, sus opciones. Cada cambio se
+ * guarda y se aplica al momento.
+ */
 class SettingsSheet : BottomSheetDialogFragment() {
+
+    private enum class Page(@StringRes val title: Int) {
+        LIST(R.string.settings),
+        MIC(R.string.settings_mic),
+        HEADSET(R.string.settings_headset),
+        LANGUAGE(R.string.language_section),
+        UPDATES(R.string.update_section),
+        HELP(R.string.settings_help),
+    }
+
+    private var page = Page.LIST
+    private val back = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            view?.let { open(SheetSettingsBinding.bind(it), Page.LIST) }
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
         SheetSettingsBinding.inflate(inflater, container, false).root
@@ -90,6 +116,92 @@ class SettingsSheet : BottomSheetDialogFragment() {
         bindLanguage(b)
         bindUpdates(b)
         bindDiagnostics(b)
+        bindPages(b)
+        // Cambiar el idioma o girar el teléfono recrea el panel: seguir en el mismo apartado.
+        page = savedInstanceState?.getString(PAGE)?.let(Page::valueOf) ?: Page.LIST
+        showPage(b)
+        (requireDialog() as ComponentDialog).onBackPressedDispatcher.addCallback(viewLifecycleOwner, back)
+        // Tras mostrarse el panel: el suyo se registra entonces, y manda el último.
+        back.isEnabled = false
+        view.post { back.isEnabled = page != Page.LIST }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Un apartado puede ser más alto que la lista: que no quede a medio abrir.
+        (dialog as? BottomSheetDialog)?.behavior?.run {
+            skipCollapsed = true
+            state = BottomSheetBehavior.STATE_EXPANDED
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(PAGE, page.name)
+    }
+
+    private fun rows(b: SheetSettingsBinding) = mapOf(
+        Page.MIC to b.micRow,
+        Page.HEADSET to b.headsetRow,
+        Page.LANGUAGE to b.languageRow,
+        Page.UPDATES to b.updateRow,
+        Page.HELP to b.helpRow,
+    )
+
+    private fun bindPages(b: SheetSettingsBinding) {
+        val context = b.root.context
+        rows(b).forEach { (target, row) ->
+            row.name.setText(target.title)
+            row.root.setOnClickListener { open(b, target) }
+        }
+        b.backButton.setOnClickListener { open(b, Page.LIST) }
+        b.languageRow.value.text = SettingsSummary.language(AppLanguage.current).resolve(context)
+        b.helpRow.value.setText(R.string.settings_help_hint)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    SettingsStore.get(context).settings.collect {
+                        b.micRow.value.text = SettingsSummary.mic(it).resolve(context)
+                        b.headsetRow.value.text = SettingsSummary.headset(it).resolve(context)
+                    }
+                }
+                launch {
+                    Updater.get(context).state.map { it.release?.versionName }.distinctUntilChanged().collect { newer ->
+                        val value = b.updateRow.value
+                        value.text = SettingsSummary.updates(BuildConfig.VERSION_NAME, newer).resolve(context)
+                        value.setTextColor(
+                            MaterialColors.getColor(
+                                value,
+                                if (newer != null) androidx.appcompat.R.attr.colorPrimary
+                                else com.google.android.material.R.attr.colorOnSurfaceVariant,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun open(b: SheetSettingsBinding, target: Page) {
+        // El micrófono no se queda abierto sin que se vea la barra.
+        if (page == Page.MIC) endMicTest(b)
+        page = target
+        back.isEnabled = target != Page.LIST
+        showPage(b)
+        b.root.scrollTo(0, 0)
+    }
+
+    private fun showPage(b: SheetSettingsBinding) {
+        b.title.setText(page.title)
+        // TalkBack anuncia el apartado al cambiar este título.
+        ViewCompat.setAccessibilityPaneTitle(b.root, getString(page.title))
+        b.backButton.isVisible = page != Page.LIST
+        b.listPage.isVisible = page == Page.LIST
+        b.micPage.isVisible = page == Page.MIC
+        b.headsetPage.isVisible = page == Page.HEADSET
+        b.languagePage.isVisible = page == Page.LANGUAGE
+        b.updatePage.isVisible = page == Page.UPDATES
+        b.helpPage.isVisible = page == Page.HELP
     }
 
     /** Prueba en marcha: la propia, o la sesión conectada si la hay. */
@@ -201,6 +313,7 @@ class SettingsSheet : BottomSheetDialogFragment() {
         val context = b.root.context
         val log = DiagLog.get(context)
         val copy = DiagLog.sharedCopy(context)
+        b.projectButton.setOnClickListener { context.openLink(ReleaseInfo.PROJECT_URL) }
         fun show(text: Int) {
             b.diagStatus.isVisible = true
             b.diagStatus.setText(text)
@@ -235,7 +348,6 @@ class SettingsSheet : BottomSheetDialogFragment() {
         b.updateAutoSwitch.isEnabled = Updater.ENABLED
         b.updateAutoSwitch.isChecked = updater.state.value.auto
         b.updateAutoSwitch.setOnCheckedChangeListener { _, on -> updater.setAuto(on) }
-        b.projectButton.setOnClickListener { requireContext().openLink(ReleaseInfo.PROJECT_URL) }
         b.updateCheckButton.setOnClickListener {
             if (updater.state.value.release == null) return@setOnClickListener updater.check(manual = true)
             if (parentFragmentManager.findFragmentByTag(UpdateSheet.TAG) == null) {
@@ -270,6 +382,7 @@ class SettingsSheet : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "settings"
+        private const val PAGE = "page"
     }
 }
 

@@ -49,7 +49,7 @@
     <string name="guide_music_body">Con el intercom conectado hay dos formas:\n\n• «Transmitir audio» comparte lo que suena en YouTube Music u otra app. Android pide confirmación cada vez y habla de capturar la pantalla, pero la app solo usa el sonido.\n\n• «Canciones» copia canciones de tu teléfono al otro. La app no pide acceso a tus archivos: solo recibe los que tú elijas.</string>
 
     <string name="guide_settings_title">Ajustes</string>
-    <string name="guide_settings_body">Se abren con el icono de arriba a la derecha:\n\n• Volumen del compañero: sube o baja su voz sin tocar la música.\n\n• Activación por voz: transmite solo cuando hablas. Útil si hay mucho viento.\n\n• Silenciar con los audífonos: usa su botón para cortar tu micrófono. No todos lo permiten.</string>
+    <string name="guide_settings_body">Se abren con el icono de arriba a la derecha. Cada apartado muestra su valor actual:\n\n• Volumen del compañero: sube o baja su voz sin tocar la música.\n\n• Voz y micrófono: la activación por voz transmite solo cuando hablas, útil si hay mucho viento. Aquí también se prueba el micrófono.\n\n• Audífonos: usa su botón para silenciar tu micrófono. No todos lo permiten.\n\n• Idioma: español, inglés o el del teléfono.\n\n• Actualizaciones: busca versiones nuevas.\n\n• Ayuda y diagnóstico: comparte o borra lo anotado, y abre el proyecto en GitHub.</string>
 
     <string name="guide">Cómo funciona</string>
     <string name="guide_replay">Ver el recorrido</string>

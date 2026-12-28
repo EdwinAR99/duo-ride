@@ -1,0 +1,6 @@
+Los ajustes son más fáciles de encontrar, y "Modo trabajo" ahora se llama "Modo domicilios".
+
+• Ajustes por apartados: el volumen de tu compañero queda a la vista y lo demás se agrupa en Voz y micrófono, Audífonos, Idioma, Actualizaciones, y Ayuda y diagnóstico. Cada fila muestra su valor actual.
+• Modo domicilios: es el mismo "Modo trabajo", con un nombre que dice para qué sirve. El "Teléfono de trabajo" es ahora el "Teléfono de pedidos". No hay que volver a vincular los teléfonos.
+
+Tus ajustes se conservan. Actualiza los dos teléfonos para que tengan la misma versión.

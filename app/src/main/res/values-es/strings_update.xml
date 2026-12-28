@@ -12,7 +12,7 @@
     <string name="update_preparing">Preparando la instalación…</string>
     <string name="update_ready">Lista para instalar. La app se cerrará; ábrela de nuevo al terminar. Tus ajustes se conservan.</string>
     <string name="update_install">Instalar</string>
-    <string name="update_busy">Termina el intercom o apaga el modo trabajo para buscar o instalar versiones.</string>
+    <string name="update_busy">Termina el intercom o apaga el modo domicilios para buscar o instalar versiones.</string>
     <string name="update_allow_title">Permitir la instalación</string>
     <string name="update_allow_message">Android pide que autorices a Dúo Ride a instalar aplicaciones. Solo se usa para sus propias actualizaciones.\n\nActiva «Permitir» y vuelve a la app.</string>
     <string name="update_allow_open">Abrir ajustes</string>
@@ -40,5 +40,5 @@
     <string name="update_dev_build">Esta es una versión de desarrollo: no busca actualizaciones.</string>
 
     <string name="guide_update_title">Actualizar la app</string>
-    <string name="guide_update_body">Los dos teléfonos deben tener la misma versión.\n\n• Si hay una nueva, el inicio lo avisa. Tócalo para ver las novedades y descargarla. También puedes buscarla en Ajustes.\n\n• La primera vez, Android pide permitir que Dúo Ride instale aplicaciones. Solo se usa para sus actualizaciones.\n\n• No se busca ni se instala nada durante un intercom o con el modo trabajo activo.\n\n• Para buscar versiones, la app se conecta a GitHub sin enviar datos tuyos. Puedes apagar la búsqueda automática en Ajustes.</string>
+    <string name="guide_update_body">Los dos teléfonos deben tener la misma versión.\n\n• Si hay una nueva, el inicio lo avisa. Tócalo para ver las novedades y descargarla. También puedes buscarla en Ajustes.\n\n• La primera vez, Android pide permitir que Dúo Ride instale aplicaciones. Solo se usa para sus actualizaciones.\n\n• No se busca ni se instala nada durante un intercom o con el modo domicilios activo.\n\n• Para buscar versiones, la app se conecta a GitHub sin enviar datos tuyos. Puedes apagar la búsqueda automática en Ajustes.</string>
 </resources>

@@ -49,7 +49,7 @@
     <string name="guide_music_body">With the intercom connected there are two ways:\n\n• “Stream audio” shares what\'s playing in YouTube Music or another app. Android asks you to confirm each time and mentions capturing the screen, but the app only uses the sound.\n\n• “Songs” copies songs from your phone to the other one. The app doesn\'t ask for access to your files: it only gets the ones you choose.</string>
 
     <string name="guide_settings_title">Settings</string>
-    <string name="guide_settings_body">Open them with the icon at the top right:\n\n• Partner volume: turns their voice up or down without touching the music.\n\n• Voice activation: transmits only when you speak. Useful in strong wind.\n\n• Mute from the headset: use its button to cut your microphone. Not every headset allows it.</string>
+    <string name="guide_settings_body">Open them with the icon at the top right. Each section shows its current value:\n\n• Partner volume: turns their voice up or down without touching the music.\n\n• Voice and microphone: voice activation transmits only when you speak, useful in strong wind. You can also test the microphone here.\n\n• Headset: use its button to mute your microphone. Not every headset allows it.\n\n• Language: Spanish, English or your phone\'s.\n\n• Updates: check for new versions.\n\n• Help and diagnostics: share or delete what was recorded, and open the project on GitHub.</string>
 
     <string name="guide">How it works</string>
     <string name="guide_replay">See the tour</string>

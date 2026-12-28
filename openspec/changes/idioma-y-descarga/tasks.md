@@ -37,4 +37,4 @@ Requiere que `barra-microfono` esté en `main`.
 
 - [x] 6.1 Ejecutar todas las pruebas y lint. Verificar que no hay fallos ni avisos nuevos.
 - [ ] 6.2 Conectar un teléfono en inglés con otro en español que tenga la versión publicada. Verificar voz, música y avisos en cada idioma.
-- [ ] 6.3 Actualizar desde la app un teléfono con la versión anterior. Verificar que se instala y conserva los ajustes, y que en español la app sigue en español.
+- [x] 6.3 Actualizar desde la app un teléfono con la versión anterior. Verificar que se instala y conserva los ajustes, y que en español la app sigue en español.

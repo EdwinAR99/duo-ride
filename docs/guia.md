@@ -1,11 +1,11 @@
 # Guía de uso
 
-[← Volver al README](../README.md)
+[← Volver al README](../README.es.md)
 
 - [Conectar el intercom](#conectar-el-intercom)
 - [Instalar y actualizar](#instalar-y-actualizar)
 - [Música](#música)
-- [Modo trabajo](#modo-trabajo)
+- [Modo domicilios](#modo-domicilios)
 - [Ajustes](#ajustes)
 - [Problemas frecuentes](#problemas-frecuentes)
 
@@ -36,12 +36,12 @@ Después, la app avisa en el inicio cuando hay una versión nueva. Tócalo para 
 - Los dos teléfonos deben tener la misma versión. Si no, la app avisa al conectar.
 - Si la descarga o la instalación falla, **Descargar desde GitHub** abre la página para hacerlo a mano. Instala el archivo encima, sin desinstalar la app.
 - Si falta espacio, la app dice cuánto necesita y **Liberar espacio** abre el gestor de almacenamiento del teléfono.
-- En los ajustes, **Ver el proyecto en GitHub** abre la página del proyecto.
-- No busca ni instala nada durante un intercom o con el modo trabajo activo.
-- Los ajustes y el vínculo del modo trabajo se conservan.
+- En **Ajustes > Ayuda y diagnóstico**, **Ver el proyecto en GitHub** abre la página del proyecto.
+- No busca ni instala nada durante un intercom o con el modo domicilios activo.
+- Los ajustes y el vínculo del modo domicilios, que hasta la 0.9.0 se llamaba "Modo trabajo", se conservan.
 
 > [!IMPORTANT]
-> Si tenías "Intercom Moto", el nombre anterior, desinstálala: para Android, Dúo Ride es otra app. Se pierden los ajustes y el vínculo del modo trabajo, solo esa vez.
+> Si tenías "Intercom Moto", el nombre anterior, desinstálala: para Android, Dúo Ride es otra app. Se pierden los ajustes y el vínculo del modo domicilios, solo esa vez.
 
 ## Música
 
@@ -73,20 +73,20 @@ Pulsa **Canciones** y elige los archivos. La app los copia al otro teléfono y l
 - En **Lista** se eligen o se quitan canciones.
 - Una llamada pausa la música en los dos.
 
-## Modo trabajo
+## Modo domicilios
 
 Para repartidores con dos teléfonos: uno guardado, con la app de domicilios, y otro en el soporte con el mapa. Es un apartado distinto del intercom y no se usan a la vez.
 
-**Al contrario que el intercom, necesita el punto de acceso encendido** en el teléfono de trabajo, con el de la moto conectado a él.
+**Al contrario que el intercom, necesita el punto de acceso encendido** en el teléfono de pedidos, con el de la moto conectado a él.
 
 Una sola vez:
 
-1. En el teléfono de trabajo, abre **Modo trabajo** y elige **Teléfono de trabajo**. Aparece un QR.
+1. En el teléfono de pedidos, abre **Modo domicilios** y elige **Teléfono de pedidos**. Aparece un QR.
 2. En el de la moto, elige **Teléfono de la moto** y escanéalo.
 
-Cada día, pulsa **Activar modo trabajo** en el de la moto. En cada pedido:
+Cada día, pulsa **Activar modo domicilios** en el de la moto. En cada pedido:
 
-1. En el teléfono de trabajo, haz una captura donde se vea la dirección, pulsa **Compartir** y elige **Enviar a la moto**. Cuando ponga **Enviado**, puedes bloquearlo.
+1. En el teléfono de pedidos, haz una captura donde se vea la dirección, pulsa **Compartir** y elige **Enviar a la moto**. Cuando ponga **Enviado**, puedes bloquearlo.
 2. En el de la moto, toca el aviso, comprueba la dirección y pulsa **Waze** o **Maps**.
 
 - Elige la dirección siempre con la moto detenida.
@@ -96,19 +96,19 @@ Cada día, pulsa **Activar modo trabajo** en el de la moto. En cada pedido:
 
 ## Ajustes
 
-Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
+Se abren con el icono de arriba a la derecha y se recuerdan entre viajes. El volumen del compañero está a la vista; lo demás se agrupa en apartados, y cada fila muestra su valor actual. **Ayuda y diagnóstico** reúne el [diagnóstico](#hay-cortes-o-algo-falla-durante-un-viaje) y el enlace a GitHub.
 
-| Ajuste | Por defecto | Qué hace |
-|---|---|---|
-| **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
-| **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. En la versión 0.8.0 no funciona: actualiza a la 0.8.1. |
-| **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
-| **Idioma** | Auto | Auto usa el idioma del teléfono, o inglés si no es español ni inglés. También puedes fijar español o inglés. Se puede cambiar durante una sesión, y cada teléfono puede usar el suyo. |
-| **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
+| Apartado | Ajuste | Por defecto | Qué hace |
+|---|---|---|---|
+| | **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
+| Voz y micrófono | **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. En la versión 0.8.0 no funciona: actualiza a la 0.8.1. |
+| Audífonos | **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
+| Idioma | **Idioma** | Auto | Auto usa el idioma del teléfono, o inglés si no es español ni inglés. También puedes fijar español o inglés. Se puede cambiar durante una sesión, y cada teléfono puede usar el suyo. |
+| Actualizaciones | **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
 
 ### Probar el micrófono
 
-En los ajustes, bajo la sensibilidad, pulsa **Probar micrófono** y habla. No hace falta una sesión. La barra muestra lo que capta tu micrófono:
+En **Ajustes > Voz y micrófono**, bajo la sensibilidad, pulsa **Probar micrófono** y habla. No hace falta una sesión. La barra muestra lo que capta tu micrófono:
 
 - **Verde:** tu compañero te oiría.
 - **Gris:** el micrófono capta sonido, pero no se envía.
@@ -116,9 +116,9 @@ En los ajustes, bajo la sensibilidad, pulsa **Probar micrófono** y habla. No ha
 
 Si hablas y la barra no pasa de la raya, sube la sensibilidad. Si la pasa el viento, bájala.
 
-El sonido de la prueba no se guarda ni sale del teléfono. El micrófono se apaga al terminar la prueba, cerrar los ajustes o apagar la pantalla. Con audífonos Bluetooth, la música puede oírse peor mientras dura.
+El sonido de la prueba no se guarda ni sale del teléfono. El micrófono se apaga al terminar la prueba, salir del apartado, cerrar los ajustes o apagar la pantalla. Con audífonos Bluetooth, la música puede oírse peor mientras dura.
 
-Para ver la barra también en tu tarjeta durante el intercom, enciende **Mostrar el nivel durante la sesión**.
+Para ver la barra también en tu tarjeta durante el intercom, enciende ahí mismo **Mostrar el nivel durante la sesión**.
 
 ## Problemas frecuentes
 
@@ -151,7 +151,7 @@ Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparec
 
 ### Hay cortes o algo falla durante un viaje
 
-La app anota cada sesión en un diagnóstico: conexiones y cortes con su hora, calidad de la red, audífonos en uso y nivel del micrófono. También anota por qué falló una actualización. Para enviarlo, abre **Ajustes** y pulsa **Compartir diagnóstico**, si puedes en los dos teléfonos.
+La app anota cada sesión en un diagnóstico: conexiones y cortes con su hora, calidad de la red, audífonos en uso y nivel del micrófono. También anota por qué falló una actualización. Para enviarlo, abre **Ajustes > Ayuda y diagnóstico** y pulsa **Compartir diagnóstico**, si puedes en los dos teléfonos.
 
 - Se guarda solo en el teléfono, ocupa 1 MB como máximo y descarta lo más antiguo.
 - No contiene tu voz, claves, nombres de redes o dispositivos, direcciones IP ni direcciones de pedidos.

@@ -1,6 +1,6 @@
 # Desarrollo
 
-[← Volver al README](../README.md)
+[← Volver al README](../README.es.md)
 
 - [Compilar e instalar](#compilar-e-instalar)
 - [Estructura](#estructura)
@@ -40,7 +40,7 @@ El código está en [app/src/main/java/com/interconn/moto/](../app/src/main/java
 | `link/`, `pairing/`, `signaling/` | Wi-Fi Direct, QR y mensajes entre teléfonos |
 | `rtc/`, `audio/` | Voz con WebRTC, ruta de audio, activación por voz y botón de audífonos |
 | `music/`, `stream/` | Canciones compartidas y transmisión en directo |
-| `work/` | Modo trabajo: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
+| `work/` | Modo domicilios: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
 | `update/` | Buscar, descargar e instalar versiones nuevas |
 | `diag/` | Registro local de diagnóstico de las sesiones |
 | `battery/`, `ui/` | Baterías y pantallas |

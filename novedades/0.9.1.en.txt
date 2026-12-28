@@ -1,0 +1,6 @@
+Settings are easier to find, and "Work mode" is now called "Delivery mode".
+
+• Settings by section: your partner's volume stays in view, and the rest is grouped into Voice and microphone, Headset, Language, Updates, and Help and diagnostics. Each row shows its current value.
+• Delivery mode: it's the same "Work mode", with a name that says what it's for. The "Work phone" is now the "Orders phone". You don't need to link the phones again.
+
+Your settings are kept. Update both phones so they have the same version.
