@@ -9,7 +9,7 @@
 ## 2. Micrófono activo con la puerta cerrada (voice-intercom)
 
 - [x] 2.1 Medir y callar las muestras en el posprocesado de captura, sin silenciar la pista (D7). Verificar con tests unitarios que la puerta cerrada pone el bloque a cero y que tras un silencio largo vuelve a abrirse.
-- [ ] 2.2 Probarlo en un teléfono con la función activada. Verificar que Android sigue grabando con la puerta cerrada, que la puerta se abre varias veces al hablar, que el compañero oye la voz y que una segunda sesión funciona igual.
+- [x] 2.2 Probarlo en un teléfono con la función activada. Verificar que Android sigue grabando con la puerta cerrada, que la puerta se abre varias veces al hablar, que el compañero oye la voz y que una segunda sesión funciona igual.
 
 ## 3. Medir en la moto
 
