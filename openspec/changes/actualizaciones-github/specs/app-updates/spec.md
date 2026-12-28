@@ -7,7 +7,7 @@ Mantiene al día la app en cada teléfono, avisando de las versiones nuevas e in
 ## ADDED Requirements
 
 ### Requirement: Comprobación automática
-Al abrir la app sin un intercom ni el modo trabajo activos, el sistema SHALL comprobar si hay una versión publicada más nueva, como máximo una vez cada 24 horas. Un fallo de esta comprobación SHALL NOT mostrar ningún error ni retrasar el uso de la app.
+Al abrir la app sin un intercom ni el modo domicilios activos, el sistema SHALL comprobar si hay una versión publicada más nueva, como máximo una vez cada 24 horas. Un fallo de esta comprobación SHALL NOT mostrar ningún error ni retrasar el uso de la app.
 
 #### Scenario: Hay una versión nueva
 - **WHEN** el usuario abre la app y hay publicada una versión más nueva que la instalada
@@ -52,7 +52,7 @@ Antes de descargar, el sistema SHALL mostrar las novedades y el tamaño de la ve
 - **THEN** se informa de que falta espacio y la versión instalada sigue funcionando
 
 ### Requirement: Instalación confirmada
-Al terminar la descarga, el sistema SHALL comprobar que el archivo es el publicado y pedir a Android que lo instale, con la confirmación del usuario. SHALL avisar antes de que la app se cerrará. La actualización SHALL conservar los ajustes y el vínculo del modo trabajo.
+Al terminar la descarga, el sistema SHALL comprobar que el archivo es el publicado y pedir a Android que lo instale, con la confirmación del usuario. SHALL avisar antes de que la app se cerrará. La actualización SHALL conservar los ajustes y el vínculo del modo domicilios.
 
 #### Scenario: Actualización correcta
 - **WHEN** el usuario confirma la instalación
@@ -71,7 +71,7 @@ Al terminar la descarga, el sistema SHALL comprobar que el archivo es el publica
 - **THEN** la app sigue en la versión actual y permite instalar más tarde
 
 ### Requirement: Sin interrumpir el uso
-Con un intercom o el modo trabajo activos, el sistema SHALL NOT buscar versiones, iniciar descargas ni instalar. Una descarga ya iniciada puede terminar, pero SHALL NOT instalarse hasta que ambos estén apagados y el usuario lo pida.
+Con un intercom o el modo domicilios activos, el sistema SHALL NOT buscar versiones, iniciar descargas ni instalar. Una descarga ya iniciada puede terminar, pero SHALL NOT instalarse hasta que ambos estén apagados y el usuario lo pida.
 
 #### Scenario: Intercom activo
 - **WHEN** el usuario abre los ajustes durante un intercom

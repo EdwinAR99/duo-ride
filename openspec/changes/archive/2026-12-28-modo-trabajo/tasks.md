@@ -47,4 +47,8 @@
 
 - [x] 8.1 Crear los colores, la letra y los estilos de día y de noche, y aplicarlos a todas las pantallas sin quitar funciones (D11). Verificar con imágenes de cada pantalla en los dos temas y con letra grande.
 - [x] 8.2 Verificar en un teléfono los dos temas, la barra de estado y la letra al máximo.
-- [ ] 8.3 Renovar las imágenes del README con las pantallas nuevas.
+- [x] 8.3 Renovar las imágenes del README con las pantallas nuevas.
+
+## Pendiente al archivar
+
+Se archivó por decisión del usuario el 28-12-2026, con la función publicada y en uso. Quedan sin hacer las mediciones de 5.2 (direcciones leídas bien y tamaño del APK) y 7.2 (jornada real y consumo de batería).
