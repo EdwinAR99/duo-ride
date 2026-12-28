@@ -14,7 +14,7 @@
 
 ## 3. README
 
-- [ ] 3.1 Añadir la galería y ordenar el README alrededor de las funciones (D3). Verificar en la vista previa de GitHub, en ancho de escritorio y de móvil, en claro y en oscuro.
+- [x] 3.1 Añadir la galería y ordenar el README alrededor de las funciones (D3). Verificar en la vista previa de GitHub, en ancho de escritorio y de móvil, en claro y en oscuro.
 - [x] 3.2 Actualizar "Límites conocidos" y la fila de activación por voz de `docs/guia.md` con lo probado en los teléfonos. Verificar con el usuario que describe lo que vio.
 - [x] 3.3 Borrar las imágenes que ya no se usen, entre ellas `docs/sesion.png`. Verificar que todos los enlaces e imágenes del README y de `docs/` existen.
 
