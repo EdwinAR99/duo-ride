@@ -35,7 +35,7 @@ import com.interconn.moto.audio.HeadsetButton
 import com.interconn.moto.audio.HeadsetPressFilter
 import com.interconn.moto.audio.Tones
 import com.interconn.moto.audio.VoiceGate
-import com.interconn.moto.audio.micShouldSend
+import com.interconn.moto.audio.micShouldRecord
 import com.interconn.moto.battery.BatteryAlert
 import com.interconn.moto.battery.BatteryLevels
 import com.interconn.moto.battery.BatteryMonitor
@@ -244,7 +244,7 @@ class IntercomService : Service() {
         pressFilter = HeadsetPressFilter()
 
         tones = Tones()
-        engine = RtcEngine(this, ::onMicSamples)
+        engine = RtcEngine(this, ::onMicBlock)
         batteryMonitor = BatteryMonitor(this, ::onBatteryChanged).also { it.start() }
         music = MusicController(
             this,
@@ -758,20 +758,23 @@ class IntercomService : Service() {
         if (state != SessionState.Idle) publish()
     }
 
-    /** Hilo de captura: solo calcula el nivel y avisa al principal cuando cambia la puerta. */
-    private fun onMicSamples(pcm16: ByteArray, blockMs: Int) {
-        val level = VoiceGate.levelDb(pcm16)
-        micLevels.add(level)
+    /** Hilo de audio: decide si el bloque se transmite y avisa al principal cuando cambia la puerta. */
+    private fun onMicBlock(levelDb: Double, blockMs: Int): Boolean {
+        micLevels.add(levelDb)
         val wasOpen = voiceGate.isOpen
-        if (voiceActivation) voiceGate.process(level, blockMs) else if (wasOpen) voiceGate.reset()
+        val active = voiceActivation
+        if (active) voiceGate.process(levelDb, blockMs) else if (wasOpen) voiceGate.reset()
         val open = voiceGate.isOpen
-        if (open == wasOpen) return
-        main.post {
-            voiceDetected = open
-            if (state != SessionState.Idle) diag.add(DiagEvent.Gate(open))
-            applyMedia()
-            if (state != SessionState.Idle) publish()
+        if (open != wasOpen) {
+            main.post {
+                voiceDetected = open
+                if (state != SessionState.Idle) {
+                    diag.add(DiagEvent.Gate(open))
+                    publish()
+                }
+            }
         }
+        return !active || open
     }
 
     private fun onBatteryChanged(levels: BatteryLevels) {
@@ -830,7 +833,7 @@ class IntercomService : Service() {
             loggedMic = mic
             diag.add(mic)
         }
-        rtc?.setMicEnabled(micShouldSend(userMuted, autoMuted, inCall, voiceActivation, voiceDetected))
+        rtc?.setMicEnabled(micShouldRecord(userMuted, autoMuted, inCall))
         rtc?.setPlaybackEnabled(!inCall)
         rtc?.setPeerVolume(settings.peerVolume)
     }

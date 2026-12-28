@@ -9,6 +9,10 @@ El sistema SHALL ofrecer un modo de activación por voz, desactivado por defecto
 - **WHEN** el usuario habla con la activación por voz encendida
 - **THEN** el compañero empieza a oírlo sin que nadie toque el teléfono
 
+#### Scenario: Volver a hablar tras un silencio largo
+- **WHEN** el usuario pasa varios minutos callado con la activación por voz encendida y vuelve a hablar
+- **THEN** el compañero lo oye sin que nadie toque el teléfono
+
 #### Scenario: Hablar en marcha
 - **WHEN** el usuario dice 20 frases a volumen normal, en marcha, con audífonos y sensibilidad media
 - **THEN** el compañero oye al menos 18

@@ -1,5 +1,6 @@
 package com.interconn.moto.audio
 
+import java.nio.FloatBuffer
 import kotlin.math.log10
 import kotlin.math.sqrt
 
@@ -81,14 +82,14 @@ class VoiceGate {
         private const val HYSTERESIS_DB = 3.0
         private const val SILENCE_DB = -96.0
 
-        /** Nivel RMS en dBFS de muestras PCM de 16 bits little-endian. */
-        fun levelDb(pcm16: ByteArray): Double {
-            val n = pcm16.size / 2
+        /** Nivel RMS en dBFS de muestras con la escala de 16 bits (±32768), como las entrega WebRTC. */
+        fun levelDb(samples: FloatBuffer): Double {
+            val n = samples.limit()
             if (n == 0) return SILENCE_DB
             var sum = 0.0
             for (i in 0 until n) {
-                val v = (pcm16[2 * i].toInt() and 0xFF) or (pcm16[2 * i + 1].toInt() shl 8)
-                sum += v.toDouble() * v
+                val v = samples.get(i).toDouble()
+                sum += v * v
             }
             val rms = sqrt(sum / n) / 32768.0
             return if (rms <= 0.0) SILENCE_DB else maxOf(SILENCE_DB, 20 * log10(rms))
@@ -96,11 +97,9 @@ class VoiceGate {
     }
 }
 
-/** Regla única del micrófono: cualquier silencio gana a la activación por voz. */
-fun micShouldSend(
-    userMuted: Boolean,
-    autoMuted: Boolean,
-    inCall: Boolean,
-    voiceActivation: Boolean,
-    gateOpen: Boolean,
-): Boolean = !userMuted && !autoMuted && !inCall && (!voiceActivation || gateOpen)
+/**
+ * Regla única del micrófono: cualquier silencio lo apaga. La activación por voz no cuenta aquí: con el
+ * micrófono apagado no podría oír que se vuelve a hablar (ver CaptureTap).
+ */
+fun micShouldRecord(userMuted: Boolean, autoMuted: Boolean, inCall: Boolean): Boolean =
+    !userMuted && !autoMuted && !inCall

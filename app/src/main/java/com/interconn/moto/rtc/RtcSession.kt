@@ -19,8 +19,9 @@ import kotlin.math.roundToInt
 
 /**
  * Fábrica WebRTC y módulo de audio: uno por sesión de intercom (vive lo que el servicio).
+ * @param onMicBlock ver [CaptureTap.listener].
  */
-class RtcEngine(context: Context, onMicSamples: (pcm16: ByteArray, blockMs: Int) -> Unit) {
+class RtcEngine(context: Context, onMicBlock: (levelDb: Double, blockMs: Int) -> Boolean) {
 
     val factory: PeerConnectionFactory
     private val audioDeviceModule: JavaAudioDeviceModule
@@ -33,20 +34,18 @@ class RtcEngine(context: Context, onMicSamples: (pcm16: ByteArray, blockMs: Int)
             // igual en todos los teléfonos. Cambiar a true para comparar con el de hardware.
             .setUseHardwareAcousticEchoCanceler(USE_HARDWARE_AUDIO_EFFECTS)
             .setUseHardwareNoiseSuppressor(USE_HARDWARE_AUDIO_EFFECTS)
-            // Llega en el hilo de captura, también con la pista silenciada.
-            .setSamplesReadyCallback { s ->
-                val frames = s.data.size / 2 / s.channelCount
-                onMicSamples(s.data, frames * 1000 / s.sampleRate)
-            }
             .setUseStereoInput(false)
             .setUseStereoOutput(false)
             .createAudioDeviceModule() as JavaAudioDeviceModule
         factory = PeerConnectionFactory.builder()
             .setAudioDeviceModule(audioDeviceModule)
+            .setAudioProcessingFactory(CaptureTap.factory)
             .createPeerConnectionFactory()
+        CaptureTap.listener = onMicBlock
     }
 
     fun dispose() {
+        CaptureTap.listener = null
         factory.dispose()
         audioDeviceModule.release()
     }

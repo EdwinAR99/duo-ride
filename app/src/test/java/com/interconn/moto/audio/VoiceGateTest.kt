@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.FloatBuffer
 
 class VoiceGateTest {
     private val gate = VoiceGate()
@@ -69,23 +70,19 @@ class VoiceGateTest {
     }
 
     @Test
-    fun levelOfPcm() {
-        assertEquals(-96.0, VoiceGate.levelDb(ByteArray(320)), 0.01)
-        // -16384 en little-endian: la mitad de la escala, -6 dBFS.
-        val half = ByteArray(320) { if (it % 2 == 0) 0 else 0xC0.toByte() }
+    fun levelOfSamples() {
+        assertEquals(-96.0, VoiceGate.levelDb(FloatBuffer.allocate(480)), 0.01)
+        // La mitad de la escala, -6 dBFS.
+        val half = FloatBuffer.wrap(FloatArray(480) { -16384f })
         assertEquals(-6.02, VoiceGate.levelDb(half), 0.01)
     }
 
     @Test
-    fun anyMuteWinsOverVoice() {
-        for (voice in listOf(true, false)) {
-            assertFalse(micShouldSend(true, false, false, voice, true))
-            assertFalse(micShouldSend(false, true, false, voice, true))
-            assertFalse(micShouldSend(false, false, true, voice, true))
-        }
-        assertTrue(micShouldSend(false, false, false, voiceActivation = false, gateOpen = false))
-        assertFalse(micShouldSend(false, false, false, voiceActivation = true, gateOpen = false))
-        assertTrue(micShouldSend(false, false, false, voiceActivation = true, gateOpen = true))
+    fun onlyRealMutesTurnTheMicOff() {
+        assertFalse(micShouldRecord(userMuted = true, autoMuted = false, inCall = false))
+        assertFalse(micShouldRecord(userMuted = false, autoMuted = true, inCall = false))
+        assertFalse(micShouldRecord(userMuted = false, autoMuted = false, inCall = true))
+        assertTrue(micShouldRecord(userMuted = false, autoMuted = false, inCall = false))
     }
 }
 
