@@ -7,7 +7,7 @@ data class Track(
     val size: Long,
     val hostHas: Boolean = false,
     val guestHas: Boolean = false,
-    val error: String? = null,
+    val error: MusicError? = null,
 )
 
 /**
@@ -60,16 +60,19 @@ class SharedPlaylist(initial: MusicState = MusicState(), private val solo: Side?
         return AddResult.ADDED
     }
 
+    /** El fallo lo cuenta el otro teléfono, que puede tener otra versión. */
+    fun fail(id: String, error: MusicError, nowMs: Long) = editTrack(id, nowMs) { it.copy(error = it.error ?: error) }
+
     fun setHas(id: String, side: Side, nowMs: Long) = editTrack(id, nowMs) { it.withHas(side, true) }
 
-    fun fail(id: String, reason: String, nowMs: Long) = editTrack(id, nowMs) { it.copy(error = it.error ?: reason) }
+    fun fail(id: String, reason: MusicError.Reason, nowMs: Long) = editTrack(id, nowMs) { it.copy(error = it.error ?: MusicError(reason)) }
 
     /** El invitado (re)conectado dice qué archivos puede reproducir y cuáles puede enviar. */
     fun guestInventory(has: Set<String>, canSend: Set<String>, nowMs: Long) = commit(nowMs) { s ->
         s.copy(
             tracks = s.tracks.map {
                 val lost = !it.hostHas && it.id !in has && it.id !in canSend
-                it.copy(guestHas = it.id in has, error = it.error ?: if (lost) "Ya no está disponible" else null)
+                it.copy(guestHas = it.id in has, error = it.error ?: if (lost) MusicError(MusicError.Reason.UNAVAILABLE) else null)
             },
         )
     }

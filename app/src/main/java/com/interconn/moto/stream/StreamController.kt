@@ -6,8 +6,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import com.interconn.moto.R
 import com.interconn.moto.music.Side
 import com.interconn.moto.signaling.SignalingMessage
+import com.interconn.moto.ui.UiText
+import com.interconn.moto.ui.uiText
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -26,7 +29,7 @@ data class StreamUi(
     val playing: Boolean = false,
     /** Se transmite, pero nunca ha llegado sonido. */
     val silent: Boolean = false,
-    val notice: String? = null,
+    val notice: UiText? = null,
 ) {
     val live: Boolean get() = sending || receiving
 }
@@ -49,7 +52,7 @@ class StreamController(
     private var connected = false
     private var peerSupports: Boolean? = null
     private var peerSending = false
-    private var notice: String? = null
+    private var notice: UiText? = null
     private var silent = false
     private var playing = false
 
@@ -152,14 +155,14 @@ class StreamController(
         onChanged()
     }
 
-    fun fail(message: String) {
+    fun fail(message: UiText) {
         notice = message
         onChanged()
     }
 
-    fun stopSending(reason: String? = null) {
+    fun stopSending(reason: UiText? = null) {
         if (!sending) return
-        Log.i(TAG, "Transmisión detenida: ${reason ?: "por el usuario"}")
+        Log.i(TAG, "Transmisión detenida: ${reason?.resolve(context) ?: "por el usuario"}")
         endCapture()
         client?.close()
         server?.dropAll()
@@ -304,7 +307,7 @@ class StreamController(
             } catch (e: UnsupportedOperationException) {
                 Log.w(TAG, "No se puede reproducir la transmisión", e)
                 link.buffer.close()
-                notice = "No se puede reproducir la música del compañero"
+                notice = uiText(R.string.stream_play_failed)
             }
         }
         onChanged()
@@ -327,7 +330,7 @@ class StreamController(
         const val WATCH_MS = 1_000L
         const val SILENT_MS = 5_000L
         const val PAUSED_MS = 1_500L
-        const val STOPPED_BY_SYSTEM = "Android detuvo la transmisión"
-        const val CAPTURE_FAILED = "No se puede capturar el audio de este teléfono"
+        val STOPPED_BY_SYSTEM = uiText(R.string.stream_stopped_by_system)
+        val CAPTURE_FAILED = uiText(R.string.stream_capture_failed)
     }
 }

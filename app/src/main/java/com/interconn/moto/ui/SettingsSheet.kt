@@ -28,6 +28,7 @@ import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.SettingsStore
 import com.interconn.moto.session.SessionState
 import com.interconn.moto.update.CheckState
+import com.interconn.moto.update.ReleaseInfo
 import com.interconn.moto.update.UpdateRules
 import com.interconn.moto.update.UpdateSheet
 import com.interconn.moto.update.UpdateState
@@ -86,6 +87,7 @@ class SettingsSheet : BottomSheetDialogFragment() {
             }
         }
         bindMic(b)
+        bindLanguage(b)
         bindUpdates(b)
         bindDiagnostics(b)
     }
@@ -163,7 +165,7 @@ class SettingsSheet : BottomSheetDialogFragment() {
     private fun micText(bar: MicBar): String {
         val ui = IntercomStore.state.value
         return when {
-            ui.active && !ui.micOpen -> getString(R.string.mic_test_muted, ScreenModel.from(ui).me.mic.lowercase())
+            ui.active && !ui.micOpen -> getString(R.string.mic_test_muted, ScreenModel.from(ui).me.mic.resolve(requireContext()).lowercase())
             bar == MicBar.EMPTY -> getString(R.string.mic_test_wait)
             bar.mark == null -> getString(R.string.mic_test_open)
             bar.sent -> getString(R.string.mic_test_heard)
@@ -180,6 +182,19 @@ class SettingsSheet : BottomSheetDialogFragment() {
     override fun onStop() {
         stopMicTest()
         super.onStop()
+    }
+
+    private fun bindLanguage(b: SheetSettingsBinding) {
+        val buttons = mapOf(
+            AppLanguage.SYSTEM to b.languageSystem,
+            AppLanguage.SPANISH to b.languageSpanish,
+            AppLanguage.ENGLISH to b.languageEnglish,
+        )
+        b.languageGroup.check(buttons.getValue(AppLanguage.current).id)
+        b.languageGroup.addOnButtonCheckedListener { group, id, checked ->
+            val chosen = buttons.entries.firstOrNull { it.value.id == id }?.key ?: return@addOnButtonCheckedListener
+            if (checked && chosen != AppLanguage.current) AppLanguage.choose(group.context.applicationContext, chosen)
+        }
     }
 
     private fun bindDiagnostics(b: SheetSettingsBinding) {
@@ -220,6 +235,7 @@ class SettingsSheet : BottomSheetDialogFragment() {
         b.updateAutoSwitch.isEnabled = Updater.ENABLED
         b.updateAutoSwitch.isChecked = updater.state.value.auto
         b.updateAutoSwitch.setOnCheckedChangeListener { _, on -> updater.setAuto(on) }
+        b.projectButton.setOnClickListener { requireContext().openLink(ReleaseInfo.PROJECT_URL) }
         b.updateCheckButton.setOnClickListener {
             if (updater.state.value.release == null) return@setOnClickListener updater.check(manual = true)
             if (parentFragmentManager.findFragmentByTag(UpdateSheet.TAG) == null) {

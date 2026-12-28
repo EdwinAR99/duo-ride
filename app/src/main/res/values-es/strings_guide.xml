@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recorrido inicial y guía. Los textos guide_* los comparten los dos. -->
+<resources>
+    <string name="tour_skip">Saltar</string>
+    <string name="tour_back">Atrás</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_done">Empezar</string>
+    <string name="tour_step">Paso %1$d de %2$d</string>
+    <string name="tour_allow">Permitir</string>
+    <string name="tour_open_settings">Abrir ajustes de la app</string>
+    <string name="tour_granted">Permiso concedido</string>
+    <string name="tour_battery_done">Excluida del ahorro de batería</string>
+
+    <string name="tour_welcome_title">Bienvenido a Dúo Ride</string>
+    <string name="tour_welcome_body">Habla y escucha música con tu copiloto. Necesitan dos teléfonos con esta app y unos audífonos con micrófono para cada uno.\n\nNo hacen falta internet ni punto de acceso.</string>
+
+    <string name="guide_connect_title">Conectar los teléfonos</string>
+    <string name="guide_connect_body">1. En un teléfono, pulsa «Crear intercom». Aparece un código QR.\n2. En el otro, pulsa «Unirse» y escanéalo.\n3. Cuando ponga «Conectado», ya pueden hablar.\n\nLa app crea su propia red entre los dos. Deja el Wi-Fi encendido y el punto de acceso apagado.</string>
+    <string name="tour_connect_why">Imprescindible: permite encontrar el otro teléfono y usar tus audífonos Bluetooth.</string>
+    <string name="tour_connect_why_31">Imprescindible: esta versión de Android exige la ubicación para conectar dos teléfonos por Wi-Fi. La app no mira dónde estás. Déjala también activada en el teléfono.\n\nEl permiso de dispositivos cercanos es para tus audífonos Bluetooth.</string>
+    <string name="tour_connect_why_29">Imprescindible: esta versión de Android exige la ubicación para conectar dos teléfonos por Wi-Fi. La app no mira dónde estás. Déjala también activada en el teléfono.</string>
+    <string name="tour_connect_denied">Falta algún permiso. Sin él, la app no puede conectar los teléfonos o usar bien los audífonos Bluetooth.</string>
+
+    <string name="tour_scan_title">Escanear el código</string>
+    <string name="tour_scan_body">Quien se une apunta con la cámara al código QR del otro teléfono. No hay que escribir claves.</string>
+    <string name="tour_scan_why">Opcional: la cámara solo se usa para leer ese código.</string>
+    <string name="tour_scan_denied">Sin la cámara puedes crear un intercom, pero no unirte escaneando un código.</string>
+
+    <string name="tour_talk_title">Hablar</string>
+    <string name="tour_talk_body">El micrófono queda abierto y se oyen todo el tiempo, sin pulsar nada. El botón grande «Silenciar» corta tu voz cuando quieras.</string>
+    <string name="tour_talk_why">Imprescindible: el micrófono solo se usa durante el intercom. Tu voz va directa al otro teléfono.</string>
+    <string name="tour_talk_denied">Sin el micrófono no se puede usar el intercom.</string>
+
+    <string name="tour_calls_title">Si te llaman</string>
+    <string name="tour_calls_body">Durante una llamada telefónica, el intercom se pausa y vuelve solo al colgar.</string>
+    <string name="tour_calls_why">Opcional: la app necesita saber cuándo hay una llamada. Android lo describe como «hacer y administrar llamadas», pero la app no llama ni ve el número o el historial.</string>
+    <string name="tour_calls_denied">Sin este permiso, el intercom puede no detectar algunas llamadas y mezclarse con ellas.</string>
+
+    <string name="tour_notification_title">Controles en la notificación</string>
+    <string name="tour_notification_body">Mientras hablan, una notificación muestra el estado y permite silenciar o terminar sin abrir la app.</string>
+    <string name="tour_notification_why">Opcional: solo se usa para esa notificación, sin publicidad ni avisos.</string>
+    <string name="tour_notification_denied">Sin este permiso el intercom funciona, pero tendrás que abrir la app para silenciar o terminar.</string>
+
+    <string name="tour_battery_title">Con la pantalla apagada</string>
+    <string name="tour_battery_body">Pueden bloquear los teléfonos y guardarlos: la conversación sigue.</string>
+    <string name="tour_battery_why">Recomendado: el ahorro de batería de Android puede cortar el intercom a mitad del viaje. Excluye la app para evitarlo. Si se abre una lista de opciones, elige «Sin restricciones».</string>
+
+    <string name="guide_music_title">Compartir música</string>
+    <string name="guide_music_body">Con el intercom conectado hay dos formas:\n\n• «Transmitir audio» comparte lo que suena en YouTube Music u otra app. Android pide confirmación cada vez y habla de capturar la pantalla, pero la app solo usa el sonido.\n\n• «Canciones» copia canciones de tu teléfono al otro. La app no pide acceso a tus archivos: solo recibe los que tú elijas.</string>
+
+    <string name="guide_settings_title">Ajustes</string>
+    <string name="guide_settings_body">Se abren con el icono de arriba a la derecha:\n\n• Volumen del compañero: sube o baja su voz sin tocar la música.\n\n• Activación por voz: transmite solo cuando hablas. Útil si hay mucho viento.\n\n• Silenciar con los audífonos: usa su botón para cortar tu micrófono. No todos lo permiten.</string>
+
+    <string name="guide">Cómo funciona</string>
+    <string name="guide_replay">Ver el recorrido</string>
+    <string name="guide_problems_title">Problemas frecuentes</string>
+    <string name="guide_problems_body">• No aparece el QR o no se conectan: apaga el punto de acceso y enciende el Wi-Fi en los dos teléfonos. En Android 10 a 12, activa también la ubicación.\n\n• El código no sirve: si el anfitrión empezó otra sesión, escanea su nuevo QR.\n\n• Se corta con la pantalla apagada: excluye la app del ahorro de batería.\n\n• La música suena como una llamada: muchos audífonos Bluetooth bajan la calidad mientras el micrófono está activo.</string>
+</resources>

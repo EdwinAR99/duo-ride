@@ -1,5 +1,8 @@
 package com.interconn.moto.update
 
+import com.interconn.moto.R
+import com.interconn.moto.ui.UiText
+import com.interconn.moto.ui.uiText
 import java.io.File
 import java.security.MessageDigest
 
@@ -17,9 +20,9 @@ object UpdateRules {
     fun isNewer(release: ReleaseInfo, installedCode: Int) = release.versionCode > installedCode
 
     /** Aviso en la sesión, o null si coinciden. Antes de la 0.8.0 el compañero no informa de su versión. */
-    fun versionNotice(own: Int, peer: Int?): String? = when {
-        peer == null || peer < own -> "El otro teléfono tiene una versión anterior. Conviene actualizarlo al terminar la sesión."
-        peer > own -> "El otro teléfono tiene una versión más nueva. Conviene actualizar este teléfono al terminar la sesión."
+    fun versionNotice(own: Int, peer: Int?): UiText? = when {
+        peer == null || peer < own -> uiText(R.string.version_peer_older)
+        peer > own -> uiText(R.string.version_peer_newer)
         else -> null
     }
 

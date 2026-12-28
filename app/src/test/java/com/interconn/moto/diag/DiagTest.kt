@@ -4,6 +4,8 @@ import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.audio.VoiceGate
 import com.interconn.moto.session.SessionEvent
 import com.interconn.moto.session.SessionState
+import com.interconn.moto.update.UpdateError
+import com.interconn.moto.update.UpdatePhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,6 +35,7 @@ class DiagTest {
         DiagEvent.HeadsetChannel(false),
         DiagEvent.Mic(userMuted = false, autoMuted = true, inCall = false),
         DiagEvent.Gate(true),
+        DiagEvent.UpdateFailed(UpdatePhase.DOWNLOAD, UpdateError.NO_SPACE, 1006, 106_007_322, null),
         DiagEvent.Summary(-25, -60, 21.44, 0.0, 1.25, 12, null, 40),
     )
 
@@ -44,6 +47,11 @@ class DiagTest {
         assertEquals(all.size, lines.size)
         assertEquals("2026-12-28T10:15:03.120-05:00 inicio anfitrion=si version=9 android=36", lines[0])
         assertTrue(lines[2].endsWith("estado de=CONNECTED a=RECOVERING por=SIGNALING_LOST intento=1"))
+        assertTrue(
+            lines[8].endsWith(
+                "actualizacion_fallida paso=DOWNLOAD error=NO_SPACE codigo=1006 necesita_bytes=106007322 hay_bytes=-",
+            ),
+        )
         assertTrue(
             lines.last().endsWith(
                 "voz_db=-25 ruido_db=-60 envio_kbps=21.4 recepcion_kbps=0.0 perdida_pct=1.3 jitter_ms=12 " +
@@ -59,7 +67,7 @@ class DiagTest {
         assertEquals(all.map { it.javaClass }.toSet(), kinds.toSet())
         for (kind in kinds) for (field in kind.declaredFields) {
             val t = field.type
-            val closed = t.isPrimitive || t == Integer::class.java || Enum::class.java.isAssignableFrom(t)
+            val closed = t.isPrimitive || t == Integer::class.java || t == java.lang.Long::class.java || Enum::class.java.isAssignableFrom(t)
             assertTrue("${kind.simpleName}.${field.name}: $t", closed)
         }
         all.forEach { assertTrue(it.line(), it.line().matches(Regex("""[a-z_]+( [a-z_]+=[A-Za-z0-9_.\-]+)*"""))) }

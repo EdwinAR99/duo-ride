@@ -71,5 +71,25 @@
             android:minHeight="56dp"
             android:text="@string/update_install"
             android:visibility="gone" />
+
+        <Button
+            android:id="@+id/spaceButton"
+            style="@style/Widget.Interconn.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="56dp"
+            android:text="@string/update_free_space"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/githubButton"
+            style="@style/Widget.Interconn.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="56dp"
+            android:text="@string/update_from_github"
+            android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -50,6 +50,7 @@ import com.interconn.moto.ui.Stage
 import com.interconn.moto.ui.StreamCard
 import com.interconn.moto.ui.Tone
 import com.interconn.moto.ui.TourActivity
+import com.interconn.moto.ui.UiText
 import com.interconn.moto.ui.bindMicLevel
 import com.interconn.moto.ui.bindMusicVolume
 import com.interconn.moto.ui.bindVolume
@@ -249,7 +250,7 @@ class MainActivity : AppCompatActivity() {
         val session = m.stage == Stage.SESSION
 
         renderStatus(m)
-        val message = localError ?: m.help ?: ui.message
+        val message = localError ?: (m.help ?: ui.message)?.resolve(this)
         binding.messageText.text = message
         binding.messageText.isVisible = !message.isNullOrEmpty()
 
@@ -261,7 +262,7 @@ class MainActivity : AppCompatActivity() {
         binding.volumePanel.isVisible = session
         binding.musicCard.isVisible = session
         binding.versionText.isVisible = m.versionNotice != null
-        if (binding.versionText.text.toString() != m.versionNotice.orEmpty()) binding.versionText.text = m.versionNotice
+        m.versionNotice?.let(binding.versionText::showChanged)
         renderMusic(m.music, ui)
         renderStream(m.stream, live = ui.stream.live)
         if (session) {
@@ -298,8 +299,8 @@ class MainActivity : AppCompatActivity() {
         setStatusBarIconsFor(getColor(bg))
         // En el inicio no hay nada que informar: la cabecera dice para qué sirve la app.
         val home = m.stage == Stage.HOME
-        val status = if (home) getString(R.string.home_title) else m.status
-        val detail = if (home) getString(R.string.home_intro) else m.detail
+        val status = if (home) getString(R.string.home_title) else m.status.resolve(this)
+        val detail = if (home) getString(R.string.home_intro) else m.detail.joinToString(" · ") { it.resolve(this) }
         binding.statusIcon.isVisible = !home
         binding.statusIcon.setImageResource(icon)
         binding.statusIcon.imageTintList = ColorStateList.valueOf(color)
@@ -337,18 +338,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderPerson(p: PersonCard?, mic: TextView, headset: TextView, phoneBat: TextView, headsetBat: TextView) {
-        mic.text = p?.mic ?: getString(R.string.partner_unknown)
+        mic.text = p?.mic?.resolve(this) ?: getString(R.string.partner_unknown)
         val icon = if (p?.micOn == true) R.drawable.ic_mic else R.drawable.ic_mic_off
         mic.setCompoundDrawablesRelativeWithIntrinsicBounds(if (p == null) 0 else icon, 0, 0, 0)
         listOf(headset, phoneBat, headsetBat).forEach { it.isVisible = p != null }
         if (p == null) return
-        headset.text = p.headset
+        headset.text = p.headset.resolve(this)
         renderBattery(phoneBat, R.string.battery_phone, p.phoneBattery)
         renderBattery(headsetBat, R.string.battery_headset, p.headsetBattery)
     }
 
     private fun renderBattery(view: TextView, label: Int, level: Int?) {
-        view.text = getString(label, ScreenModel.batteryText(level).replace(' ', '\u00A0'))
+        view.text = getString(label, ScreenModel.batteryText(level).resolve(this).replace(' ', '\u00A0'))
         val low = ScreenModel.isLow(level)
         view.typeface = Typeface.create(view.typeface, if (low) 700 else 400, false)
         view.setTextColor(
@@ -361,9 +362,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderMusic(m: MusicCard, ui: IntercomUiState) {
-        binding.musicTitle.text = m.title
-        // La región se anuncia al cambiar: no reescribir el mismo texto.
-        if (binding.musicSubtitle.text.toString() != m.subtitle) binding.musicSubtitle.text = m.subtitle
+        binding.musicTitle.text = m.title.resolve(this)
+        binding.musicSubtitle.showChanged(m.subtitle)
         binding.musicAdd.isEnabled = m.canAdd
         for (b in listOf(binding.musicPlay, binding.musicNext, binding.musicPrevious)) b.isEnabled = m.canControl
         binding.musicPlay.setIconResource(if (m.playing) R.drawable.ic_pause else R.drawable.ic_play)
@@ -374,7 +374,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderStream(m: StreamCard, live: Boolean) {
         // En directo, el estado ya está en el subtítulo de la tarjeta.
         binding.streamStatus.isVisible = !live
-        if (binding.streamStatus.text.toString() != m.status) binding.streamStatus.text = m.status
+        binding.streamStatus.showChanged(m.status)
         binding.streamButton.setText(if (m.sending) R.string.stream_stop else R.string.stream_start)
         // Mientras se recibe no se puede transmitir: dejar sitio al volumen.
         binding.streamButton.isVisible = !live || m.sending
@@ -480,4 +480,10 @@ class MainActivity : AppCompatActivity() {
         .setPrompt(getString(R.string.scan_prompt))
         .setBeepEnabled(false)
         .setOrientationLocked(false)
+}
+
+/** Son regiones que se anuncian al cambiar: no reescribir el mismo texto. */
+private fun TextView.showChanged(value: UiText) {
+    val new = value.resolve(context)
+    if (text.toString() != new) text = new
 }

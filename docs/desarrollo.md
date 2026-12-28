@@ -4,6 +4,7 @@
 
 - [Compilar e instalar](#compilar-e-instalar)
 - [Estructura](#estructura)
+- [Textos e idiomas](#textos-e-idiomas)
 - [Clave de firma](#clave-de-firma)
 - [Publicar una versión](#publicar-una-versión)
 
@@ -46,6 +47,18 @@ El código está en [app/src/main/java/com/interconn/moto/](../app/src/main/java
 
 Los requisitos están en [openspec/specs/](../openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](../openspec/changes/archive/).
 
+## Textos e idiomas
+
+La app está en español y en inglés. El inglés es el idioma por defecto de Android: lo ven los teléfonos en cualquier otro idioma.
+
+Para añadir un texto:
+
+1. Escríbelo en inglés en `app/src/main/res/values/` y en español, con el mismo nombre, en `values-es/`. Usa el archivo del mismo tema, por ejemplo `strings_work.xml`.
+2. En una pantalla, úsalo con `@string/...` o `getString`. En una clase que no conoce Android, devuelve `uiText(R.string....)`, y quien lo muestra llama a `resolve`. En un servicio, resuélvelo con `inAppLanguage()`.
+3. Ejecuta las pruebas y lint. Fallan si falta una traducción, si los argumentos no coinciden o si queda un texto escrito en el código.
+
+Los avisos que un teléfono envía al otro llevan un código, y cada uno lo muestra en su idioma. El texto en español de `MusicError` forma parte del protocolo, porque es lo único que leen las versiones anteriores a la 0.9.0: no lo cambies.
+
 ## Clave de firma
 
 Android solo actualiza una app si la versión nueva lleva la misma firma. Genera la clave **una sola vez** y guarda una copia fuera del PC: si la pierdes, nadie podrá actualizar sin desinstalar.
@@ -87,7 +100,7 @@ Android solo actualiza una app si la versión nueva lleva la misma firma. Genera
 ## Publicar una versión
 
 1. Sube `versionCode` y `versionName` en [app/build.gradle.kts](../app/build.gradle.kts).
-2. Escribe las novedades en `novedades/<versión>.txt`, por ejemplo `novedades/0.8.0.txt`. Se ven en GitHub y en la app.
+2. Escribe las novedades en español, en `novedades/<versión>.txt`, y en inglés, en `novedades/<versión>.en.txt`. La app las muestra en su idioma. En GitHub se ven las españolas.
 3. Haz commit y sube la etiqueta:
 
    ```sh

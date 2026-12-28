@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estados y avisos que calcula la app: ScreenModel, IntercomStore, servicio, música y transmisión. -->
+<resources>
+    <string name="state_ready">Listo para conectar</string>
+    <string name="state_creating">Creando red…</string>
+    <string name="state_joining">Uniéndose…</string>
+    <string name="state_waiting">Esperando al compañero</string>
+    <string name="state_connecting">Conectando…</string>
+    <string name="state_reconnecting">Reconectando</string>
+    <string name="state_disconnected">Desconectado</string>
+    <string name="state_failed">No se pudo conectar</string>
+    <string name="state_connected">Conectado</string>
+    <string name="state_phone_call">En llamada telefónica</string>
+    <string name="state_no_headset">Conectado · sin audífonos</string>
+    <string name="state_peer_call">Conectado · compañero en llamada</string>
+    <string name="state_peer_no_headset">Conectado · compañero sin audífonos</string>
+    <string name="state_peer_muted">Conectado · compañero silenciado</string>
+    <string name="state_and_muted">%1$s · micrófono silenciado</string>
+
+    <string name="role_host">Anfitrión</string>
+    <string name="role_guest">Invitado</string>
+    <string name="band_5">Wi-Fi 5 GHz</string>
+    <string name="band_2">Wi-Fi 2.4 GHz</string>
+    <string name="help_host">No se pudo crear la red. Apaga el punto de acceso y deja el Wi-Fi encendido.</string>
+    <string name="help_guest">No se encuentra al anfitrión. En los dos teléfonos, enciende el Wi-Fi y apaga el punto de acceso. Comprueba que el anfitrión sigue mostrando ese QR.</string>
+    <string name="version_peer_older">El otro teléfono tiene una versión anterior. Conviene actualizarlo al terminar la sesión.</string>
+    <string name="version_peer_newer">El otro teléfono tiene una versión más nueva. Conviene actualizar este teléfono al terminar la sesión.</string>
+
+    <string name="mic_in_call">En llamada</string>
+    <string name="mic_muted">Silenciado</string>
+    <string name="mic_auto_muted">Silenciado: sin audífonos</string>
+    <string name="mic_open">Micrófono abierto</string>
+    <string name="mic_sending">Transmitiendo</string>
+    <string name="mic_waiting">Esperando tu voz</string>
+    <string name="headset_le_audio">LE Audio</string>
+    <string name="headset_bluetooth">Bluetooth</string>
+    <string name="headset_wired">Con cable</string>
+    <string name="headset_none">Sin audífonos</string>
+    <string name="headset_some">Con audífonos</string>
+    <string name="battery_level">%1$d %%</string>
+    <string name="battery_unknown">no disponible</string>
+
+    <string name="error_port">No se pudo abrir el puerto %1$s</string>
+    <string name="error_no_wifi_direct">Este teléfono no es compatible con Wi-Fi Direct.</string>
+    <string name="error_host_not_found">No se encuentra al anfitrión. ¿QR caducado? Vuelve a escanearlo.</string>
+    <string name="error_peer_never_joined">Tu compañero no se conectó. Pulsa Reintentar para volver a mostrar el QR.</string>
+    <string name="error_reconnect">No se pudo reconectar. Pulsa Reconectar o Terminar.</string>
+    <string name="error_new_session">El anfitrión empezó una sesión nueva. Escanea su nuevo QR.</string>
+    <string name="error_old_qr">QR caducado o de otra sesión. Vuelve a escanearlo.</string>
+    <string name="peer_ended">El compañero terminó la sesión.</string>
+
+    <string name="music_peer_must_update">Tu compañero debe actualizar la app para compartir música</string>
+    <string name="music_choose">Elige canciones o audios de tu teléfono</string>
+    <string name="music_held">En pausa por una llamada</string>
+    <string name="music_playing">Sonando</string>
+    <string name="music_copying">Copiando al otro teléfono: %1$d %%</string>
+    <string name="music_getting_ready">Preparando la canción…</string>
+    <string name="music_paused">En pausa</string>
+    <string name="track_copying">Copiando: %1$d %%</string>
+    <string name="track_ready">Lista en los dos</string>
+    <string name="track_pending">Pendiente de copiar</string>
+    <string name="music_needs_connection">Conéctate para añadir canciones</string>
+    <string name="music_rejected">%1$s: %2$s</string>
+    <string name="music_error_unplayable">No se puede reproducir</string>
+    <string name="music_error_no_room">Falta espacio en un teléfono</string>
+    <string name="music_error_unavailable">Ya no está disponible</string>
+    <string name="music_error_unreadable">No se puede leer</string>
+    <string name="music_error_full">La lista está llena (50)</string>
+    <string name="music_error_too_big">Ocupa más de 200 MB</string>
+
+    <string name="stream_mine">Transmitiendo tu audio</string>
+    <string name="stream_theirs">Música de tu compañero</string>
+    <string name="stream_on_hold">Transmisión en espera: reconectando</string>
+    <string name="stream_silent">No llega sonido. Pon música; si ya suena, esa app no permite transmitirla</string>
+    <string name="stream_linking">Conectando el audio con tu compañero…</string>
+    <string name="stream_paused">En pausa: no llega sonido</string>
+    <string name="stream_heard">Tu compañero oye lo que suena en este teléfono</string>
+    <string name="stream_live">Sonando en directo</string>
+    <string name="stream_joining">Conectando con la música de tu compañero…</string>
+    <string name="stream_peer_must_update">Tu compañero debe actualizar la app para transmitir</string>
+    <string name="stream_hint">Comparte lo que suena en YouTube Music u otra app</string>
+    <string name="stream_stopped_by_system">Android detuvo la transmisión</string>
+    <string name="stream_capture_failed">No se puede capturar el audio de este teléfono</string>
+    <string name="stream_play_failed">No se puede reproducir la música del compañero</string>
+</resources>

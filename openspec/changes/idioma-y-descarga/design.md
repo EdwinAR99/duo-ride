@@ -44,7 +44,7 @@ Las clases sin Android devuelven `UiText` (recurso y argumentos) y la pantalla l
 Cambiar de idioma recrea la pantalla; la sesión vive en el servicio y no se ve afectada.
 
 ### D7. Mensajes entre teléfonos
-Los motivos de error de la música viajan hoy como texto en español. Se añade un código y se mantiene el texto: las versiones anteriores leen el texto y las nuevas traducen el código. Si llega un texto sin código, se muestra tal cual.
+Los motivos de error de la música viajan hoy como texto en español. Se añade un código y se mantiene el texto: las versiones anteriores leen el texto y las nuevas traducen el código. Si llega un texto sin código, se muestra tal cual. El rechazo de una canción añade también el título en su propio campo, porque el texto antiguo los lleva juntos.
 
 ### D8. Novedades
 `version.json` conserva `notes` en español y añade `notes_en`. Las versiones anteriores ignoran el campo nuevo. `release.py` exige `novedades/<versión>.txt` y `novedades/<versión>.en.txt`.

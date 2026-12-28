@@ -21,11 +21,13 @@ def app_version(root=ROOT):
     return int(code[1]), name[1]
 
 
-def notes(name, root=ROOT):
-    path = root / "novedades" / f"{name}.txt"
+def notes(name, language="", root=ROOT):
+    """Novedades en español o, con language="en", en inglés."""
+    file = f"{name}.{language}.txt" if language else f"{name}.txt"
+    path = root / "novedades" / file
     text = path.read_text(encoding="utf-8").strip() if path.exists() else ""
     if not text:
-        raise SystemExit(f"Faltan las novedades: novedades/{name}.txt")
+        raise SystemExit(f"Faltan las novedades: novedades/{file}")
     return text
 
 
@@ -37,7 +39,8 @@ def check(tag, previous=None, root=ROOT):
         last = json.loads(Path(previous).read_text(encoding="utf-8"))["versionCode"]
         if code <= last:
             raise SystemExit(f"versionCode es {code} y la última publicada tiene {last}: hay que subirlo")
-    notes(name, root)
+    notes(name, root=root)
+    notes(name, "en", root)
     print(f"Versión {name} ({code}) lista para publicar")
 
 
@@ -49,7 +52,9 @@ def manifest(apk, output, root=ROOT):
         "versionName": name,
         "size": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
-        "notes": notes(name, root),
+        # Las versiones anteriores a la 0.9.0 solo leen "notes".
+        "notes": notes(name, root=root),
+        "notes_en": notes(name, "en", root),
     }, ensure_ascii=False, indent=2)
     # La app no lee archivos mayores (ReleaseInfo.MAX_JSON_BYTES).
     if len(text.encode()) > 64 * 1024:

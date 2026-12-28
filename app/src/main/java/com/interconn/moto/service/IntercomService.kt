@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.projection.MediaProjectionManager
@@ -64,6 +65,9 @@ import com.interconn.moto.signaling.SignalingServer
 import com.interconn.moto.stream.StreamCommand
 import com.interconn.moto.stream.StreamController
 import com.interconn.moto.stream.StreamUi
+import com.interconn.moto.ui.UiText
+import com.interconn.moto.ui.inAppLanguage
+import com.interconn.moto.ui.uiText
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -112,7 +116,7 @@ class IntercomService : Service() {
     private var autoMuted = false
     private var inCall = false
     private var peer: PeerStatus? = null
-    private var pendingMessage: String? = null
+    private var pendingMessage: UiText? = null
 
     private val scope = MainScope()
     private var settings = IntercomSettings()
@@ -178,6 +182,7 @@ class IntercomService : Service() {
                 }
             }
             ACTION_TOGGLE_MUTE -> if (state != SessionState.Idle) toggleMute()
+            ACTION_LANGUAGE -> if (state != SessionState.Idle) publish() else stopSelf()
             ACTION_RETRY -> if (state == SessionState.Failed) {
                 pendingMessage = null
                 dispatch(SessionEvent.Start)
@@ -279,7 +284,7 @@ class IntercomService : Service() {
                 server = s
             } catch (e: IOException) {
                 Log.e(TAG, "No se pudo abrir el puerto de señalización", e)
-                endSession(notifyPeer = false, message = "No se pudo abrir el puerto ${PairingPayload.DEFAULT_PORT}")
+                endSession(notifyPeer = false, message = uiText(R.string.error_port, PairingPayload.DEFAULT_PORT.toString()))
                 return
             }
         }
@@ -287,7 +292,7 @@ class IntercomService : Service() {
         updateHeadsetButton()
     }
 
-    private fun endSession(notifyPeer: Boolean, message: String?) {
+    private fun endSession(notifyPeer: Boolean, message: UiText?) {
         if (notifyPeer) send(SignalingMessage.Bye)
         pendingMessage = message
         dispatch(SessionEvent.Stop)
@@ -342,7 +347,7 @@ class IntercomService : Service() {
             val projection = getSystemService(MediaProjectionManager::class.java)
                 .getMediaProjection(Activity.RESULT_OK, permission)
             if (projection == null) {
-                s.fail(getString(R.string.stream_denied))
+                s.fail(uiText(R.string.stream_denied))
                 return
             }
             if (music?.ui?.state?.playing == true) music?.command(MusicCommand.PAUSE)
@@ -350,7 +355,7 @@ class IntercomService : Service() {
         } catch (e: RuntimeException) {
             // SecurityException o ForegroundServiceStartNotAllowedException: la voz sigue igual.
             Log.w(TAG, "No se pudo empezar a transmitir", e)
-            s.fail(getString(R.string.stream_denied))
+            s.fail(uiText(R.string.stream_denied))
         }
     }
 
@@ -411,10 +416,9 @@ class IntercomService : Service() {
             SessionEffect.PlayRecoveredTone -> tones?.playConnected()
             is SessionEffect.NotifyFailed -> {
                 pendingMessage = when {
-                    !effect.wasConnected && role == Role.GUEST ->
-                        "No se encuentra al anfitrión. ¿QR caducado? Vuelve a escanearlo."
-                    !everConnected -> "Tu compañero no se conectó. Pulsa Reintentar para volver a mostrar el QR."
-                    else -> "No se pudo reconectar. Pulsa Reconectar o Terminar."
+                    !effect.wasConnected && role == Role.GUEST -> uiText(R.string.error_host_not_found)
+                    !everConnected -> uiText(R.string.error_peer_never_joined)
+                    else -> uiText(R.string.error_reconnect)
                 }
                 // Sin conexión no hace falta mantener el teléfono despierto.
                 releaseLocks()
@@ -486,11 +490,7 @@ class IntercomService : Service() {
                     }
                     SignalingClient.Result.Rejected -> endSession(
                         notifyPeer = false,
-                        message = if (everConnected) {
-                            "El anfitrión empezó una sesión nueva. Escanea su nuevo QR."
-                        } else {
-                            "QR caducado o de otra sesión. Vuelve a escanearlo."
-                        },
+                        message = uiText(if (everConnected) R.string.error_new_session else R.string.error_old_qr),
                     )
                     is SignalingClient.Result.Failed -> {
                         Log.w(TAG, "Canal de control: ${result.error.message}")
@@ -646,7 +646,7 @@ class IntercomService : Service() {
                 )
                 publish()
             }
-            SignalingMessage.Bye -> endSession(notifyPeer = false, message = "El compañero terminó la sesión.")
+            SignalingMessage.Bye -> endSession(notifyPeer = false, message = uiText(R.string.peer_ended))
             is SignalingMessage.Music -> music?.onMessage(message) ?: Unit
             is SignalingMessage.Stream -> stream?.onMessage(message) ?: Unit
             is SignalingMessage.Hello, SignalingMessage.Welcome -> Unit
@@ -708,7 +708,9 @@ class IntercomService : Service() {
 
         override fun onLinkError(reason: String, fatal: Boolean) {
             Log.w(TAG, "Error de enlace: $reason (fatal=$fatal)")
-            if (fatal) endSession(notifyPeer = false, message = reason) else dispatch(SessionEvent.LinkAttemptFailed)
+            // El único error sin arreglo es que el teléfono no tenga Wi-Fi Direct.
+            if (fatal) endSession(notifyPeer = false, message = uiText(R.string.error_no_wifi_direct))
+            else dispatch(SessionEvent.LinkAttemptFailed)
         }
     }
 
@@ -884,7 +886,7 @@ class IntercomService : Service() {
         IntercomStore.update { ui }
         // La voz y las baterías cambian a menudo: no renovar la notificación si se vería igual.
         val shown = listOf(
-            ui.statusText(), ui.userMuted, ui.session == SessionState.Failed,
+            language(), ui.statusText(), ui.userMuted, ui.session == SessionState.Failed,
             ui.music.state.tracks.isEmpty(), ui.music.state.playing, ui.stream.sending,
         )
         if (shown == shownNotification) return
@@ -893,7 +895,16 @@ class IntercomService : Service() {
         nm.notify(NOTIFICATION_ID, buildNotification(ui))
     }
 
+    private fun language() = inAppLanguage().resources.configuration.locales.toLanguageTags()
+
+    /** Desde Android 13 el sistema avisa aquí del cambio de idioma. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (state != SessionState.Idle) publish()
+    }
+
     private fun buildNotification(ui: IntercomUiState): Notification {
+        val texts = inAppLanguage()
         ensureChannel()
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -901,8 +912,8 @@ class IntercomService : Service() {
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_intercom)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(ui.statusText())
+            .setContentTitle(texts.getString(R.string.app_name))
+            .setContentText(ui.statusText().resolve(texts))
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -911,25 +922,25 @@ class IntercomService : Service() {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         if (ui.session == SessionState.Failed) {
             val label = if (ui.everConnected) R.string.action_retry else R.string.action_try_again
-            builder.addAction(0, getString(label), serviceIntent(ACTION_RETRY, 1))
+            builder.addAction(0, texts.getString(label), serviceIntent(ACTION_RETRY, 1))
         } else {
             builder.addAction(
                 0,
-                getString(if (ui.userMuted) R.string.action_unmute else R.string.action_mute),
+                texts.getString(if (ui.userMuted) R.string.action_unmute else R.string.action_mute),
                 serviceIntent(ACTION_TOGGLE_MUTE, 2),
             )
         }
         // Solo caben tres acciones: mientras se transmite, detenerla sustituye a la música por archivos.
         if (ui.stream.sending) {
-            builder.addAction(0, getString(R.string.stream_stop), serviceIntent(ACTION_STREAM_STOP, 5))
+            builder.addAction(0, texts.getString(R.string.stream_stop), serviceIntent(ACTION_STREAM_STOP, 5))
         } else if (ui.music.state.tracks.isNotEmpty()) {
             builder.addAction(
                 0,
-                getString(if (ui.music.state.playing) R.string.music_pause else R.string.music_play),
+                texts.getString(if (ui.music.state.playing) R.string.music_pause else R.string.music_play),
                 serviceIntent(ACTION_MUSIC_TOGGLE, 4),
             )
         }
-        builder.addAction(0, getString(R.string.action_stop), serviceIntent(ACTION_STOP, 3))
+        builder.addAction(0, texts.getString(R.string.action_stop), serviceIntent(ACTION_STOP, 3))
         return builder.build()
     }
 
@@ -940,11 +951,10 @@ class IntercomService : Service() {
 
     private fun ensureChannel() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),
-            )
-        }
+        // Crear un canal que ya existe solo le cambia el nombre, que sigue el idioma de la app.
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, inAppLanguage().getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),
+        )
     }
 
     companion object {
@@ -957,6 +967,7 @@ class IntercomService : Service() {
         private const val ACTION_HOST = "com.interconn.moto.HOST"
         private const val ACTION_JOIN = "com.interconn.moto.JOIN"
         private const val ACTION_TOGGLE_MUTE = "com.interconn.moto.TOGGLE_MUTE"
+        private const val ACTION_LANGUAGE = "com.interconn.moto.LANGUAGE"
         private const val ACTION_RETRY = "com.interconn.moto.RETRY"
         private const val ACTION_STOP = "com.interconn.moto.STOP"
         private const val EXTRA_PAYLOAD = "payload"
@@ -975,6 +986,11 @@ class IntercomService : Service() {
         fun join(context: Context, payload: PairingPayload) = startFg(
             context,
             Intent(context, IntercomService::class.java).setAction(ACTION_JOIN).putExtra(EXTRA_PAYLOAD, payload.encode()),
+        )
+
+        /** Renueva la notificación de una sesión en curso con el idioma elegido. */
+        fun languageChanged(context: Context) = context.startService(
+            Intent(context, IntercomService::class.java).setAction(ACTION_LANGUAGE),
         )
 
         fun toggleMusic(context: Context) = context.startService(Intent(context, IntercomService::class.java).setAction(ACTION_MUSIC_TOGGLE))

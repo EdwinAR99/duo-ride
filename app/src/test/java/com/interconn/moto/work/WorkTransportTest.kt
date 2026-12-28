@@ -35,7 +35,21 @@ class WorkTransportTest {
         ImageReceiver.receive(connect(offer.boundPort), key) { received = it }
         assertArrayEquals(image, received)
         assertTrue(offer.await(5_000))
-        assertThrows(IOException::class.java) { connect(offer.boundPort) }
+        awaitClosed(offer.boundPort)
+    }
+
+    /** En Linux el puerto sigue abierto un instante, hasta que despierta el hilo que acepta conexiones. */
+    private fun awaitClosed(port: Int) {
+        val limit = System.nanoTime() + 3_000_000_000
+        while (System.nanoTime() < limit) {
+            try {
+                connect(port).close()
+            } catch (_: IOException) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        throw AssertionError("El puerto $port sigue abierto")
     }
 
     @Test

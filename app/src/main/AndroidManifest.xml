@@ -64,8 +64,10 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Interconn">
+        android:theme="@style/Theme.Interconn"
+        tools:targetApi="33">
 
         <activity
             android:name=".MainActivity"
@@ -112,6 +114,16 @@
             android:name=".service.IntercomService"
             android:exported="false"
             android:foregroundServiceType="microphone|mediaProjection" />
+
+        <!-- AppCompat recuerda el idioma elegido hasta Android 12; después lo hace el sistema -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
 
         <receiver
             android:name=".update.UpdateReceiver"

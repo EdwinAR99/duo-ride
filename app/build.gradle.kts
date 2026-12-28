@@ -51,6 +51,9 @@ android {
         }
     }
 
+    // El idioma se cambia dentro de la app: que un paquete para tiendas no los separe.
+    bundle { language { enableSplit = false } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -34,6 +34,9 @@ Desde cada teléfono, descarga `duo-ride.apk` de la [última versión](https://g
 Después, la app avisa en el inicio cuando hay una versión nueva. Tócalo para ver las novedades, descargarla e instalarla. La primera vez, Android pide permitir que Dúo Ride instale aplicaciones.
 
 - Los dos teléfonos deben tener la misma versión. Si no, la app avisa al conectar.
+- Si la descarga o la instalación falla, **Descargar desde GitHub** abre la página para hacerlo a mano. Instala el archivo encima, sin desinstalar la app.
+- Si falta espacio, la app dice cuánto necesita y **Liberar espacio** abre el gestor de almacenamiento del teléfono.
+- En los ajustes, **Ver el proyecto en GitHub** abre la página del proyecto.
 - No busca ni instala nada durante un intercom o con el modo trabajo activo.
 - Los ajustes y el vínculo del modo trabajo se conservan.
 
@@ -100,6 +103,7 @@ Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
 | **Volumen del compañero** | 100 % | Cambia su voz del 10 % al 200 %, sin tocar la música. También está en la sesión. |
 | **Activación por voz** | Apagada | Transmite solo cuando hablas. Si el viento la activa, baja la sensibilidad; si corta tu voz, súbela. En la versión 0.8.0 no funciona: actualiza a la 0.8.1. |
 | **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
+| **Idioma** | Auto | Auto usa el idioma del teléfono, o inglés si no es español ni inglés. También puedes fijar español o inglés. Se puede cambiar durante una sesión, y cada teléfono puede usar el suyo. |
 | **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
 
 ### Probar el micrófono
@@ -147,7 +151,7 @@ Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparec
 
 ### Hay cortes o algo falla durante un viaje
 
-La app anota cada sesión en un diagnóstico: conexiones y cortes con su hora, calidad de la red, audífonos en uso y nivel del micrófono. Para enviarlo, abre **Ajustes** y pulsa **Compartir diagnóstico**, si puedes en los dos teléfonos.
+La app anota cada sesión en un diagnóstico: conexiones y cortes con su hora, calidad de la red, audífonos en uso y nivel del micrófono. También anota por qué falló una actualización. Para enviarlo, abre **Ajustes** y pulsa **Compartir diagnóstico**, si puedes en los dos teléfonos.
 
 - Se guarda solo en el teléfono, ocupa 1 MB como máximo y descarta lo más antiguo.
 - No contiene tu voz, claves, nombres de redes o dispositivos, direcciones IP ni direcciones de pedidos.

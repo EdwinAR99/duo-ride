@@ -10,7 +10,10 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
+import com.interconn.moto.R
 import com.interconn.moto.signaling.SignalingMessage
+import com.interconn.moto.ui.UiText
+import com.interconn.moto.ui.uiText
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -31,7 +34,7 @@ data class MusicUi(
     val positionMs: Long = 0,
     val positionAtMs: Long = 0,
     val durationMs: Long = 0,
-    val notice: String? = null,
+    val notice: UiText? = null,
 )
 
 /**
@@ -80,7 +83,7 @@ class MusicController(
     private val uploaded = mutableSetOf<String>()
     private var copyingId: String? = null
     private var copyPercent = 0
-    private var notice: String? = null
+    private var notice: UiText? = null
 
     private val player = MusicPlayer(appContext, object : MusicPlayer.Listener {
         override fun onCompleted(id: String) {
@@ -89,7 +92,7 @@ class MusicController(
             list.completed(id, sharedNow() ?: return)
             apply()
         }
-        override fun onError(id: String) = markLocal(id, UNPLAYABLE)
+        override fun onError(id: String) = markLocal(id, MusicError.Reason.UNPLAYABLE)
         override fun onFocusLost() = command(MusicCommand.PAUSE)
         override fun onFocusHold(held: Boolean) {
             focusHold = held
@@ -194,7 +197,7 @@ class MusicController(
             is SignalingMessage.ClockPing -> send(SignalingMessage.ClockPong(m.sentMs, now()))
             is SignalingMessage.MusicAdd -> if (MusicFiles.isValidId(m.id)) {
                 val r = list.add(Track(m.id, m.title.take(MAX_TITLE), m.size), now())
-                reason(r)?.let { send(SignalingMessage.MusicRejected(m.id, "$it: ${m.title.take(MAX_TITLE)}")) }
+                reason(r)?.let { send(SignalingMessage.MusicRejected(m.id, MusicError(it), m.title.take(MAX_TITLE))) }
             }
             is SignalingMessage.MusicReady ->
                 if (m.error == null) list.setHas(m.id, Side.GUEST, now()) else list.fail(m.id, m.error, now())
@@ -212,7 +215,8 @@ class MusicController(
             is SignalingMessage.MusicRejected -> {
                 pendingAdds.remove(m.id)
                 forget(m.id)
-                notice = m.reason
+                // Sin título aparte, el texto de una versión anterior ya lo incluye.
+                notice = if (m.title.isEmpty()) m.error.label else rejected(m.error, m.title)
             }
             is SignalingMessage.MusicSync -> {
                 remote = m.state
@@ -273,7 +277,7 @@ class MusicController(
     fun add(uris: List<Uri>) {
         notice = null
         if (!connected) {
-            notice = "Conéctate para añadir canciones"
+            notice = uiText(R.string.music_needs_connection)
             onChanged()
             return
         }
@@ -286,7 +290,7 @@ class MusicController(
     private fun addOwn(uri: Uri, title: String, size: Long) {
         val id = UUID.randomUUID().toString()
         val problem = when {
-            size <= 0 -> "No se puede leer"
+            size <= 0 -> MusicError.Reason.UNREADABLE
             else -> {
                 val pendingFull = state.tracks.size + pendingAdds.size >= SharedPlaylist.MAX_TRACKS
                 val r = when {
@@ -299,7 +303,7 @@ class MusicController(
             }
         }
         if (problem != null) {
-            notice = "$problem: $title"
+            notice = rejected(MusicError(problem), title)
             onChanged()
             return
         }
@@ -351,14 +355,14 @@ class MusicController(
             null
         } catch (e: Exception) {
             Log.w(TAG, "No reproducible", e)
-            UNPLAYABLE
+            MusicError.Reason.UNPLAYABLE
         } finally {
             p.release()
         }
         main.post { if (!released) markLocal(id, error) }
     }
 
-    private fun markLocal(id: String, error: String?) {
+    private fun markLocal(id: String, error: MusicError.Reason?) {
         locals[id]?.playable = error == null
         if (side == Side.HOST) {
             if (error == null) playlist?.setHas(id, Side.HOST, now()) else playlist?.fail(id, error, now())
@@ -366,7 +370,7 @@ class MusicController(
             sharedNow()?.let { t ->
                 if (error == null) playlist?.setHas(id, Side.GUEST, t) else playlist?.fail(id, error, t)
             }
-            if (connected) send(SignalingMessage.MusicReady(id, error))
+            if (connected) send(SignalingMessage.MusicReady(id, error?.let(::MusicError)))
         }
         apply()
     }
@@ -383,14 +387,14 @@ class MusicController(
             val expected = tracksSnapshot.firstOrNull { it.id == id && it.error == null }?.size
             if (expected == null || expected != size) return null
             if (!files.hasRoom(size)) {
-                main.post { if (!released) markLocal(id, NO_ROOM) }
+                main.post { if (!released) markLocal(id, MusicError.Reason.NO_ROOM) }
                 return null
             }
             return files.partFile(id)
         }
         override fun onReceived(id: String, part: File) = received(id, part)
         override fun onSourceFailed(id: String) {
-            main.post { if (!released) markLocal(id, UNPLAYABLE) }
+            main.post { if (!released) markLocal(id, MusicError.Reason.UNPLAYABLE) }
         }
         override fun onProgress(id: String, done: Long, total: Long) = progress(id, done, total)
         override fun onFinished(id: String) = progress(null, 0, 1)
@@ -423,9 +427,9 @@ class MusicController(
         } ?: return
         val local = locals[job.id]
         if (local == null && !files.hasRoom(job.size)) {
-            markLocal(job.id, NO_ROOM)
+            markLocal(job.id, MusicError.Reason.NO_ROOM)
             // El error vuelve en el próximo estado; hasta entonces, no insistir.
-            remote = remote.copy(tracks = remote.tracks.map { if (it.id == job.id) it.copy(error = NO_ROOM) else it })
+            remote = remote.copy(tracks = remote.tracks.map { if (it.id == job.id) it.copy(error = MusicError(MusicError.Reason.NO_ROOM)) else it })
             return pump()
         }
         val client = MusicFileClient(host, port, secret)
@@ -455,7 +459,7 @@ class MusicController(
                 if (ok && local != null) uploaded.add(job.id)
                 if (sourceBroken) {
                     uploaded.add(job.id)
-                    markLocal(job.id, UNPLAYABLE)
+                    markLocal(job.id, MusicError.Reason.UNPLAYABLE)
                 }
                 if (ok) pump() else main.postDelayed({ pump() }, RETRY_MS)
             }
@@ -517,14 +521,14 @@ class MusicController(
         private const val CLOCK_BURST = 5
         private const val CLOCK_EVERY_MS = 10_000L
         private const val RETRY_MS = 2_000L
-        const val UNPLAYABLE = "No se puede reproducir"
-        const val NO_ROOM = "Falta espacio en un teléfono"
 
         private fun reason(r: SharedPlaylist.AddResult) = when (r) {
-            SharedPlaylist.AddResult.FULL -> "La lista está llena (${SharedPlaylist.MAX_TRACKS})"
-            SharedPlaylist.AddResult.TOO_BIG -> "Ocupa más de 200 MB"
+            SharedPlaylist.AddResult.FULL -> MusicError.Reason.FULL
+            SharedPlaylist.AddResult.TOO_BIG -> MusicError.Reason.TOO_BIG
             SharedPlaylist.AddResult.ADDED, SharedPlaylist.AddResult.DUPLICATE -> null
         }
+
+        private fun rejected(error: MusicError, title: String) = uiText(R.string.music_rejected, error.label, title)
 
         private fun folder(context: Context) = MusicFiles(File(context.cacheDir, MusicFiles.DIR_NAME))
 

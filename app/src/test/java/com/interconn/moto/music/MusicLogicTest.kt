@@ -9,6 +9,8 @@ import com.interconn.moto.music.MusicCommand.REMOVE
 import com.interconn.moto.music.MusicCommand.STOP
 import com.interconn.moto.music.MusicCommand.UNHOLD
 import com.interconn.moto.signaling.SignalingMessage
+import com.interconn.moto.ui.UiText
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -115,10 +117,10 @@ class SharedPlaylistTest {
     fun unplayableTracksAreSkipped() {
         val p = list("a", "b", "c")
         p.cmd(PLAY)
-        p.fail("b", "dañado", 10)
+        p.fail("b", MusicError.Reason.UNPLAYABLE, 10)
         p.completed("a", 1_000)
         assertEquals("c", p.state.currentId)
-        p.fail("c", "dañado", 2_000)
+        p.fail("c", MusicError.Reason.UNPLAYABLE, 2_000)
         assertFalse(p.state.playing)
         assertEquals("a", p.state.currentId)
         p.cmd(PLAY, "b", 3_000)
@@ -191,7 +193,7 @@ class SharedPlaylistTest {
         p.guestInventory(emptySet(), emptySet(), 10)
         assertFalse(p.state.tracks[0].guestHas)
         assertNull(p.state.tracks[0].error)
-        assertEquals("Ya no está disponible", p.state.tracks[1].error)
+        assertEquals(MusicError(MusicError.Reason.UNAVAILABLE), p.state.tracks[1].error)
     }
 }
 
@@ -241,18 +243,40 @@ class MusicMessageCodecTest {
     @Test
     fun roundTrips() {
         val state = MusicState(
-            7, listOf(Track("a", "Título \"raro\"\nñ", 10, true, false), Track("b", "B", 20, error = "dañado")),
+            7, listOf(Track("a", "Título \"raro\"\nñ", 10, true, false), Track("b", "B", 20, error = MusicError(MusicError.Reason.NO_ROOM))),
             "a", playing = true, running = false, held = true, positionMs = 5, atMs = 99,
         )
         listOf(
             SignalingMessage.MusicPort(40_000), SignalingMessage.MusicSync(state), SignalingMessage.MusicSync(MusicState()),
-            SignalingMessage.MusicAdd("a", "t", 5), SignalingMessage.MusicRejected("a", "lista llena"),
-            SignalingMessage.MusicReady("a"), SignalingMessage.MusicReady("a", "dañado"),
+            SignalingMessage.MusicAdd("a", "t", 5), SignalingMessage.MusicRejected("a", MusicError(MusicError.Reason.FULL), "t"),
+            SignalingMessage.MusicReady("a"), SignalingMessage.MusicReady("a", MusicError(MusicError.Reason.UNPLAYABLE)),
             SignalingMessage.MusicInventory(setOf("a"), setOf("a", "b")), SignalingMessage.MusicInventory(emptySet(), emptySet()),
             SignalingMessage.MusicRequest(PLAY), SignalingMessage.MusicRequest(REMOVE, "a"),
             SignalingMessage.ClockPing(1), SignalingMessage.ClockPong(1, 2),
             SignalingMessage.PeerState(false, false, false, music = true),
         ).forEach(::roundTrip)
+    }
+
+    /** Las versiones anteriores a la 0.9.0 leen y escriben solo el texto, en español. */
+    @Test
+    fun errorsReachOlderPhonesAsText() {
+        fun json(m: SignalingMessage) = JSONObject(SignalingMessage.encode(m))
+        val full = MusicError(MusicError.Reason.FULL)
+        assertEquals("La lista está llena (${SharedPlaylist.MAX_TRACKS}): t", json(SignalingMessage.MusicRejected("a", full, "t")).getString("reason"))
+        assertEquals("No se puede reproducir", json(SignalingMessage.MusicReady("a", MusicError(MusicError.Reason.UNPLAYABLE))).getString("error"))
+        val state = MusicState(tracks = listOf(Track("a", "t", 1, error = MusicError(MusicError.Reason.UNAVAILABLE))))
+        assertEquals("Ya no está disponible", json(SignalingMessage.MusicSync(state)).getJSONArray("tracks").getJSONObject(0).getString("error"))
+    }
+
+    @Test
+    fun errorsFromOlderPhonesAreShownAsTheyCome() {
+        val rejected = SignalingMessage.decode("""{"t":"mrej","id":"a","reason":"La lista está llena (50): t"}""")
+        assertEquals(SignalingMessage.MusicRejected("a", MusicError(null, "La lista está llena (50): t"), ""), rejected)
+        val ready = SignalingMessage.decode("""{"t":"mready","id":"a","error":"Falta espacio"}""") as SignalingMessage.MusicReady
+        assertEquals(UiText.Plain("Falta espacio"), ready.error!!.label)
+        // Un motivo que aún no existe, de una versión más nueva.
+        val newer = SignalingMessage.decode("""{"t":"mready","id":"a","error":"Otro motivo","code":"NUEVO"}""") as SignalingMessage.MusicReady
+        assertEquals(UiText.Plain("Otro motivo"), newer.error!!.label)
     }
 
     @Test

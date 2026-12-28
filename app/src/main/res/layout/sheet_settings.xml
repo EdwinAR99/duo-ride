@@ -149,6 +149,61 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:accessibilityHeading="true"
+            android:text="@string/language_section"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/languageGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <Button
+                android:id="@+id/languageSystem"
+                style="@style/Widget.Interconn.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="56dp"
+                android:paddingHorizontal="4dp"
+                android:text="@string/language_system" />
+
+            <Button
+                android:id="@+id/languageSpanish"
+                style="@style/Widget.Interconn.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="56dp"
+                android:paddingHorizontal="4dp"
+                android:text="@string/language_spanish" />
+
+            <Button
+                android:id="@+id/languageEnglish"
+                style="@style/Widget.Interconn.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="56dp"
+                android:paddingHorizontal="4dp"
+                android:text="@string/language_english" />
+
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/language_hint"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
             android:text="@string/update_section"
             android:textAppearance="?attr/textAppearanceTitleLarge" />
 
@@ -190,6 +245,15 @@
             android:accessibilityLiveRegion="polite"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:visibility="gone" />
+
+        <Button
+            android:id="@+id/projectButton"
+            style="@style/Widget.Interconn.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="56dp"
+            android:text="@string/project_page" />
 
         <TextView
             android:layout_width="match_parent"

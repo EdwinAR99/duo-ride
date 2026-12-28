@@ -45,6 +45,12 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Interconn.LabelLarge</item>
         <item name="elevationOverlayEnabled">false</item>
         <item name="materialButtonStyle">@style/Widget.Interconn.Button</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Interconn.BottomSheet</item>
+    </style>
+
+    <!-- Material usa ahí botones de diálogo: sin fondo y en una sola línea, que se corta con la letra grande. -->
+    <style name="ThemeOverlay.Interconn.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="materialButtonStyle">@style/Widget.Interconn.Button</item>
     </style>
 
     <!-- Negrita con textStyle y no con textFontWeight: AppCompat lo olvida si la fuente viene del tema. -->

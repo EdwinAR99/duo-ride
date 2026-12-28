@@ -2,6 +2,7 @@ package com.interconn.moto.signaling
 
 import com.interconn.moto.battery.BatteryLevels
 import com.interconn.moto.music.MusicCommand
+import com.interconn.moto.music.MusicError
 import com.interconn.moto.music.MusicState
 import com.interconn.moto.music.Track
 import com.interconn.moto.stream.StreamCommand
@@ -45,9 +46,9 @@ sealed interface SignalingMessage {
     /** Invitado: quiere añadir un archivo suyo. */
     data class MusicAdd(val id: String, val title: String, val size: Long) : Music
     /** Anfitrión: no se pudo añadir. */
-    data class MusicRejected(val id: String, val reason: String) : Music
+    data class MusicRejected(val id: String, val error: MusicError, val title: String) : Music
     /** Invitado: ya puede reproducir el archivo, o no podrá ([error]). */
-    data class MusicReady(val id: String, val error: String? = null) : Music
+    data class MusicReady(val id: String, val error: MusicError? = null) : Music
     /** Invitado, al conectar: archivos que puede reproducir y archivos que puede enviar. */
     data class MusicInventory(val has: Set<String>, val canSend: Set<String>) : Music
     data class MusicRequest(val command: MusicCommand, val id: String? = null) : Music
@@ -98,8 +99,9 @@ sealed interface SignalingMessage {
                 is MusicPort -> o.put(T, "mport").put("port", msg.port)
                 is MusicSync -> encodeState(o.put(T, "mstate"), msg.state)
                 is MusicAdd -> o.put(T, "madd").put("id", msg.id).put("title", msg.title).put("size", msg.size)
-                is MusicRejected -> o.put(T, "mrej").put("id", msg.id).put("reason", msg.reason)
-                is MusicReady -> o.put(T, "mready").put("id", msg.id).putOpt("error", msg.error)
+                is MusicRejected -> o.put(T, "mrej").put("id", msg.id).put("title", msg.title)
+                    .put("reason", "${msg.error.text}: ${msg.title}").putOpt("code", msg.error.reason?.name)
+                is MusicReady -> o.put(T, "mready").put("id", msg.id).putError(msg.error)
                 is MusicInventory -> o.put(T, "minv")
                     .put("has", JSONArray(msg.has.toList())).put("send", JSONArray(msg.canSend.toList()))
                 is MusicRequest -> o.put(T, "mreq").put("cmd", msg.command.name).putOpt("id", msg.id)
@@ -140,8 +142,12 @@ sealed interface SignalingMessage {
                 "mport" -> o.getInt("port").takeIf { it in 1..65535 }?.let(::MusicPort)
                 "mstate" -> MusicSync(decodeState(o))
                 "madd" -> MusicAdd(o.getString("id"), o.getString("title"), o.getLong("size"))
-                "mrej" -> MusicRejected(o.getString("id"), o.getString("reason"))
-                "mready" -> MusicReady(o.getString("id"), o.text("error"))
+                "mrej" -> {
+                    val title = o.text("title").orEmpty()
+                    // Las versiones anteriores solo envían "motivo: título".
+                    MusicRejected(o.getString("id"), MusicError.of(o.text("code"), o.getString("reason").removeSuffix(": $title")), title)
+                }
+                "mready" -> MusicReady(o.getString("id"), o.error())
                 "minv" -> MusicInventory(o.getJSONArray("has").strings(), o.getJSONArray("send").strings())
                 "mreq" -> MusicCommand.entries.firstOrNull { it.name == o.getString("cmd") }
                     ?.let { MusicRequest(it, o.text("id")) }
@@ -162,7 +168,7 @@ sealed interface SignalingMessage {
                 JSONArray(
                     s.tracks.map {
                         JSONObject().put("id", it.id).put("title", it.title).put("size", it.size)
-                            .put("h", it.hostHas).put("g", it.guestHas).putOpt("error", it.error)
+                            .put("h", it.hostHas).put("g", it.guestHas).putError(it.error)
                     },
                 ),
             )
@@ -175,7 +181,7 @@ sealed interface SignalingMessage {
                     val t = list.getJSONObject(i)
                     Track(
                         t.getString("id"), t.getString("title"), t.getLong("size"),
-                        t.getBoolean("h"), t.getBoolean("g"), t.text("error"),
+                        t.getBoolean("h"), t.getBoolean("g"), t.error(),
                     )
                 },
                 currentId = o.text("cur"),
@@ -186,6 +192,10 @@ sealed interface SignalingMessage {
                 atMs = o.getLong("at"),
             )
         }
+
+        private fun JSONObject.putError(e: MusicError?) = putOpt("error", e?.text).putOpt("code", e?.reason?.name)
+
+        private fun JSONObject.error(): MusicError? = text("error")?.let { MusicError.of(text("code"), it) }
 
         private fun JSONObject.text(key: String): String? = if (isNull(key)) null else getString(key)
 

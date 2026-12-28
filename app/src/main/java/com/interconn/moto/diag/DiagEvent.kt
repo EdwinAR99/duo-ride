@@ -50,6 +50,14 @@ sealed class DiagEvent(private val name: String) {
         val concealedMs: Int,
     ) : DiagEvent("resumen")
 
+    /**
+     * Una actualización de la app no terminó.
+     * @param code motivo que dio Android, si dio alguno.
+     */
+    data class UpdateFailed(
+        val phase: Enum<*>, val error: Enum<*>, val code: Int?, val neededBytes: Long?, val freeBytes: Long?,
+    ) : DiagEvent("actualizacion_fallida")
+
     fun line(): String = name + when (this) {
         is SessionStart -> fields("anfitrion" to host, "version" to version, "android" to sdk)
         is Settings -> fields("activacion_voz" to voiceActivation, "sensibilidad" to sensitivity)
@@ -64,6 +72,10 @@ sealed class DiagEvent(private val name: String) {
             "perdida_pct" to lostPercent, "jitter_ms" to jitterMs, "ida_vuelta_ms" to roundTripMs,
             "reconstruido_ms" to concealedMs,
         )
+        is UpdateFailed -> fields(
+            "paso" to phase, "error" to error, "codigo" to code,
+            "necesita_bytes" to neededBytes, "hay_bytes" to freeBytes,
+        )
     }
 
     private fun fields(vararg pairs: Pair<String, Any?>) = pairs.joinToString("") { (key, value) ->
@@ -73,6 +85,7 @@ sealed class DiagEvent(private val name: String) {
             false -> "no"
             is Double -> "%.1f".format(Locale.ROOT, value)
             is Enum<*> -> value.name
+            is Long -> value.toString()
             else -> (value as Int).toString()
         }
         " $key=$text"

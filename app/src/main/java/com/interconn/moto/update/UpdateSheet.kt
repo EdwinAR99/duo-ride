@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.storage.StorageManager
 import android.provider.Settings
 import android.text.format.Formatter
 import android.view.LayoutInflater
@@ -19,6 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.interconn.moto.R
 import com.interconn.moto.databinding.SheetUpdateBinding
 import com.interconn.moto.service.IntercomStore
+import com.interconn.moto.ui.openLink
 import com.interconn.moto.work.WorkStore
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -40,6 +42,8 @@ class UpdateSheet : BottomSheetDialogFragment() {
         b.downloadButton.setOnClickListener { updater.download() }
         b.cancelButton.setOnClickListener { updater.cancelDownload() }
         b.installButton.setOnClickListener { askInstall() }
+        b.spaceButton.setOnClickListener { updater.state.value.space?.let(::freeSpace) }
+        b.githubButton.setOnClickListener { requireContext().openLink(ReleaseInfo.LATEST_PAGE) }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 combine(updater.state, IntercomStore.state, WorkStore.get(view.context).config) { s, intercom, work ->
@@ -57,15 +61,16 @@ class UpdateSheet : BottomSheetDialogFragment() {
         val size = Formatter.formatShortFileSize(requireContext(), release.size)
         b.updateTitle.text = getString(R.string.update_title, release.versionName)
         b.updateSize.text = getString(R.string.update_size, size)
-        b.updateNotes.text = release.notes
-        b.updateNotes.isVisible = release.notes.isNotEmpty()
+        val notes = release.notes(getString(R.string.language_code))
+        b.updateNotes.text = notes
+        b.updateNotes.isVisible = notes.isNotEmpty()
 
         val downloading = s.step == UpdateStep.DOWNLOADING
         b.updateProgress.isVisible = downloading
         b.updateProgress.setProgressCompat(s.percent, false)
         val status = when {
             // Al terminar la sesión, ese aviso ya no aplica.
-            s.error != null && !(s.error == UpdateError.BUSY && free) -> getString(errorText(s.error))
+            s.error != null && !(s.error == UpdateError.BUSY && free) -> errorText(s.error, s.space)
             downloading && s.waiting -> getString(R.string.update_waiting, s.percent)
             downloading -> getString(R.string.update_downloading, s.percent)
             s.step == UpdateStep.PREPARING -> getString(R.string.update_preparing)
@@ -81,6 +86,27 @@ class UpdateSheet : BottomSheetDialogFragment() {
         b.cancelButton.isVisible = downloading
         b.installButton.isVisible = s.step == UpdateStep.READY || s.step == UpdateStep.PREPARING
         b.installButton.isEnabled = free && s.step == UpdateStep.READY
+        b.spaceButton.isVisible = s.error == UpdateError.NO_SPACE && s.space != null
+        b.githubButton.isVisible = s.error != null && s.error != UpdateError.BUSY && s.error != UpdateError.CANCELLED
+    }
+
+    private fun errorText(error: UpdateError, space: SpaceCheck?): String {
+        val available = space?.available
+        if (error != UpdateError.NO_SPACE || available == null) return getString(errorText(error))
+        fun size(bytes: Long) = Formatter.formatShortFileSize(requireContext(), bytes)
+        return getString(R.string.update_error_space_detail, size(space.needed), size(available))
+    }
+
+    /** Pantalla de Android para borrar archivos y apps, con lo que hace falta ya indicado. */
+    private fun freeSpace(space: SpaceCheck) {
+        val manage = Intent(StorageManager.ACTION_MANAGE_STORAGE)
+            .putExtra(StorageManager.EXTRA_UUID, StorageManager.UUID_DEFAULT)
+            .putExtra(StorageManager.EXTRA_REQUESTED_BYTES, space.needed)
+        try {
+            startActivity(manage)
+        } catch (e: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
+        }
     }
 
     private fun errorText(error: UpdateError) = when (error) {

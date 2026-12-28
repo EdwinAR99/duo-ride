@@ -1,39 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Actualizaciones desde GitHub -->
 <resources>
-    <string name="update_available">Versión %1$s disponible</string>
-    <string name="update_ready_home">Versión %1$s lista para instalar</string>
-    <string name="update_title">Versión %1$s</string>
-    <string name="update_size">Descarga de %1$s</string>
-    <string name="update_data_hint">Si no estás en una red Wi-Fi con internet propio, se usarán datos móviles.</string>
-    <string name="update_download">Descargar</string>
-    <string name="update_downloading">Descargando: %1$d %%</string>
-    <string name="update_waiting">Esperando la conexión: %1$d %%</string>
-    <string name="update_preparing">Preparando la instalación…</string>
-    <string name="update_ready">Lista para instalar. La app se cerrará; ábrela de nuevo al terminar. Tus ajustes se conservan.</string>
-    <string name="update_install">Instalar</string>
-    <string name="update_busy">Termina el intercom o apaga el modo trabajo para buscar o instalar versiones.</string>
-    <string name="update_allow_title">Permitir la instalación</string>
-    <string name="update_allow_message">Android pide que autorices a Dúo Ride a instalar aplicaciones. Solo se usa para sus propias actualizaciones.\n\nActiva «Permitir» y vuelve a la app.</string>
-    <string name="update_allow_open">Abrir ajustes</string>
-    <string name="update_error_download">No se pudo descargar. Comprueba la conexión e inténtalo de nuevo.</string>
-    <string name="update_error_space">No hay espacio suficiente en el teléfono. Libera espacio e inténtalo de nuevo.</string>
-    <string name="update_error_damaged">La descarga llegó dañada y se borró. Descárgala otra vez.</string>
-    <string name="update_error_cancelled">No se instaló. Puedes hacerlo cuando quieras.</string>
-    <string name="update_error_blocked">Android bloqueó la instalación. Revisa los ajustes de seguridad del teléfono.</string>
-    <string name="update_error_install">Android no pudo instalar esta versión. La actual sigue funcionando.</string>
+    <string name="update_available">Version %1$s available</string>
+    <string name="update_ready_home">Version %1$s ready to install</string>
+    <string name="update_title">Version %1$s</string>
+    <string name="update_size">%1$s download</string>
+    <string name="update_data_hint">If you\'re not on a Wi-Fi network with its own internet, mobile data will be used.</string>
+    <string name="update_download">Download</string>
+    <string name="update_downloading">Downloading: %1$d%%</string>
+    <string name="update_waiting">Waiting for a connection: %1$d%%</string>
+    <string name="update_preparing">Preparing the installation…</string>
+    <string name="update_ready">Ready to install. The app will close; open it again when it finishes. Your settings are kept.</string>
+    <string name="update_install">Install</string>
+    <string name="update_busy">End the intercom or turn off work mode to check for or install versions.</string>
+    <string name="update_allow_title">Allow installation</string>
+    <string name="update_allow_message">Android asks you to allow Dúo Ride to install apps. It\'s only used for its own updates.\n\nTurn on “Allow” and come back to the app.</string>
+    <string name="update_allow_open">Open settings</string>
+    <string name="update_error_download">Couldn\'t download. Check your connection and try again.</string>
+    <string name="update_error_space">There isn\'t enough space on the phone. Free up space and try again.</string>
+    <string name="update_error_space_detail">The phone is low on space: the update needs %1$s and there is %2$s. Free up space and try again.</string>
+    <string name="update_free_space">Free up space</string>
+    <string name="update_from_github">Download from GitHub</string>
+    <string name="project_page">View the project on GitHub</string>
+    <string name="link_no_browser">There\'s no app to open this link</string>
+    <string name="update_error_damaged">The download arrived damaged and was deleted. Download it again.</string>
+    <string name="update_error_cancelled">It wasn\'t installed. You can do it whenever you like.</string>
+    <string name="update_error_blocked">Android blocked the installation. Check the phone\'s security settings.</string>
+    <string name="update_error_install">Android couldn\'t install this version. The current one still works.</string>
 
-    <string name="update_section">Actualizaciones</string>
-    <string name="update_installed">Versión instalada: %1$s</string>
-    <string name="update_auto">Buscar al abrir la app</string>
-    <string name="update_auto_hint">Como máximo una vez al día. Consulta GitHub, sin enviar datos tuyos.</string>
-    <string name="update_check">Buscar actualizaciones</string>
-    <string name="update_see">Ver la versión %1$s</string>
-    <string name="update_checking">Buscando…</string>
-    <string name="update_up_to_date">La app está al día.</string>
-    <string name="update_check_failed">No se pudo comprobar. Revisa la conexión y vuelve a intentarlo.</string>
-    <string name="update_dev_build">Esta es una versión de desarrollo: no busca actualizaciones.</string>
+    <string name="update_section">Updates</string>
+    <string name="update_installed">Installed version: %1$s</string>
+    <string name="update_auto">Check when the app opens</string>
+    <string name="update_auto_hint">At most once a day. It asks GitHub, without sending any of your data.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_see">See version %1$s</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">The app is up to date.</string>
+    <string name="update_check_failed">Couldn\'t check. Check your connection and try again.</string>
+    <string name="update_dev_build">This is a development version: it doesn\'t check for updates.</string>
 
-    <string name="guide_update_title">Actualizar la app</string>
-    <string name="guide_update_body">Los dos teléfonos deben tener la misma versión.\n\n• Si hay una nueva, el inicio lo avisa. Tócalo para ver las novedades y descargarla. También puedes buscarla en Ajustes.\n\n• La primera vez, Android pide permitir que Dúo Ride instale aplicaciones. Solo se usa para sus actualizaciones.\n\n• No se busca ni se instala nada durante un intercom o con el modo trabajo activo.\n\n• Para buscar versiones, la app se conecta a GitHub sin enviar datos tuyos. Puedes apagar la búsqueda automática en Ajustes.</string>
+    <string name="guide_update_title">Updating the app</string>
+    <string name="guide_update_body">Both phones need the same version.\n\n• If there\'s a new one, the home screen tells you. Tap it to see what\'s new and download it. You can also check in Settings.\n\n• The first time, Android asks you to allow Dúo Ride to install apps. It\'s only used for its updates.\n\n• Nothing is checked or installed during an intercom or while work mode is on.\n\n• To check for versions, the app connects to GitHub without sending any of your data. You can turn off automatic checks in Settings.</string>
 </resources>

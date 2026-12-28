@@ -7,6 +7,8 @@
 **Habla y escucha música con tu copiloto usando dos teléfonos Android y sus audífonos.**<br>
 Sin servidores propios, sin cuentas y sin cobertura.
 
+**Español** · [English](README.en.md)
+
 [![Última versión](https://badgen.net/github/tag/EdwinAR99/duo-ride?label=versi%C3%B3n&color=C73E08)](https://github.com/EdwinAR99/duo-ride/releases/latest)
 [![Pruebas](https://github.com/EdwinAR99/duo-ride/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EdwinAR99/duo-ride/actions/workflows/ci.yml)
 ![Android 10 o superior](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)

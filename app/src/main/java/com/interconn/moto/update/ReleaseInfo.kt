@@ -11,7 +11,12 @@ data class ReleaseInfo(
     val size: Long,
     val sha256: String,
     val notes: String,
+    /** Las novedades en inglés, o vacío si la publicación es anterior a la 0.9.0. */
+    val notesEn: String = "",
 ) {
+    /** [language] es el código de dos letras del idioma de la app. */
+    fun notes(language: String) = if (language == "en" && notesEn.isNotEmpty()) notesEn else notes
+
     /** Se construye aquí: el archivo no puede enviar la descarga a otro sitio. */
     val apkUrl: String get() = "$RELEASES/download/v$versionName/duo-ride.apk"
 
@@ -21,10 +26,15 @@ data class ReleaseInfo(
         .put("size", size)
         .put("sha256", sha256)
         .put("notes", notes)
+        .put("notes_en", notesEn)
         .toString()
 
     companion object {
-        private const val RELEASES = "https://github.com/EdwinAR99/duo-ride/releases"
+        /** Página del proyecto. */
+        const val PROJECT_URL = "https://github.com/EdwinAR99/duo-ride"
+        private const val RELEASES = "$PROJECT_URL/releases"
+        /** Página de la última versión, para descargarla a mano. */
+        const val LATEST_PAGE = "$RELEASES/latest"
         const val LATEST_URL = "$RELEASES/latest/download/version.json"
         const val MAX_JSON_BYTES = 64 * 1024
         private const val MAX_APK_BYTES = 500L * 1024 * 1024
@@ -42,6 +52,7 @@ data class ReleaseInfo(
                     size = o.getLong("size"),
                     sha256 = o.getString("sha256").lowercase(),
                     notes = o.getString("notes").trim(),
+                    notesEn = o.optString("notes_en").trim(),
                 ).takeIf {
                     it.versionCode > 0 && NAME.matches(it.versionName) &&
                         it.size in 1..MAX_APK_BYTES && SHA256.matches(it.sha256)

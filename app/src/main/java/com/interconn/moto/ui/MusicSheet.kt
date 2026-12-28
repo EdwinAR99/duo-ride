@@ -40,7 +40,7 @@ class MusicSheet : BottomSheetDialogFragment() {
         }
     }
 
-    private data class Row(val id: String, val title: String, val status: String, val playable: Boolean)
+    private data class Row(val id: String, val title: String, val status: UiText, val playable: Boolean)
 
     private fun rows(music: MusicUi) = music.state.tracks.map {
         Row(it.id, it.title, MusicCard.trackStatus(it, music), it.error == null)
@@ -56,7 +56,7 @@ class MusicSheet : BottomSheetDialogFragment() {
         rows.forEachIndexed { i, row ->
             val item = ItemTrackBinding.bind(list.getChildAt(i))
             item.trackTitle.text = row.title
-            item.trackStatus.text = row.status
+            item.trackStatus.text = row.status.resolve(item.root.context)
             item.trackPlay.isEnabled = row.playable
             item.trackPlay.setOnClickListener { IntercomService.music(it.context, MusicCommand.PLAY, row.id) }
             item.trackRemove.contentDescription = getString(R.string.music_remove, row.title)

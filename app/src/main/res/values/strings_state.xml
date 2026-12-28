@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estados y avisos que calcula la app: ScreenModel, IntercomStore, servicio, música y transmisión. -->
+<resources>
+    <string name="state_ready">Ready to connect</string>
+    <string name="state_creating">Creating network…</string>
+    <string name="state_joining">Joining…</string>
+    <string name="state_waiting">Waiting for your partner</string>
+    <string name="state_connecting">Connecting…</string>
+    <string name="state_reconnecting">Reconnecting</string>
+    <string name="state_disconnected">Disconnected</string>
+    <string name="state_failed">Couldn\'t connect</string>
+    <string name="state_connected">Connected</string>
+    <string name="state_phone_call">On a phone call</string>
+    <string name="state_no_headset">Connected · no headset</string>
+    <string name="state_peer_call">Connected · partner on a call</string>
+    <string name="state_peer_no_headset">Connected · partner has no headset</string>
+    <string name="state_peer_muted">Connected · partner muted</string>
+    <string name="state_and_muted">%1$s · microphone muted</string>
+
+    <string name="role_host">Host</string>
+    <string name="role_guest">Guest</string>
+    <string name="band_5">Wi-Fi 5 GHz</string>
+    <string name="band_2">Wi-Fi 2.4 GHz</string>
+    <string name="help_host">Couldn\'t create the network. Turn off the hotspot and leave Wi-Fi on.</string>
+    <string name="help_guest">Can\'t find the host. On both phones, turn on Wi-Fi and turn off the hotspot. Check that the host is still showing that QR code.</string>
+    <string name="version_peer_older">The other phone has an older version. Update it when you end the session.</string>
+    <string name="version_peer_newer">The other phone has a newer version. Update this phone when you end the session.</string>
+
+    <string name="mic_in_call">On a call</string>
+    <string name="mic_muted">Muted</string>
+    <string name="mic_auto_muted">Muted: no headset</string>
+    <string name="mic_open">Microphone open</string>
+    <string name="mic_sending">Transmitting</string>
+    <string name="mic_waiting">Waiting for your voice</string>
+    <string name="headset_le_audio">LE Audio</string>
+    <string name="headset_bluetooth">Bluetooth</string>
+    <string name="headset_wired">Wired</string>
+    <string name="headset_none">No headset</string>
+    <string name="headset_some">Headset connected</string>
+    <string name="battery_level">%1$d%%</string>
+    <string name="battery_unknown">not available</string>
+
+    <string name="error_port">Couldn\'t open port %1$s</string>
+    <string name="error_no_wifi_direct">This phone doesn\'t support Wi-Fi Direct.</string>
+    <string name="error_host_not_found">Can\'t find the host. Has the QR code expired? Scan it again.</string>
+    <string name="error_peer_never_joined">Your partner didn\'t connect. Tap Try again to show the QR code again.</string>
+    <string name="error_reconnect">Couldn\'t reconnect. Tap Reconnect or End.</string>
+    <string name="error_new_session">The host started a new session. Scan the new QR code.</string>
+    <string name="error_old_qr">The QR code has expired or is from another session. Scan it again.</string>
+    <string name="peer_ended">Your partner ended the session.</string>
+
+    <string name="music_peer_must_update">Your partner needs to update the app to share music</string>
+    <string name="music_choose">Choose songs or audio files from your phone</string>
+    <string name="music_held">Paused for a call</string>
+    <string name="music_playing">Playing</string>
+    <string name="music_copying">Copying to the other phone: %1$d%%</string>
+    <string name="music_getting_ready">Getting the song ready…</string>
+    <string name="music_paused">Paused</string>
+    <string name="track_copying">Copying: %1$d%%</string>
+    <string name="track_ready">Ready on both phones</string>
+    <string name="track_pending">Waiting to copy</string>
+    <string name="music_needs_connection">Connect to add songs</string>
+    <string name="music_rejected">%1$s: %2$s</string>
+    <string name="music_error_unplayable">Can\'t be played</string>
+    <string name="music_error_no_room">Not enough space on one of the phones</string>
+    <string name="music_error_unavailable">No longer available</string>
+    <string name="music_error_unreadable">Can\'t be read</string>
+    <string name="music_error_full">The list is full (50)</string>
+    <string name="music_error_too_big">Larger than 200 MB</string>
+
+    <string name="stream_mine">Streaming your audio</string>
+    <string name="stream_theirs">Your partner\'s music</string>
+    <string name="stream_on_hold">Streaming on hold: reconnecting</string>
+    <string name="stream_silent">No sound coming in. Play some music; if it\'s already playing, that app doesn\'t allow streaming</string>
+    <string name="stream_linking">Connecting audio with your partner…</string>
+    <string name="stream_paused">Paused: no sound coming in</string>
+    <string name="stream_heard">Your partner hears what\'s playing on this phone</string>
+    <string name="stream_live">Playing live</string>
+    <string name="stream_joining">Connecting to your partner\'s music…</string>
+    <string name="stream_peer_must_update">Your partner needs to update the app for streaming</string>
+    <string name="stream_hint">Share what\'s playing in YouTube Music or another app</string>
+    <string name="stream_stopped_by_system">Android stopped the streaming</string>
+    <string name="stream_capture_failed">This phone\'s audio can\'t be captured</string>
+    <string name="stream_play_failed">Your partner\'s music can\'t be played</string>
+</resources>

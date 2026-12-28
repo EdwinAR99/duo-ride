@@ -8,9 +8,13 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
+import android.os.storage.StorageManager
 import android.util.Log
 import androidx.core.content.IntentCompat
 import com.interconn.moto.BuildConfig
+import com.interconn.moto.R
+import com.interconn.moto.diag.DiagEvent
+import com.interconn.moto.diag.DiagLog
 import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.work.WorkStore
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +37,9 @@ enum class CheckState { IDLE, CHECKING, UP_TO_DATE, FAILED }
 
 enum class UpdateStep { OFFER, DOWNLOADING, READY, PREPARING }
 
+/** Dónde falló una actualización, para el diagnóstico. */
+enum class UpdatePhase { FOLDER, SPACE, ENQUEUE, DOWNLOAD, VERIFY, PREPARE, INSTALL }
+
 enum class UpdateError { DOWNLOAD, NO_SPACE, DAMAGED, CANCELLED, BUSY, BLOCKED, INSTALL }
 
 data class UpdateState(
@@ -45,6 +52,8 @@ data class UpdateState(
     /** La descarga espera a que vuelva la conexión. */
     val waiting: Boolean = false,
     val error: UpdateError? = null,
+    /** Con [UpdateError.NO_SPACE]: cuánto hace falta y cuánto hay. */
+    val space: SpaceCheck? = null,
     /** Pantalla de confirmación de Android, pendiente de abrir. */
     val confirm: Intent? = null,
 )
@@ -121,12 +130,39 @@ class Updater private constructor(private val context: Context) {
         val release = s.release ?: return
         if (s.step != UpdateStep.OFFER) return
         if (!canAct()) return fail(UpdateError.BUSY)
-        val folder = context.getExternalFilesDir(FOLDER) ?: return fail(UpdateError.NO_SPACE)
         deleteFiles()
-        // El APK se copia entero otra vez al instalarlo.
-        if (folder.usableSpace < release.size * 2) return fail(UpdateError.NO_SPACE)
+        _state.update {
+            it.copy(step = UpdateStep.DOWNLOADING, percent = 0, waiting = false, error = null, space = null)
+        }
+        polling?.cancel()
+        polling = scope.launch {
+            // El APK se copia entero otra vez al instalarlo.
+            val space = withContext(Dispatchers.IO) { measure(release.size * 2) }
+            val error = SpaceCheck.blocks(space)
+            if (space != null && error == null) return@launch enqueue(release, space)
+            fail(
+                error ?: UpdateError.DOWNLOAD,
+                phase = if (space == null) UpdatePhase.FOLDER else UpdatePhase.SPACE, space = space,
+            )
+        }
+    }
+
+    /** Puede tardar segundos: fuera del hilo principal. Null: Android no da la carpeta de la app. */
+    private fun measure(needed: Long): SpaceCheck? {
+        val folder = context.getExternalFilesDir(FOLDER) ?: return null
+        val storage = context.getSystemService(StorageManager::class.java)
+        val allocatable = try {
+            storage.getAllocatableBytes(storage.getUuidForPath(folder))
+        } catch (e: IOException) {
+            Log.w(TAG, "Android no dice cuánto espacio hay", e)
+            null
+        }
+        return SpaceCheck.of(needed, folder.usableSpace, allocatable)
+    }
+
+    private fun enqueue(release: ReleaseInfo, space: SpaceCheck) {
         val request = DownloadManager.Request(Uri.parse(release.apkUrl))
-            .setTitle("Dúo Ride ${release.versionName}")
+            .setTitle("${context.getString(R.string.app_name)} ${release.versionName}")
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationInExternalFilesDir(context, FOLDER, FILE)
@@ -135,9 +171,8 @@ class Updater private constructor(private val context: Context) {
         } catch (e: IllegalArgumentException) {
             // El gestor de descargas del sistema está desactivado.
             Log.w(TAG, "No se puede descargar", e)
-            return fail(UpdateError.DOWNLOAD)
+            return fail(UpdateError.DOWNLOAD, phase = UpdatePhase.ENQUEUE, space = space)
         }
-        _state.update { it.copy(step = UpdateStep.DOWNLOADING, percent = 0, waiting = false, error = null) }
         poll()
     }
 
@@ -166,9 +201,11 @@ class Updater private constructor(private val context: Context) {
                     }
                     DownloadManager.STATUS_FAILED -> {
                         deleteFiles()
+                        val space = measureFor(1)
+                        val noSpace = row.reason == DownloadManager.ERROR_INSUFFICIENT_SPACE
                         fail(
-                            if (row.reason == DownloadManager.ERROR_INSUFFICIENT_SPACE) UpdateError.NO_SPACE
-                            else UpdateError.DOWNLOAD,
+                            if (noSpace) space.errorOr(UpdateError.DOWNLOAD) else UpdateError.DOWNLOAD,
+                            phase = UpdatePhase.DOWNLOAD, code = row.reason, space = space,
                         )
                         return@launch
                     }
@@ -211,14 +248,17 @@ class Updater private constructor(private val context: Context) {
             }
             if (!intact) {
                 deleteFiles()
-                return@launch fail(UpdateError.DAMAGED)
+                return@launch fail(UpdateError.DAMAGED, phase = UpdatePhase.VERIFY)
             }
             try {
                 sessionId = withContext(Dispatchers.IO) { copyToSession(apk, release) }
             } catch (e: IOException) {
                 Log.w(TAG, "No se pudo preparar la instalación", e)
-                val space = apk.usableSpace < release.size
-                return@launch fail(if (space) UpdateError.NO_SPACE else UpdateError.INSTALL, UpdateStep.READY)
+                val space = measureFor(1)
+                return@launch fail(
+                    if (space.enough) UpdateError.INSTALL else UpdateError.NO_SPACE, UpdateStep.READY,
+                    phase = UpdatePhase.PREPARE, space = space,
+                )
             }
             // Copiar tarda unos segundos: pudo empezar una sesión.
             if (!canAct()) {
@@ -255,7 +295,7 @@ class Updater private constructor(private val context: Context) {
             installer.openSession(id).use { it.commit(result.intentSender) }
         } catch (e: IOException) {
             Log.w(TAG, "No se pudo instalar", e)
-            fail(UpdateError.INSTALL, UpdateStep.READY)
+            fail(UpdateError.INSTALL, UpdateStep.READY, phase = UpdatePhase.INSTALL)
         }
     }
 
@@ -272,15 +312,18 @@ class Updater private constructor(private val context: Context) {
             PackageInstaller.STATUS_SUCCESS -> Unit
             else -> {
                 Log.w(TAG, "Instalación $status: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
-                fail(
-                    when (status) {
-                        PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateError.CANCELLED
-                        PackageInstaller.STATUS_FAILURE_STORAGE -> UpdateError.NO_SPACE
-                        PackageInstaller.STATUS_FAILURE_BLOCKED -> UpdateError.BLOCKED
-                        else -> UpdateError.INSTALL
-                    },
-                    UpdateStep.READY,
-                )
+                scope.launch {
+                    val space = measureFor(1)
+                    fail(
+                        when (status) {
+                            PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateError.CANCELLED
+                            PackageInstaller.STATUS_FAILURE_STORAGE -> space.errorOr(UpdateError.INSTALL)
+                            PackageInstaller.STATUS_FAILURE_BLOCKED -> UpdateError.BLOCKED
+                            else -> UpdateError.INSTALL
+                        },
+                        UpdateStep.READY, phase = UpdatePhase.INSTALL, code = status, space = space,
+                    )
+                }
             }
         }
     }
@@ -294,8 +337,25 @@ class Updater private constructor(private val context: Context) {
         return null
     }
 
-    private fun fail(error: UpdateError, step: UpdateStep = UpdateStep.OFFER) =
-        _state.update { it.copy(step = step, error = error, confirm = null) }
+    /** Espacio para [copies] copias del APK, tras un fallo. */
+    private suspend fun measureFor(copies: Int): SpaceCheck {
+        val needed = (_state.value.release?.size ?: 0) * copies
+        return withContext(Dispatchers.IO) { measure(needed) } ?: SpaceCheck(needed, null)
+    }
+
+    /** @param phase dónde falló, para el diagnóstico; null si no es un fallo, sino que ahora no se puede. */
+    private fun fail(
+        error: UpdateError,
+        step: UpdateStep = UpdateStep.OFFER,
+        phase: UpdatePhase? = null,
+        code: Int? = null,
+        space: SpaceCheck? = null,
+    ) {
+        if (phase != null) {
+            DiagLog.get(context).add(DiagEvent.UpdateFailed(phase, error, code, space?.needed, space?.available))
+        }
+        _state.update { it.copy(step = step, error = error, space = space, confirm = null) }
+    }
 
     /** Ya no hay versión que ofrecer. */
     private fun forget() {

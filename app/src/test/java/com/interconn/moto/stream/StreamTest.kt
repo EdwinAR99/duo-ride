@@ -1,8 +1,14 @@
 package com.interconn.moto.stream
 
+import com.interconn.moto.R
 import com.interconn.moto.signaling.SignalingMessage
 import com.interconn.moto.ui.MusicCard
 import com.interconn.moto.ui.StreamCard
+import com.interconn.moto.ui.uiText
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -12,10 +18,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import kotlin.concurrent.thread
 
 class StreamTest {
     private fun chunk(n: Int) = ByteArray(Pcm.CHUNK_BYTES) { n.toByte() }
@@ -153,21 +155,21 @@ class StreamTest {
 
         val old = StreamCard.from(StreamUi(peerSupports = false), true)
         assertFalse(old.enabled)
-        assertTrue(old.status.contains("actualizar"))
+        assertEquals(uiText(R.string.stream_peer_must_update), old.status)
 
         val receiving = StreamCard.from(base.copy(receiving = true, linked = true, playing = true), true)
         assertFalse(receiving.enabled)
-        assertTrue(receiving.status.startsWith("Sonando"))
+        assertEquals(uiText(R.string.stream_live), receiving.status)
 
         val silent = StreamCard.from(base.copy(sending = true, linked = true, silent = true), true)
         assertTrue(silent.sending && silent.enabled)
-        assertTrue(silent.status.startsWith("No llega sonido"))
+        assertEquals(uiText(R.string.stream_silent), silent.status)
         // Los controles sirven en los dos teléfonos mientras se transmite.
         val live = MusicCard.live(base.copy(receiving = true, linked = true, playing = true), true)
         assertTrue(live.canControl && live.playing)
         val paused = MusicCard.live(base.copy(sending = true, linked = true), true)
         assertTrue(paused.canControl && !paused.playing)
-        assertTrue(paused.subtitle.startsWith("En pausa"))
+        assertEquals(uiText(R.string.stream_paused), paused.subtitle)
         // Con el enlace caído se puede detener igualmente.
         assertTrue(StreamCard.from(base.copy(sending = true), false).enabled)
     }

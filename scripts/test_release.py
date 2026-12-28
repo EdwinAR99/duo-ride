@@ -18,6 +18,8 @@ class ReleaseTest(unittest.TestCase):
             'defaultConfig {\n        versionCode = 10\n        versionName = "0.8.0"\n}\n', encoding="utf-8")
         self.notes = self.root / "novedades/0.8.0.txt"
         self.notes.write_text("Añade actualizaciones\n", encoding="utf-8")
+        self.notes_en = self.root / "novedades/0.8.0.en.txt"
+        self.notes_en.write_text("Adds updates\n", encoding="utf-8")
 
     def previous(self, code):
         path = self.root / "previous.json"
@@ -47,6 +49,12 @@ class ReleaseTest(unittest.TestCase):
         self.notes.unlink()
         self.rejects(["novedades/0.8.0.txt"], "v0.8.0")
 
+    def test_rejects_missing_english_notes(self):
+        self.notes_en.write_text("\n", encoding="utf-8")
+        self.rejects(["novedades/0.8.0.en.txt"], "v0.8.0")
+        self.notes_en.unlink()
+        self.rejects(["novedades/0.8.0.en.txt"], "v0.8.0")
+
     def test_manifest(self):
         apk, out = self.root / "a.apk", self.root / "version.json"
         apk.write_bytes(b"abc")
@@ -54,6 +62,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(json.loads(out.read_text(encoding="utf-8")), {
             "versionCode": 10, "versionName": "0.8.0", "size": 3,
             "sha256": hashlib.sha256(b"abc").hexdigest(), "notes": "Añade actualizaciones",
+            "notes_en": "Adds updates",
         })
 
     def test_reads_the_real_project(self):

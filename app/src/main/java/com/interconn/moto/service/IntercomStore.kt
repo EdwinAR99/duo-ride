@@ -1,6 +1,7 @@
 package com.interconn.moto.service
 
 import android.content.Context
+import com.interconn.moto.R
 import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.audio.MicMeter
 import com.interconn.moto.battery.BatteryLevels
@@ -8,6 +9,8 @@ import com.interconn.moto.music.MusicUi
 import com.interconn.moto.pairing.PairingPayload
 import com.interconn.moto.session.SessionState
 import com.interconn.moto.stream.StreamUi
+import com.interconn.moto.ui.UiText
+import com.interconn.moto.ui.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,40 +54,40 @@ data class IntercomUiState(
     /** Frecuencia del grupo Wi-Fi Direct, si el sistema la da. */
     val linkFrequencyMhz: Int? = null,
     /** Último error o aviso para el usuario (también tras terminar la sesión). */
-    val message: String? = null,
+    val message: UiText? = null,
 ) {
     val active: Boolean get() = session != SessionState.Idle
     val micOpen: Boolean get() = !userMuted && !autoMuted && !inCall
 
     /** Estado corto, común a la pantalla y la notificación. */
-    fun sessionLabel(): String {
-        val linking = if (role == Role.HOST) "Creando red…" else "Uniéndose…"
+    fun sessionLabel(): UiText {
+        val linking = uiText(if (role == Role.HOST) R.string.state_creating else R.string.state_joining)
         return when (session) {
-            SessionState.Idle -> "Listo para conectar"
+            SessionState.Idle -> uiText(R.string.state_ready)
             SessionState.Linking -> linking
-            SessionState.Signaling -> if (waitingForPeer) "Esperando al compañero" else "Conectando…"
+            SessionState.Signaling -> uiText(if (waitingForPeer) R.string.state_waiting else R.string.state_connecting)
             is SessionState.Recovering -> when {
-                everConnected -> "Reconectando"
-                linkEstablished -> "Conectando…"
+                everConnected -> uiText(R.string.state_reconnecting)
+                linkEstablished -> uiText(R.string.state_connecting)
                 else -> linking
             }
-            SessionState.Failed -> if (everConnected) "Desconectado" else "No se pudo conectar"
-            SessionState.Connected -> "Conectado"
+            SessionState.Failed -> uiText(if (everConnected) R.string.state_disconnected else R.string.state_failed)
+            SessionState.Connected -> uiText(R.string.state_connected)
         }
     }
 
     /** Estado en una línea (spec link-recovery, "Estado de conexión visible"). */
-    fun statusText(): String = when (session) {
+    fun statusText(): UiText = when (session) {
         SessionState.Connected -> when {
-            inCall -> "En llamada telefónica"
-            route?.isHeadset == false -> "Conectado · sin audífonos"
-            peer?.inCall == true -> "Conectado · compañero en llamada"
-            peer?.noHeadset == true -> "Conectado · compañero sin audífonos"
-            peer?.muted == true -> "Conectado · compañero silenciado"
+            inCall -> uiText(R.string.state_phone_call)
+            route?.isHeadset == false -> uiText(R.string.state_no_headset)
+            peer?.inCall == true -> uiText(R.string.state_peer_call)
+            peer?.noHeadset == true -> uiText(R.string.state_peer_no_headset)
+            peer?.muted == true -> uiText(R.string.state_peer_muted)
             else -> sessionLabel()
         }
         else -> sessionLabel()
-    }.let { if (session == SessionState.Connected && userMuted) "$it · micrófono silenciado" else it }
+    }.let { if (session == SessionState.Connected && userMuted) uiText(R.string.state_and_muted, it) else it }
 }
 
 object IntercomStore {

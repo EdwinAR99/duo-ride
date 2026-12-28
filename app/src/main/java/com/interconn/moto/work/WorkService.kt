@@ -9,6 +9,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
@@ -22,6 +23,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.interconn.moto.R
+import com.interconn.moto.ui.inAppLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -79,6 +81,10 @@ class WorkService : Service() {
         if (intent?.action == ACTION_STOP) {
             turnOff()
             return START_NOT_STICKY
+        }
+        if (intent?.action == ACTION_LANGUAGE && running) {
+            renewNotification()
+            return START_STICKY
         }
         // Sin acción: Android lo reinicia tras cerrarlo.
         if (!running && !begin()) return START_NOT_STICKY
@@ -199,6 +205,18 @@ class WorkService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    private val texts get() = inAppLanguage()
+
+    /** Desde Android 13 el sistema avisa aquí del cambio de idioma. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        renewNotification()
+    }
+
+    private fun renewNotification() {
+        if (running) getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, ongoingNotification())
+    }
+
     private fun ongoingNotification(): Notification {
         channel(CHANNEL_ID, R.string.work_channel, NotificationManager.IMPORTANCE_LOW)
         val stop = PendingIntent.getService(
@@ -206,14 +224,14 @@ class WorkService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_intercom)
-            .setContentTitle(getString(R.string.work_mode))
-            .setContentText(getString(R.string.work_notification))
+            .setContentTitle(texts.getString(R.string.work_mode))
+            .setContentText(texts.getString(R.string.work_notification))
             .setContentIntent(openIntent(null))
             .setOngoing(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, getString(R.string.work_turn_off), stop)
+            .addAction(0, texts.getString(R.string.work_turn_off), stop)
             .build()
     }
 
@@ -222,14 +240,14 @@ class WorkService : Service() {
         val capture = captures.list.value.firstOrNull { it.id == id } ?: return
         channel(CAPTURE_CHANNEL_ID, R.string.work_capture_channel, NotificationManager.IMPORTANCE_HIGH)
         val text = capture.suggested ?: when (capture.addresses.size) {
-            0 -> getString(R.string.work_capture_no_address)
-            else -> getString(R.string.work_capture_choose, capture.addresses.size)
+            0 -> texts.getString(R.string.work_capture_no_address)
+            else -> texts.getString(R.string.work_capture_choose, capture.addresses.size)
         }
         getSystemService(NotificationManager::class.java).notify(
             CAPTURE_NOTIFICATION_ID,
             NotificationCompat.Builder(this, CAPTURE_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_navigation)
-                .setContentTitle(getString(R.string.work_capture_title))
+                .setContentTitle(texts.getString(R.string.work_capture_title))
                 .setContentText(text)
                 .setContentIntent(openIntent(id))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -240,7 +258,7 @@ class WorkService : Service() {
 
     private fun channel(id: String, name: Int, importance: Int) =
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(id, getString(name), importance))
+            .createNotificationChannel(NotificationChannel(id, texts.getString(name), importance))
 
     companion object {
         private const val TAG = "WorkService"
@@ -249,6 +267,7 @@ class WorkService : Service() {
         private const val NOTIFICATION_ID = 2
         const val CAPTURE_NOTIFICATION_ID = 3
         private const val ACTION_STOP = "com.interconn.moto.WORK_STOP"
+        private const val ACTION_LANGUAGE = "com.interconn.moto.WORK_LANGUAGE"
         private const val POLL_MS = 2_000L
         private const val CONNECT_TIMEOUT_MS = 2_000
         private const val REPEAT_MS = 60_000L
@@ -267,6 +286,11 @@ class WorkService : Service() {
             if (WorkStore.get(context).config.value.active) {
                 ContextCompat.startForegroundService(context, Intent(context, WorkService::class.java))
             }
+        }
+
+        /** Renueva la notificación con el idioma elegido. */
+        fun languageChanged(context: Context) {
+            context.startService(Intent(context, WorkService::class.java).setAction(ACTION_LANGUAGE))
         }
 
         fun stop(context: Context) {

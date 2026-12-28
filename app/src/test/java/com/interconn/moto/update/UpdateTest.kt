@@ -1,11 +1,13 @@
 package com.interconn.moto.update
 
+import com.interconn.moto.R
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.PeerStatus
 import com.interconn.moto.service.Role
 import com.interconn.moto.session.SessionState
 import com.interconn.moto.signaling.SignalingMessage
 import com.interconn.moto.ui.ScreenModel
+import com.interconn.moto.ui.uiText
 import com.interconn.moto.work.FakePrefs
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -118,6 +120,15 @@ class UpdateTest {
         }
     }
 
+    @Test
+    fun notesFollowTheAppLanguage() {
+        assertEquals("sin inglés", "Novedades", release.notes("en"))
+        val both = with("notes_en", " What's new ")!!
+        assertEquals("What's new", both.notes("en"))
+        assertEquals("Novedades", both.notes("es"))
+        assertEquals(both, ReleaseInfo.decode(both.encode()))
+    }
+
     // -------------------------------------------------------------- versión del compañero
 
     private fun notice(peer: Int?, session: SessionState = SessionState.Connected) = ScreenModel.from(
@@ -128,9 +139,9 @@ class UpdateTest {
     @Test
     fun saysWhichPhoneToUpdate() {
         assertNull(notice(10))
-        assertTrue(notice(11)!!.contains("actualizar este teléfono"))
-        assertTrue(notice(9)!!.contains("actualizarlo"))
-        assertTrue("anterior a la 0.8.0", notice(null)!!.contains("actualizarlo"))
+        assertEquals(uiText(R.string.version_peer_newer), notice(11))
+        assertEquals(uiText(R.string.version_peer_older), notice(9))
+        assertEquals("anterior a la 0.8.0", uiText(R.string.version_peer_older), notice(null))
         assertNull("sin conexión", notice(9, SessionState.Failed))
     }
 
