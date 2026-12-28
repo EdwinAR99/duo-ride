@@ -23,14 +23,14 @@ Sin servidores propios, sin cuentas y sin cobertura.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/capturas/inicio.png" alt="Pantalla de inicio, con los botones Crear intercom, Unirse y Modo trabajo" width="240"><br><b>Inicio</b><br>Crea un intercom o únete a uno</td>
-    <td align="center"><img src="docs/capturas/qr.png" alt="Pantalla del anfitrión, que espera al compañero con el QR de la sesión" width="240"><br><b>Conectar</b><br>El otro teléfono escanea el QR</td>
-    <td align="center"><img src="docs/capturas/sesion.png" alt="Sesión conectada, con el micrófono, los audífonos y la batería de cada uno, y el botón Silenciar" width="240"><br><b>Hablar</b><br>El estado de los dos, de un vistazo</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/inicio.png" alt="Pantalla de inicio, con los botones Crear intercom, Unirse y Modo trabajo" width="240"><br><b>Inicio</b><br>Crea un intercom o únete a uno</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/qr.png" alt="Pantalla del anfitrión, que espera al compañero con el QR de la sesión" width="240"><br><b>Conectar</b><br>El otro teléfono escanea el QR</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/sesion.png" alt="Sesión conectada, con el micrófono, los audífonos y la batería de cada uno, y el botón Silenciar" width="240"><br><b>Hablar</b><br>El estado de los dos, de un vistazo</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/capturas/musica.png" alt="Sesión transmitiendo audio, con los botones de anterior, pausa y siguiente" width="240"><br><b>Música</b><br>Los dos oyen lo que suena en un teléfono</td>
-    <td align="center"><img src="docs/capturas/modo-trabajo.png" alt="Modo trabajo, con la elección entre teléfono de trabajo y teléfono de la moto" width="240"><br><b>Modo trabajo</b><br>Elige qué hace cada teléfono</td>
-    <td align="center"><img src="docs/capturas/ajustes.png" alt="Ajustes, con el volumen del compañero, la activación por voz y las actualizaciones" width="240"><br><b>Ajustes</b><br>Volumen, micrófono y actualizaciones</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/musica.png" alt="Sesión transmitiendo audio, con los botones de anterior, pausa y siguiente" width="240"><br><b>Música</b><br>Los dos oyen lo que suena en un teléfono</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/modo-trabajo.png" alt="Modo trabajo, con la elección entre teléfono de trabajo y teléfono de la moto" width="240"><br><b>Modo trabajo</b><br>Elige qué hace cada teléfono</td>
+    <td align="center" valign="top" width="33%"><img src="docs/capturas/ajustes.png" alt="Ajustes, con el volumen del compañero, la activación por voz y las actualizaciones" width="240"><br><b>Ajustes</b><br>Volumen, micrófono y actualizaciones</td>
   </tr>
 </table>
 
