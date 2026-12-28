@@ -17,11 +17,22 @@ Sin servidores propios, sin cuentas y sin cobertura.
 [Desarrollo](docs/desarrollo.md) ·
 [Informar de un problema](https://github.com/EdwinAR99/duo-ride/issues)
 
-<br>
-
-<img src="docs/inicio.png" alt="Pantalla de inicio de Dúo Ride, con los botones Crear intercom, Unirse y Modo trabajo" width="280">
-
 </div>
+
+## Capturas
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/capturas/inicio.png" alt="Pantalla de inicio, con los botones Crear intercom, Unirse y Modo trabajo" width="240"><br><b>Inicio</b><br>Crea un intercom o únete a uno</td>
+    <td align="center"><img src="docs/capturas/qr.png" alt="Pantalla del anfitrión, que espera al compañero con el QR de la sesión" width="240"><br><b>Conectar</b><br>El otro teléfono escanea el QR</td>
+    <td align="center"><img src="docs/capturas/sesion.png" alt="Sesión conectada, con el micrófono, los audífonos y la batería de cada uno, y el botón Silenciar" width="240"><br><b>Hablar</b><br>El estado de los dos, de un vistazo</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/musica.png" alt="Sesión transmitiendo audio, con los botones de anterior, pausa y siguiente" width="240"><br><b>Música</b><br>Los dos oyen lo que suena en un teléfono</td>
+    <td align="center"><img src="docs/capturas/modo-trabajo.png" alt="Modo trabajo, con la elección entre teléfono de trabajo y teléfono de la moto" width="240"><br><b>Modo trabajo</b><br>Elige qué hace cada teléfono</td>
+    <td align="center"><img src="docs/capturas/ajustes.png" alt="Ajustes, con el volumen del compañero, la activación por voz y las actualizaciones" width="240"><br><b>Ajustes</b><br>Volumen, micrófono y actualizaciones</td>
+  </tr>
+</table>
 
 ## Características
 
@@ -104,7 +115,9 @@ El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la 
 - El modo trabajo envía una foto, no la pantalla en vivo: cada dirección nueva necesita otra captura.
 - El modo trabajo aún no se ha probado durante una jornada completa: no se conoce su consumo de batería.
 - Está pensada para una misma moto: el alcance de Wi-Fi Direct no sirve entre dos motos.
-- Las canciones del teléfono, el botón de los audífonos y la activación por voz están programados, pero aún no se han probado entre dos teléfonos.
+- La voz puede tener algún corte ocasional. Se está investigando la causa.
+- La activación por voz falla a menudo: casi nunca abre el micrófono. Viene apagada; se recomienda dejarla así.
+- Las canciones del teléfono y el botón de los audífonos están programados, pero aún no se han probado entre dos teléfonos.
 
 ## Desarrollo
 
@@ -120,4 +133,6 @@ Más detalles en [Desarrollo](docs/desarrollo.md). Los errores y las ideas se re
 
 ## Licencia
 
-El proyecto todavía no tiene una licencia: el código se puede consultar, pero no hay permiso para reutilizarlo. Las letras Overpass y Barlow se incluyen bajo la [SIL Open Font License](app/src/main/assets/licenses).
+El código se publica bajo la [licencia MIT](LICENSE): puedes usarlo, modificarlo y distribuirlo si conservas el aviso de autoría.
+
+La licencia no cubre el material de terceros. Las letras Overpass y Barlow se incluyen bajo la [SIL Open Font License](app/src/main/assets/licenses), y las dependencias, como WebRTC y ML Kit, tienen sus propios términos.

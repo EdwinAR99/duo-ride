@@ -7,7 +7,7 @@
 - [Clave de firma](#clave-de-firma)
 - [Publicar una versión](#publicar-una-versión)
 
-App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC. Las letras Overpass y Barlow se incluyen bajo la licencia SIL Open Font License ([textos](../app/src/main/assets/licenses)).
+App nativa en Kotlin, con vistas XML y Material 3. La voz usa WebRTC. El código tiene [licencia MIT](../LICENSE) y las dependencias conservan sus propios términos. Las letras Overpass y Barlow se incluyen bajo la licencia SIL Open Font License ([textos](../app/src/main/assets/licenses)).
 
 ## Compilar e instalar
 
