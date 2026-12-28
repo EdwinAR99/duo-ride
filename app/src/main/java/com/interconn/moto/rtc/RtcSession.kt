@@ -20,8 +20,13 @@ import kotlin.math.roundToInt
 /**
  * Fábrica WebRTC y módulo de audio: uno por sesión de intercom (vive lo que el servicio).
  * @param onMicBlock ver [CaptureTap.listener].
+ * @param loopback permite conectar el teléfono consigo mismo, para [MicTest].
  */
-class RtcEngine(context: Context, onMicBlock: (levelDb: Double, blockMs: Int) -> Boolean) {
+class RtcEngine(
+    context: Context,
+    loopback: Boolean = false,
+    onMicBlock: (levelDb: Double, blockMs: Int) -> Boolean,
+) {
 
     val factory: PeerConnectionFactory
     private val audioDeviceModule: JavaAudioDeviceModule
@@ -40,6 +45,10 @@ class RtcEngine(context: Context, onMicBlock: (levelDb: Double, blockMs: Int) ->
         factory = PeerConnectionFactory.builder()
             .setAudioDeviceModule(audioDeviceModule)
             .setAudioProcessingFactory(CaptureTap.factory)
+            .apply {
+                // Sin opciones, WebRTC descarta la interfaz local; con la máscara a cero la admite.
+                if (loopback) setOptions(PeerConnectionFactory.Options().apply { networkIgnoreMask = 0 })
+            }
             .createPeerConnectionFactory()
         CaptureTap.listener = onMicBlock
     }

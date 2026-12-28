@@ -102,6 +102,20 @@ Se abren con el icono de arriba a la derecha y se recuerdan entre viajes.
 | **Silenciar con los audífonos** | Apagado | El botón de reproducir o de llamada silencia tu micrófono, con un tono. Depende del modelo, y ese botón puede dejar de controlar la música. |
 | **Buscar al abrir la app** | Encendido | Comprueba como máximo una vez al día si hay una versión nueva. También se puede buscar a mano. |
 
+### Probar el micrófono
+
+En los ajustes, bajo la sensibilidad, pulsa **Probar micrófono** y habla. No hace falta una sesión. La barra muestra lo que capta tu micrófono:
+
+- **Verde:** tu compañero te oiría.
+- **Gris:** el micrófono capta sonido, pero no se envía.
+- **Raya vertical:** el sonido que activa tu voz. Sube con el ruido de fondo y baja al aumentar la sensibilidad. Solo aparece con la activación por voz encendida.
+
+Si hablas y la barra no pasa de la raya, sube la sensibilidad. Si la pasa el viento, bájala.
+
+El sonido de la prueba no se guarda ni sale del teléfono. El micrófono se apaga al terminar la prueba, cerrar los ajustes o apagar la pantalla. Con audífonos Bluetooth, la música puede oírse peor mientras dura.
+
+Para ver la barra también en tu tarjeta durante el intercom, enciende **Mostrar el nivel durante la sesión**.
+
 ## Problemas frecuentes
 
 ### La app se cierra sola

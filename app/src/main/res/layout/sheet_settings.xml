@@ -95,6 +95,40 @@
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
+        <Button
+            android:id="@+id/micTestButton"
+            style="@style/Widget.Interconn.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="56dp"
+            android:text="@string/mic_test" />
+
+        <com.interconn.moto.ui.MicLevelView
+            android:id="@+id/micLevel"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/mic_level_height"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/micLevelText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minLines="2"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/micLevelSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="56dp"
+            android:text="@string/mic_level_always"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/buttonSwitch"
             android:layout_width="match_parent"

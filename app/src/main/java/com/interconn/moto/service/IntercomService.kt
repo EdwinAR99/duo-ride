@@ -33,8 +33,8 @@ import com.interconn.moto.audio.AudioRouter
 import com.interconn.moto.audio.CallMonitor
 import com.interconn.moto.audio.HeadsetButton
 import com.interconn.moto.audio.HeadsetPressFilter
+import com.interconn.moto.audio.MicGate
 import com.interconn.moto.audio.Tones
-import com.interconn.moto.audio.VoiceGate
 import com.interconn.moto.audio.micShouldRecord
 import com.interconn.moto.battery.BatteryAlert
 import com.interconn.moto.battery.BatteryLevels
@@ -126,8 +126,7 @@ class IntercomService : Service() {
     private var shownNotification: Any? = null
 
     /** La usa solo el hilo de captura; los cambios pasan al principal como [voiceDetected]. */
-    private val voiceGate = VoiceGate()
-    @Volatile private var voiceActivation = false
+    private val micGate = MicGate(IntercomStore.micMeter)
     private var voiceDetected = false
 
     private val timer = Runnable { dispatch(SessionEvent.TimerElapsed) }
@@ -244,7 +243,7 @@ class IntercomService : Service() {
         pressFilter = HeadsetPressFilter()
 
         tones = Tones()
-        engine = RtcEngine(this, ::onMicBlock)
+        engine = RtcEngine(this, onMicBlock = ::onMicBlock)
         batteryMonitor = BatteryMonitor(this, ::onBatteryChanged).also { it.start() }
         music = MusicController(
             this,
@@ -749,8 +748,8 @@ class IntercomService : Service() {
             diag.add(DiagEvent.Settings(new.voiceActivation, new.sensitivity))
         }
         settings = new
-        voiceGate.sensitivity = new.sensitivity
-        voiceActivation = new.voiceActivation
+        micGate.sensitivity = new.sensitivity
+        micGate.voiceActivation = new.voiceActivation
         updateHeadsetButton()
         music?.setVolume(new.musicVolume)
         stream?.setVolume(new.musicVolume)
@@ -761,10 +760,9 @@ class IntercomService : Service() {
     /** Hilo de audio: decide si el bloque se transmite y avisa al principal cuando cambia la puerta. */
     private fun onMicBlock(levelDb: Double, blockMs: Int): Boolean {
         micLevels.add(levelDb)
-        val wasOpen = voiceGate.isOpen
-        val active = voiceActivation
-        if (active) voiceGate.process(levelDb, blockMs) else if (wasOpen) voiceGate.reset()
-        val open = voiceGate.isOpen
+        val wasOpen = micGate.isOpen
+        val sent = micGate.process(levelDb, blockMs, SystemClock.elapsedRealtime())
+        val open = micGate.isOpen
         if (open != wasOpen) {
             main.post {
                 voiceDetected = open
@@ -774,7 +772,7 @@ class IntercomService : Service() {
                 }
             }
         }
-        return !active || open
+        return sent
     }
 
     private fun onBatteryChanged(levels: BatteryLevels) {

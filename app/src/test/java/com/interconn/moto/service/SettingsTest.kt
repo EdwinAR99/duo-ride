@@ -12,6 +12,7 @@ class SettingsTest {
         assertEquals(100, s.peerVolume)
         assertFalse(s.voiceActivation)
         assertFalse(s.headsetButton)
+        assertFalse(s.showMicLevel)
         assertEquals(VoiceGate.Sensitivity.MEDIUM, s.sensitivity)
     }
 

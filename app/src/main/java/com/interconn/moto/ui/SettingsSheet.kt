@@ -1,5 +1,6 @@
 package com.interconn.moto.ui
 
+import android.Manifest
 import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
@@ -7,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -21,8 +23,10 @@ import com.interconn.moto.R
 import com.interconn.moto.audio.VoiceGate.Sensitivity
 import com.interconn.moto.databinding.SheetSettingsBinding
 import com.interconn.moto.diag.DiagLog
+import com.interconn.moto.rtc.MicTest
 import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.SettingsStore
+import com.interconn.moto.session.SessionState
 import com.interconn.moto.update.CheckState
 import com.interconn.moto.update.UpdateRules
 import com.interconn.moto.update.UpdateSheet
@@ -30,7 +34,11 @@ import com.interconn.moto.update.UpdateState
 import com.interconn.moto.update.Updater
 import com.interconn.moto.work.WorkStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -77,8 +85,101 @@ class SettingsSheet : BottomSheetDialogFragment() {
                 }
             }
         }
+        bindMic(b)
         bindUpdates(b)
         bindDiagnostics(b)
+    }
+
+    /** Prueba en marcha: la propia, o la sesión conectada si la hay. */
+    private val testing = MutableStateFlow(false)
+    private var micTest: MicTest? = null
+
+    private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val b = view?.let(SheetSettingsBinding::bind) ?: return@registerForActivityResult
+        if (granted) startMicTest(b) else showMicText(b, getString(R.string.mic_test_permission))
+    }
+
+    private fun bindMic(b: SheetSettingsBinding) {
+        val store = SettingsStore.get(b.root.context)
+        b.micLevelSwitch.isChecked = store.settings.value.showMicLevel
+        b.micLevelSwitch.setOnCheckedChangeListener { _, on -> store.update { it.copy(showMicLevel = on) } }
+        b.micTestButton.setOnClickListener { if (testing.value) endMicTest(b) else startMicTest(b) }
+
+        val ui = IntercomStore.state
+        bindMicLevel(b.micLevel, viewLifecycleOwner, combine(testing, ui) { on, s ->
+            when {
+                !on -> null
+                s.active -> IntercomStore.micMeter.takeIf { MicBar.isLive(s) }
+                else -> micTest?.meter
+            }
+        })
+        b.micLevel.onChanged = { if (testing.value) showMicText(b, micText(it)) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { store.settings.collect { micTest?.apply(it) } }
+                // Una sesión que empieza necesita el micrófono.
+                launch { ui.map { it.session }.distinctUntilChanged().drop(1).collect { endMicTest(b) } }
+                launch {
+                    testing.collect { on ->
+                        b.micTestButton.setText(if (on) R.string.mic_test_stop else R.string.mic_test)
+                        b.micLevel.isVisible = on
+                        if (on) showMicText(b, micText(b.micLevel.bar))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startMicTest(b: SheetSettingsBinding) {
+        val context = b.root.context
+        val ui = IntercomStore.state.value
+        if (ui.active) {
+            if (ui.session == SessionState.Connected) testing.value = true
+            else showMicText(b, getString(R.string.mic_test_connecting))
+            return
+        }
+        if (!context.isGranted(Manifest.permission.RECORD_AUDIO)) return askMic.launch(Manifest.permission.RECORD_AUDIO)
+        micTest = MicTest(context) {
+            stopMicTest()
+            showMicText(b, getString(R.string.mic_test_failed))
+        }.also {
+            it.apply(SettingsStore.get(context).settings.value)
+            it.start()
+        }
+        testing.value = true
+    }
+
+    private fun endMicTest(b: SheetSettingsBinding) {
+        stopMicTest()
+        b.micLevelText.isVisible = false
+    }
+
+    private fun stopMicTest() {
+        testing.value = false
+        micTest?.release()
+        micTest = null
+    }
+
+    private fun micText(bar: MicBar): String {
+        val ui = IntercomStore.state.value
+        return when {
+            ui.active && !ui.micOpen -> getString(R.string.mic_test_muted, ScreenModel.from(ui).me.mic.lowercase())
+            bar == MicBar.EMPTY -> getString(R.string.mic_test_wait)
+            bar.mark == null -> getString(R.string.mic_test_open)
+            bar.sent -> getString(R.string.mic_test_heard)
+            else -> getString(R.string.mic_test_speak)
+        }
+    }
+
+    private fun showMicText(b: SheetSettingsBinding, text: String) {
+        b.micLevelText.isVisible = true
+        if (b.micLevelText.text.toString() != text) b.micLevelText.text = text
+    }
+
+    /** Al cerrar los ajustes, cambiar de app o apagar la pantalla, el micrófono se apaga. */
+    override fun onStop() {
+        stopMicTest()
+        super.onStop()
     }
 
     private fun bindDiagnostics(b: SheetSettingsBinding) {

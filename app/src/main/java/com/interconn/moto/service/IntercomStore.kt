@@ -2,6 +2,7 @@ package com.interconn.moto.service
 
 import android.content.Context
 import com.interconn.moto.audio.AudioRouter
+import com.interconn.moto.audio.MicMeter
 import com.interconn.moto.battery.BatteryLevels
 import com.interconn.moto.music.MusicUi
 import com.interconn.moto.pairing.PairingPayload
@@ -89,6 +90,9 @@ data class IntercomUiState(
 object IntercomStore {
     private val _state = MutableStateFlow(IntercomUiState())
     val state: StateFlow<IntercomUiState> = _state.asStateFlow()
+
+    /** Fuera de [state] porque cambia 100 veces por segundo y repintaría toda la pantalla. */
+    val micMeter = MicMeter()
 
     internal fun update(transform: (IntercomUiState) -> IntercomUiState) = _state.update(transform)
 }

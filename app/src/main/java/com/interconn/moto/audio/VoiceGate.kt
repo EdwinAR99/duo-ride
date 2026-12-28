@@ -25,17 +25,25 @@ class VoiceGate {
     var isOpen = false
         private set
 
+    /** Nivel suavizado del último bloque: el que se compara con el umbral. */
+    var levelDb = SILENCE_DB
+        private set
+
+    /** Nivel que abre la puerta. No incluye la histéresis: no cambia al empezar a hablar. */
+    var openThresholdDb = 0.0
+        private set
+
     private val minima = ArrayDeque<Double>()
     private var bucketMin = Double.MAX_VALUE
     private var bucketMs = 0
-    private var smoothed: Double? = null
+    private val smoother = LevelSmoother()
     private var loudMs = 0
     private var quietMs = 0
 
     /** Procesa un bloque de [blockMs] ms con nivel [levelDb] y devuelve si la puerta está abierta. */
     fun process(levelDb: Double, blockMs: Int): Boolean {
-        val level = smoothed?.let { it + SMOOTHING * (levelDb - it) } ?: levelDb
-        smoothed = level
+        val level = smoother.add(levelDb)
+        this.levelDb = level
 
         bucketMin = minOf(bucketMin, level)
         bucketMs += blockMs
@@ -48,6 +56,7 @@ class VoiceGate {
         }
 
         val s = sensitivity
+        openThresholdDb = maxOf(floor + s.marginDb, s.minDb)
         // Abierta, exige algo menos: evita que se corte al final de las palabras.
         val margin = if (isOpen) s.marginDb - HYSTERESIS_DB else s.marginDb
         val loud = level >= floor + margin && level >= s.minDb
@@ -68,7 +77,7 @@ class VoiceGate {
         minima.clear()
         bucketMin = Double.MAX_VALUE
         bucketMs = 0
-        smoothed = null
+        smoother.reset()
         loudMs = 0
         quietMs = 0
     }
@@ -78,7 +87,6 @@ class VoiceGate {
         const val OPEN_MS = 30
         const val NOISE_WINDOW_MS = 3_000
         private const val BUCKET_MS = 100
-        private const val SMOOTHING = 0.4
         private const val HYSTERESIS_DB = 3.0
         private const val SILENCE_DB = -96.0
 

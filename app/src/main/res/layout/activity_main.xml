@@ -301,6 +301,12 @@
                                 android:gravity="center_vertical"
                                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
+                            <com.interconn.moto.ui.MicLevelView
+                                android:id="@+id/micLevel"
+                                android:layout_width="match_parent"
+                                android:layout_height="@dimen/mic_level_height"
+                                android:layout_marginTop="6dp" />
+
                             <TextView
                                 android:id="@+id/meHeadset"
                                 android:drawablePadding="8dp"
@@ -364,6 +370,13 @@
                                 android:drawablePadding="8dp"
                                 android:gravity="center_vertical"
                                 android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                            <!-- Mantiene a la misma altura las filas de las dos tarjetas. -->
+                            <Space
+                                android:id="@+id/peerMicSpace"
+                                android:layout_width="match_parent"
+                                android:layout_height="@dimen/mic_level_height"
+                                android:layout_marginTop="6dp" />
 
                             <TextView
                                 android:id="@+id/peerHeadset"

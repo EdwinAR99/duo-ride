@@ -70,6 +70,43 @@ class VoiceGateTest {
     }
 
     @Test
+    fun thresholdFollowsSensitivityAndNoise() {
+        val expected = mapOf(
+            VoiceGate.Sensitivity.LOW to -27.0,
+            VoiceGate.Sensitivity.MEDIUM to -33.0,
+            VoiceGate.Sensitivity.HIGH to -38.0,
+        )
+        for ((s, db) in expected) {
+            gate.reset()
+            gate.sensitivity = s
+            feed(-45.0, 1_000)
+            assertEquals(s.name, db, gate.openThresholdDb, 0.01)
+        }
+        // Más ruido constante: sube cuando la ventana de ruido olvida el silencio.
+        feed(-30.0, VoiceGate.NOISE_WINDOW_MS + 500)
+        assertEquals(-23.0, gate.openThresholdDb, 0.01)
+    }
+
+    @Test
+    fun thresholdNeverBelowTheMinimumOfEachSensitivity() {
+        for (s in VoiceGate.Sensitivity.entries) {
+            gate.reset()
+            gate.sensitivity = s
+            feed(-90.0, 1_000)
+            assertEquals(s.name, s.minDb, gate.openThresholdDb, 0.01)
+        }
+    }
+
+    @Test
+    fun openingDoesNotMoveTheThreshold() {
+        feed(-45.0, 1_000)
+        val closed = gate.openThresholdDb
+        assertTrue(feed(-20.0, 200))
+        assertEquals(closed, gate.openThresholdDb, 0.01)
+        assertEquals(-20.0, gate.levelDb, 0.1)
+    }
+
+    @Test
     fun levelOfSamples() {
         assertEquals(-96.0, VoiceGate.levelDb(FloatBuffer.allocate(480)), 0.01)
         // La mitad de la escala, -6 dBFS.

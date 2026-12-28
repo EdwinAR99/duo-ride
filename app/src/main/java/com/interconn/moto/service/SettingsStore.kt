@@ -16,6 +16,8 @@ data class IntercomSettings(
     val headsetButton: Boolean = false,
     /** Volumen de la música compartida, en %. */
     val musicVolume: Int = 100,
+    /** Barra de nivel en la tarjeta del usuario durante la sesión. */
+    val showMicLevel: Boolean = false,
 ) {
     /** Lleva a un valor válido lo que venga de fuera (disco o pantalla). */
     fun sanitized() = copy(
@@ -48,6 +50,7 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
             .putString(SENSITIVITY, new.sensitivity.name)
             .putBoolean(BUTTON, new.headsetButton)
             .putInt(MUSIC, new.musicVolume)
+            .putBoolean(MIC_LEVEL, new.showMicLevel)
             .apply()
     }
 
@@ -57,6 +60,7 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
         sensitivity = IntercomSettings.parseSensitivity(prefs.getString(SENSITIVITY, null)),
         headsetButton = prefs.getBoolean(BUTTON, false),
         musicVolume = prefs.getInt(MUSIC, 100),
+        showMicLevel = prefs.getBoolean(MIC_LEVEL, false),
     ).sanitized()
 
     companion object {
@@ -65,6 +69,7 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
         private const val SENSITIVITY = "sensitivity"
         private const val BUTTON = "headset_button"
         private const val MUSIC = "music_volume"
+        private const val MIC_LEVEL = "show_mic_level"
 
         @Volatile private var instance: SettingsStore? = null
 

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="corner">10dp</dimen>
+    <dimen name="mic_level_height">14dp</dimen>
+    <dimen name="mic_bar_height">8dp</dimen>
+    <dimen name="mic_mark_width">3dp</dimen>
 </resources>

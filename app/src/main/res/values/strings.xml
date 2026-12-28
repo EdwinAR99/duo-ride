@@ -46,6 +46,17 @@
     <string name="sensitivity_low">Baja</string>
     <string name="sensitivity_medium">Media</string>
     <string name="sensitivity_high">Alta</string>
+    <string name="mic_test">Probar micrófono</string>
+    <string name="mic_test_stop">Terminar prueba</string>
+    <string name="mic_test_wait">Preparando el micrófono…</string>
+    <string name="mic_test_speak">Habla. Tu compañero te oirá cuando la barra pase la raya.</string>
+    <string name="mic_test_heard">Con esta voz, tu compañero te oye.</string>
+    <string name="mic_test_open">Habla. Con la activación por voz apagada, tu compañero oye todo lo que capta el micrófono.</string>
+    <string name="mic_test_muted">El micrófono está apagado: %1$s.</string>
+    <string name="mic_test_failed">No se pudo usar el micrófono. Cierra otras apps que lo estén usando e inténtalo de nuevo.</string>
+    <string name="mic_test_permission">Para probarlo, permite a Dúo Ride usar el micrófono.</string>
+    <string name="mic_test_connecting">Espera a que se conecte la sesión para probarlo.</string>
+    <string name="mic_level_always">Mostrar el nivel durante la sesión</string>
     <string name="headset_button">Silenciar con los audífonos</string>
     <string name="headset_button_hint">El botón de reproducir o de llamada silencia y activa tu micrófono. No todos los audífonos lo permiten.</string>
     <string name="headset_button_warning">Durante el intercom, el botón de tus audífonos puede dejar de controlar la música.</string>

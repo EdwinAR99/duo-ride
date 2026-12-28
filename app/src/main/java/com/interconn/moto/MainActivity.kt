@@ -35,10 +35,12 @@ import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.IntercomUiState
 import com.interconn.moto.service.LastPartnerStore
 import com.interconn.moto.service.Role
+import com.interconn.moto.service.SettingsStore
 import com.interconn.moto.ui.AppPermissions
 import com.interconn.moto.ui.BatterySaver
 import com.interconn.moto.ui.GuideSheet
 import com.interconn.moto.ui.GuideStore
+import com.interconn.moto.ui.MicBar
 import com.interconn.moto.ui.MusicCard
 import com.interconn.moto.ui.MusicSheet
 import com.interconn.moto.ui.PersonCard
@@ -48,6 +50,7 @@ import com.interconn.moto.ui.Stage
 import com.interconn.moto.ui.StreamCard
 import com.interconn.moto.ui.Tone
 import com.interconn.moto.ui.TourActivity
+import com.interconn.moto.ui.bindMicLevel
 import com.interconn.moto.ui.bindMusicVolume
 import com.interconn.moto.ui.bindVolume
 import com.interconn.moto.ui.isGranted
@@ -65,6 +68,8 @@ import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -191,6 +196,15 @@ class MainActivity : AppCompatActivity() {
                 IntercomStore.state.collect { render(it) }
             }
         }
+        val settings = SettingsStore.get(this).settings
+        bindMicLevel(binding.micLevel, this, combine(IntercomStore.state, settings) { ui, s ->
+            IntercomStore.micMeter.takeIf { s.showMicLevel && MicBar.isLive(ui) }
+        })
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                settings.map { it.showMicLevel }.distinctUntilChanged().collect(::showMicLevel)
+            }
+        }
         bindVolume(binding.volumeSlider, binding.volumeLabel, this)
         bindMusicVolume(binding.musicVolumeSlider, binding.musicVolumeLabel, this)
     }
@@ -297,6 +311,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Con letra muy grande, dos tarjetas en una fila parten las palabras. */
+    private fun showMicLevel(show: Boolean) {
+        val sideBySide = binding.peopleCards.orientation == LinearLayout.HORIZONTAL
+        binding.micLevel.isVisible = show
+        binding.peerMicSpace.isVisible = show && sideBySide
+        // El texto pasa de una línea a dos al callar: reservarlas evita que la barra salte.
+        val lines = if (show && sideBySide) 2 else 1
+        binding.meMic.minLines = lines
+        binding.peerMic.minLines = lines
+    }
+
     private fun stackPeopleCards() {
         binding.peopleCards.orientation = LinearLayout.VERTICAL
         for (card in binding.peopleCards.children) {

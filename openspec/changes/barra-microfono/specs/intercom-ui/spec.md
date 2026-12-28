@@ -2,11 +2,15 @@
 
 ## ADDED Requirements
 
-### Requirement: Nivel del micrófono visible
-Durante una sesión conectada, la tarjeta del usuario SHALL mostrar una barra con el nivel de sonido que capta su micrófono. La barra SHALL reflejar un cambio de nivel en 200 ms o menos.
+### Requirement: Nivel del micrófono en la sesión
+Los ajustes SHALL permitir mostrar, en la tarjeta del usuario y durante una sesión conectada, una barra con el sonido que capta su micrófono. SHALL estar apagado por defecto. La barra SHALL reflejar un cambio de nivel en 200 ms o menos.
+
+#### Scenario: Sin activar la opción
+- **WHEN** el usuario no ha cambiado la opción y conecta una sesión
+- **THEN** su tarjeta no muestra la barra
 
 #### Scenario: Hablar
-- **WHEN** el usuario habla con el micrófono abierto
+- **WHEN** la opción está encendida y el usuario habla con el micrófono abierto
 - **THEN** la barra sube al hablar y baja al callar
 
 #### Scenario: Micrófono apagado
@@ -47,16 +51,35 @@ Con la activación por voz encendida y el micrófono abierto, la barra SHALL mar
 - **WHEN** la activación por voz está apagada
 - **THEN** la barra no muestra la marca
 
-### Requirement: Nivel del micrófono en los ajustes
-Los ajustes SHALL mostrar la misma barra junto a la sensibilidad mientras haya una sesión conectada. Sin ella, SHALL explicar que hace falta una sesión y SHALL NOT encender el micrófono.
+### Requirement: Probar el micrófono
+Los ajustes SHALL ofrecer una prueba del micrófono, con o sin sesión, que muestre la barra y diga si el compañero oiría al usuario con los ajustes actuales. Sin sesión, SHALL usar el mismo micrófono y el mismo procesado de voz que una sesión.
 
-#### Scenario: Ajustar durante la sesión
-- **WHEN** el usuario abre los ajustes con la sesión conectada y habla
-- **THEN** ve la barra y la marca, y al cambiar la sensibilidad la marca se mueve sin cerrar los ajustes
+#### Scenario: Probar sin sesión
+- **WHEN** el usuario pulsa "Probar micrófono" sin una sesión y habla
+- **THEN** la barra se mueve con su voz y un texto indica si su compañero lo oiría
 
-#### Scenario: Ajustes sin sesión
-- **WHEN** el usuario abre los ajustes sin una sesión conectada
-- **THEN** ve un texto que indica que la barra funciona durante una sesión, y el micrófono sigue apagado
+#### Scenario: Ajustar la sensibilidad
+- **WHEN** el usuario cambia la sensibilidad durante la prueba
+- **THEN** la marca se mueve sin reiniciar la prueba
+
+#### Scenario: Probar durante la sesión
+- **WHEN** el usuario pulsa "Probar micrófono" con la sesión conectada
+- **THEN** la barra muestra el micrófono de la sesión y la voz no se corta
+
+#### Scenario: No se puede usar el micrófono
+- **WHEN** falta el permiso o el micrófono no entrega sonido
+- **THEN** un texto lo explica y la prueba termina
+
+### Requirement: Prueba privada
+El sonido de la prueba SHALL NOT guardarse, reproducirse ni salir del teléfono. El micrófono SHALL encenderse solo cuando el usuario inicia la prueba y SHALL apagarse al terminarla, cerrar los ajustes, cambiar de app, apagar la pantalla o empezar una sesión.
+
+#### Scenario: Abrir los ajustes
+- **WHEN** el usuario abre los ajustes y no pulsa "Probar micrófono"
+- **THEN** el micrófono sigue apagado
+
+#### Scenario: Cerrar durante la prueba
+- **WHEN** el usuario cierra los ajustes o apaga la pantalla durante la prueba
+- **THEN** el micrófono se apaga y la prueba no sigue al volver
 
 ### Requirement: Barra sin molestias
 La barra SHALL actualizarse solo mientras esté visible en pantalla. Los lectores de pantalla SHALL NOT anunciar sus cambios de nivel.
