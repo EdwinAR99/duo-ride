@@ -21,8 +21,8 @@ android {
         applicationId = "com.duoride.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.8.1"
+        versionCode = 11
+        versionName = "0.9.0"
         // Solo procesadores de teléfono. Para usar un emulador x86, añadir "x86_64".
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -51,6 +51,8 @@ android {
         }
     }
 
+    // Las librerías traen otros idiomas: sin esto, en un teléfono en francés se mezclarían con el inglés.
+    androidResources { localeFilters += listOf("en", "es") }
     // El idioma se cambia dentro de la app: que un paquete para tiendas no los separe.
     bundle { language { enableSplit = false } }
 

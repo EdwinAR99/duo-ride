@@ -1,0 +1,9 @@
+The app now speaks English, and you can test the microphone before you ride.
+
+• Language: choose Spanish, English or your phone's language in Settings. Each phone can use its own.
+• Test microphone: in Settings, a bar shows whether your partner would hear you and helps you choose the sensitivity. You can also show it during the session.
+• Fixed: downloading an update should no longer report a lack of space when there is enough. If space is short, it tells you how much and helps you free it up.
+• Links to GitHub in Settings and, if a download fails, to get the version yourself.
+• Buttons are fully readable with the phone's largest font size.
+
+Update both phones so they have the same version.

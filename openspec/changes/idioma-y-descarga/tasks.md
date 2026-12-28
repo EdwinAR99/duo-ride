@@ -30,7 +30,7 @@ Requiere que `barra-microfono` esté en `main`.
 ## 5. Publicación y README
 
 - [x] 5.1 Añadir `notes_en` a `version.json` y mostrar las novedades en el idioma de la app (D8). Verificar con las pruebas de `release.py` y de `ReleaseInfo`, también con un archivo sin ese campo.
-- [ ] 5.2 Escribir `README.en.md` y enlazar los dos README al principio (D9). Verificar los enlaces y las imágenes en GitHub.
+- [x] 5.2 Escribir `README.en.md` y enlazar los dos README al principio (D9). Verificar los enlaces y las imágenes en GitHub.
 - [x] 5.3 Explicar en `docs/desarrollo.md` cómo añadir textos y novedades en los dos idiomas. Verificar siguiendo los pasos con un texto de prueba.
 
 ## 6. Comprobación final

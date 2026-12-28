@@ -11,7 +11,7 @@ Requiere que la 0.8.1 (`voz-fiable`, tareas 2.x) esté en `main`.
 
 - [x] 2.1 Crear la función que convierte una lectura en posiciones y aspecto (D4). Verificar con pruebas los extremos de la escala, enviado, no enviado, vacía y con y sin marca.
 - [ ] 2.2 Crear `MicLevelView` (D5) y mostrarla en la tarjeta del usuario solo con la opción encendida (D8), actualizada solo con la pantalla visible. Verificar en el teléfono, en tema claro y oscuro, que sin la opción no aparece y que con ella sube al hablar, cambia de aspecto junto con el texto y se vacía al silenciar.
-- [ ] 2.3 Comprobar en el teléfono, con letra grande, que el botón de silenciar sigue visible sin desplazar, y con TalkBack que no se anuncian los niveles.
+- [x] 2.3 Comprobar en el teléfono, con letra grande, que el botón de silenciar sigue visible sin desplazar, y con TalkBack que no se anuncian los niveles.
 
 ## 3. Prueba del micrófono
 
@@ -23,6 +23,6 @@ Requiere que la 0.8.1 (`voz-fiable`, tareas 2.x) esté en `main`.
 
 Comprobado el 2026-12-28 en un teléfono, con el otro en la versión publicada: prueba sin sesión y en modo avión, barra en la sesión, silenciar y reactivar. Queda para cuando se use con la otra persona, antes de publicar la 0.9.0: una llamada durante la sesión, los audífonos Bluetooth, la pantalla bloqueada y TalkBack.
 
-- [ ] 4.1 Ejecutar todas las pruebas y lint. Verificar que no hay fallos ni avisos nuevos.
+- [x] 4.1 Ejecutar todas las pruebas y lint. Verificar que no hay fallos ni avisos nuevos.
 - [ ] 4.2 Sesión real con dos teléfonos, uno con la versión publicada: hablar, silenciar, bloquear la pantalla y simular una llamada. Verificar que la barra cumple la spec y que la voz no cambia.
 - [ ] 4.3 Renovar `docs/capturas/sesion.png` con la barra. Verificar que la captura no muestra datos personales y que el usuario la aprueba.

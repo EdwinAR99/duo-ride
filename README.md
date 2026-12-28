@@ -46,6 +46,7 @@ Sin servidores propios, sin cuentas y sin cobertura.
 | 🔋 **Estado de un vistazo** | Conexión, micrófono y batería de los teléfonos y audífonos de ambos. |
 | 📍 **Modo trabajo** | Pasa la dirección de un pedido del teléfono de trabajo a Waze o Google Maps en el de la moto. |
 | 🔄 **Actualizaciones desde la app** | Avisa de las versiones nuevas y las instala cuando tú lo decides. |
+| 🌐 **Español e inglés** | Usa el idioma del teléfono o el que elijas. Desde la 0.9.0. |
 
 ## Requisitos
 

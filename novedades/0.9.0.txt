@@ -1,0 +1,9 @@
+La app ya habla inglés, y puedes probar el micrófono antes de salir.
+
+• Idioma: elige español, inglés o el del teléfono en Ajustes. Cada teléfono puede usar el suyo.
+• Probar micrófono: en Ajustes, una barra muestra si tu compañero te oiría y te ayuda a elegir la sensibilidad. También puedes verla durante la sesión.
+• Corregido: la descarga de una actualización ya no debería avisar de falta de espacio cuando sí lo hay. Si falta, dice cuánto y te ayuda a liberarlo.
+• Enlaces a GitHub en Ajustes y, si falla una descarga, para bajar la versión a mano.
+• Los botones se leen enteros con la letra del teléfono al máximo.
+
+Actualiza los dos teléfonos para que tengan la misma versión.
