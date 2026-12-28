@@ -10,7 +10,7 @@
 ## 2. Ajustes por apartados
 
 - [x] 2.1 Crear la función que resume el valor de cada fila (D4). Verificar con pruebas: micrófono siempre abierto y por voz con cada sensibilidad, botón de los audífonos, los tres idiomas, y versión instalada y nueva.
-- [ ] 2.2 Dividir `sheet_settings.xml` y `SettingsSheet` en la lista y los cinco apartados (D3). Verificar en el teléfono que cada control sigue guardando y aplicando su valor, con y sin sesión.
+- [x] 2.2 Dividir `sheet_settings.xml` y `SettingsSheet` en la lista y los cinco apartados (D3). Verificar en el teléfono que cada control sigue guardando y aplicando su valor, con y sin sesión.
 - [x] 2.3 Añadir volver, atrás y el apartado guardado. Verificar que atrás vuelve a la lista y luego cierra, y que cambiar el idioma o girar el teléfono mantiene el apartado.
 - [x] 2.4 Terminar la prueba del micrófono al salir del apartado (D5). Verificar que el indicador de micrófono de Android se apaga al volver a la lista.
 - [x] 2.5 Avisar de una versión nueva en su fila. Verificar con una versión simulada más nueva.
@@ -29,7 +29,7 @@
 
 - [x] 4.1 Subir a 0.9.1 (`versionCode` 12) y escribir las novedades en los dos idiomas, con el nombre anterior del modo. Verificar con `scripts/release.py check v0.9.1`.
 - [x] 4.2 Pasar todas las pruebas, lint y la compilación. Verificar que no hay errores.
-- [ ] 4.3 Hacer una sesión real entre los dos teléfonos y cambiar volumen y sensibilidad desde los ajustes. Verificar que se aplican al momento y que no hay cortes.
+- [x] 4.3 Hacer una sesión real entre los dos teléfonos y cambiar volumen y sensibilidad desde los ajustes. Verificar que se aplican al momento y que no hay cortes.
 - [ ] 4.4 Con aprobación del usuario, publicar la 0.9.1. Verificar el APK publicado y que un teléfono se actualiza desde la app sin perder datos.
 
 ## Workflow follow-up
