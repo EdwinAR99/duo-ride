@@ -15,6 +15,7 @@ import org.webrtc.RtpReceiver
 import org.webrtc.SdpObserver
 import org.webrtc.SessionDescription
 import org.webrtc.audio.JavaAudioDeviceModule
+import kotlin.math.roundToInt
 
 /**
  * Fábrica WebRTC y módulo de audio: uno por sesión de intercom (vive lo que el servicio).
@@ -200,20 +201,43 @@ class RtcSession(
         peerConnection.receivers.forEach { (it.track() as? AudioTrack)?.setVolume(percent / 100.0) }
     }
 
-    /** Bytes de audio enviados y recibidos hasta ahora (para medir el bitrate y el efecto de DTX). */
-    fun fetchAudioBytes(callback: (sent: Long, received: Long) -> Unit) {
+    /** Contadores de audio acumulados desde que se creó la conexión. Null: sin medida todavía. */
+    data class AudioStats(
+        val sentBytes: Long = 0,
+        val receivedBytes: Long = 0,
+        val packetsReceived: Long = 0,
+        val packetsLost: Long = 0,
+        /** Audio reconstruido por pérdidas, sin el que solo rellena silencio (DTX). */
+        val concealedSamples: Long = 0,
+        val jitterMs: Int? = null,
+        val roundTripMs: Int? = null,
+    )
+
+    /** El callback llega en un hilo de WebRTC. */
+    fun fetchAudioStats(callback: (AudioStats) -> Unit) {
         if (closed) return
         peerConnection.getStats { report ->
-            var sent = 0L
-            var received = 0L
+            var stats = AudioStats()
             report.statsMap.values.forEach { s ->
-                if (s.members["kind"] != "audio") return@forEach
-                when (s.type) {
-                    "outbound-rtp" -> sent += (s.members["bytesSent"] as? Number)?.toLong() ?: 0
-                    "inbound-rtp" -> received += (s.members["bytesReceived"] as? Number)?.toLong() ?: 0
+                fun long(name: String) = (s.members[name] as? Number)?.toLong() ?: 0
+                fun ms(name: String) = (s.members[name] as? Number)?.let { (it.toDouble() * 1000).roundToInt() }
+                val audio = s.members["kind"] == "audio"
+                when {
+                    s.type == "outbound-rtp" && audio ->
+                        stats = stats.copy(sentBytes = stats.sentBytes + long("bytesSent"))
+                    s.type == "inbound-rtp" && audio -> stats = stats.copy(
+                        receivedBytes = stats.receivedBytes + long("bytesReceived"),
+                        packetsReceived = stats.packetsReceived + long("packetsReceived"),
+                        packetsLost = stats.packetsLost + long("packetsLost"),
+                        concealedSamples = stats.concealedSamples +
+                            long("concealedSamples") - long("silentConcealedSamples"),
+                        jitterMs = ms("jitter"),
+                    )
+                    s.type == "candidate-pair" && s.members["nominated"] == true ->
+                        stats = stats.copy(roundTripMs = ms("currentRoundTripTime") ?: stats.roundTripMs)
                 }
             }
-            callback(sent, received)
+            callback(stats)
         }
     }
 

@@ -117,6 +117,17 @@
             android:name=".update.UpdateReceiver"
             android:exported="false" />
 
+        <!-- Compartir el diagnóstico cuando el usuario lo pide -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.diagnostico"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/diag_paths" />
+        </provider>
+
         <!-- Escáner QR en vertical -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"

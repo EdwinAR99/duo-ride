@@ -106,6 +106,8 @@ La voz y la música van directamente de un teléfono al otro. La app no tiene se
 
 Para buscar versiones nuevas, la app consulta GitHub, que ve la dirección IP del teléfono como cualquier página web. No envía datos tuyos y la búsqueda automática se puede apagar en Ajustes.
 
+Para investigar fallos, la app anota en el teléfono los cortes, la calidad de la red y el nivel del micrófono de cada sesión, sin audio ni datos personales. Solo sale del teléfono si lo compartes, y se puede borrar en Ajustes.
+
 En el modo trabajo, las capturas van cifradas al otro teléfono, no se guardan en su galería y se borran al apagar el modo. La original sigue en la galería del teléfono de trabajo: bórrala si tiene datos de clientes. La dirección que eliges sí se entrega a Waze o Google Maps.
 
 El lector de texto es ML Kit, de Google. Lee la captura en el teléfono y no la envía, pero [manda a Google métricas de uso y datos del dispositivo](https://developers.google.com/ml-kit/android-data-disclosure), como el modelo y la versión de Android.

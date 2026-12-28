@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo la copia del diagnóstico que el usuario decide compartir -->
+<paths>
+    <cache-path
+        name="diagnostico"
+        path="diagnostico/" />
+</paths>

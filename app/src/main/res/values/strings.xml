@@ -21,6 +21,15 @@
     <string name="home_title">Habla con tu copiloto</string>
     <string name="home_intro">Sin internet ni punto de acceso.</string>
     <string name="settings">Ajustes</string>
+    <string name="diag_section">Diagnóstico</string>
+    <string name="diag_hint">Anota en este teléfono las conexiones, los cortes y el nivel del micrófono, para encontrar la causa de un fallo. No guarda tu voz, claves ni direcciones, y no se envía a nadie si no lo compartes.</string>
+    <string name="diag_share">Compartir diagnóstico</string>
+    <string name="diag_clear">Borrar diagnóstico</string>
+    <string name="diag_clear_title">¿Borrar el diagnóstico?</string>
+    <string name="diag_clear_message">Se pierde lo anotado en este teléfono.</string>
+    <string name="diag_clear_confirm">Borrar</string>
+    <string name="diag_empty">Aún no hay nada anotado. Se llena al usar el intercom.</string>
+    <string name="diag_cleared">Diagnóstico borrado.</string>
     <string name="you">Tú</string>
     <string name="partner">Compañero</string>
     <string name="partner_unknown">Sin datos</string>

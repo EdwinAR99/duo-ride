@@ -2,7 +2,7 @@
 
 ## 1. Diagnóstico (session-diagnostics)
 
-- [ ] 1.1 Crear el registro local con campos cerrados, rotación y límite de 1 MB (D1). Verificar con tests unitarios el límite, el orden y que un secreto, una IP o un SSID no se pueden escribir.
+- [x] 1.1 Crear el registro local con campos cerrados, rotación y límite de 1 MB (D1). Verificar con tests unitarios el límite, el orden y que un secreto, una IP o un SSID no se pueden escribir.
 - [ ] 1.2 Registrar estados, ICE, ruta de audio, puerta y el resumen de red y niveles cada 10 s. Verificar en una sesión real que aparecen y que nada se escribe desde el hilo de audio.
 - [ ] 1.3 Añadir a Ajustes "Compartir diagnóstico" y "Borrar diagnóstico", y explicar el registro en la guía y en la privacidad del README. Verificar en un teléfono que se comparte, se borra y se lee con letra grande.
 

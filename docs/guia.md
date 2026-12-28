@@ -130,3 +130,11 @@ Muchos audífonos Bluetooth bajan la calidad mientras el micrófono está activo
 ### La batería de los audífonos no aparece
 
 Android no ofrece a las apps una forma oficial de leerla. Si no se puede, aparece "no disponible".
+
+### Hay cortes o algo falla durante un viaje
+
+La app anota cada sesión en un diagnóstico: conexiones y cortes con su hora, calidad de la red, audífonos en uso y nivel del micrófono. Para enviarlo, abre **Ajustes** y pulsa **Compartir diagnóstico**, si puedes en los dos teléfonos.
+
+- Se guarda solo en el teléfono, ocupa 1 MB como máximo y descarta lo más antiguo.
+- No contiene tu voz, claves, nombres de redes o dispositivos, direcciones IP ni direcciones de pedidos.
+- No se envía a nadie si no lo compartes. **Borrar diagnóstico** lo vacía.

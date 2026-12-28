@@ -39,6 +39,9 @@ import com.interconn.moto.audio.micShouldSend
 import com.interconn.moto.battery.BatteryAlert
 import com.interconn.moto.battery.BatteryLevels
 import com.interconn.moto.battery.BatteryMonitor
+import com.interconn.moto.diag.DiagEvent
+import com.interconn.moto.diag.DiagLog
+import com.interconn.moto.diag.LevelMeter
 import com.interconn.moto.link.LinkInfo
 import com.interconn.moto.link.LocalLink
 import com.interconn.moto.link.WifiDirectLink
@@ -129,32 +132,25 @@ class IntercomService : Service() {
 
     private val timer = Runnable { dispatch(SessionEvent.TimerElapsed) }
 
-    /** Registra el bitrate de audio cada 10 s mientras hay conexión (medir DTX: `adb logcat -s IntercomStats`). */
-    private var lastBytes: Pair<Long, Long>? = null
+    private lateinit var diag: DiagLog
+    /** Niveles del micrófono: los suma el hilo de captura y los recoge el resumen. */
+    private val micLevels = LevelMeter()
+    private var loggedMic: DiagEvent.Mic? = null
+
+    /** Anota un resumen de red y de niveles cada 10 s mientras hay conexión (voz-fiable, D1). */
+    private var lastStats: RtcSession.AudioStats? = null
     private val statsLogger = object : Runnable {
         override fun run() {
             if (state != SessionState.Connected) {
-                lastBytes = null
+                lastStats = null
                 return
             }
-            rtc?.fetchAudioBytes { sent, received ->
-                main.post {
-                    lastBytes?.let { (ps, pr) ->
-                        val secs = STATS_INTERVAL_MS / 1000.0
-                        Log.i(
-                            "IntercomStats",
-                            "audio kbps enviado=%.1f recibido=%.1f mic=%s".format(
-                                (sent - ps) * 8 / 1000.0 / secs, (received - pr) * 8 / 1000.0 / secs,
-                                if (!userMuted && !autoMuted && !inCall) "abierto" else "silenciado",
-                            ),
-                        )
-                    }
-                    lastBytes = sent to received
-                }
-            }
+            val gen = transportGeneration
+            rtc?.fetchAudioStats { stats -> main.post { if (gen == transportGeneration) logSummary(stats) } }
             main.postDelayed(this, STATS_INTERVAL_MS)
         }
     }
+
     /** Eventos que llegan mientras se ejecutan efectos (p. ej. un enlace que responde al instante). */
     private val eventQueue = ArrayDeque<SessionEvent>()
     private var dispatching = false
@@ -163,6 +159,7 @@ class IntercomService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        diag = DiagLog.get(this)
         val store = SettingsStore.get(this)
         applySettings(store.settings.value)
         scope.launch { store.settings.collect { applySettings(it) } }
@@ -239,6 +236,9 @@ class IntercomService : Service() {
         callEndedMs = null
         shownNotification = null
         voiceDetected = false
+        loggedMic = null
+        diag.add(DiagEvent.SessionStart(newRole == Role.HOST, BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT))
+        diag.add(DiagEvent.Settings(settings.voiceActivation, settings.sensitivity))
         phoneAlert = BatteryAlert()
         headsetAlert = BatteryAlert()
         pressFilter = HeadsetPressFilter()
@@ -372,11 +372,16 @@ class IntercomService : Service() {
     private fun process(event: SessionEvent) {
         val transition = SessionStateMachine.reduce(state, event, SystemClock.elapsedRealtime())
         if (transition.state != state) Log.i(TAG, "$state --$event--> ${transition.state}")
+        // Sin cambio de estado, el temporizador no aporta nada.
+        if (transition.state != state || event != SessionEvent.TimerElapsed) {
+            diag.add(DiagEvent.state(state, transition.state, event))
+        }
         val wasConnected = state == SessionState.Connected
         state = transition.state
         if (state == SessionState.Connected && !wasConnected) {
             connectedAtMs = SystemClock.elapsedRealtime()
-            lastBytes = null
+            lastStats = null
+            micLevels.take()
             main.removeCallbacks(statsLogger)
             main.postDelayed(statsLogger, STATS_INTERVAL_MS)
         }
@@ -417,6 +422,31 @@ class IntercomService : Service() {
             }
             SessionEffect.ReleaseAll -> releaseAll()
         }
+    }
+
+    private fun logSummary(stats: RtcSession.AudioStats) {
+        val levels = micLevels.take()
+        val last = lastStats
+        lastStats = stats
+        if (last == null) return
+        // Una negociación nueva pone los contadores a cero.
+        fun grown(value: (RtcSession.AudioStats) -> Long) = (value(stats) - value(last)).coerceAtLeast(0)
+        fun kbps(bytes: Long) = bytes * 8.0 / STATS_INTERVAL_MS
+        val lost = grown { it.packetsLost }
+        val expected = lost + grown { it.packetsReceived }
+        diag.add(
+            DiagEvent.Summary(
+                voiceDb = levels?.voiceDb,
+                noiseDb = levels?.noiseDb,
+                sentKbps = kbps(grown { it.sentBytes }),
+                receivedKbps = kbps(grown { it.receivedBytes }),
+                lostPercent = if (expected == 0L) 0.0 else lost * 100.0 / expected,
+                jitterMs = stats.jitterMs,
+                roundTripMs = stats.roundTripMs,
+                // WebRTC cuenta las muestras de Opus a 48 kHz.
+                concealedMs = (grown { it.concealedSamples } / 48).toInt(),
+            ),
+        )
     }
 
     private fun openSignaling() {
@@ -495,6 +525,7 @@ class IntercomService : Service() {
             }
 
             override fun onIceState(state: PeerConnection.IceConnectionState) {
+                diag.add(DiagEvent.Ice(state))
                 main.post {
                     if (gen != transportGeneration) return@post
                     when (state) {
@@ -683,7 +714,10 @@ class IntercomService : Service() {
     }
 
     private val routeListener = object : AudioRouter.Listener {
+        override fun onHeadsetChannel(open: Boolean) = diag.add(DiagEvent.HeadsetChannel(open))
+
         override fun onRouteChanged(route: AudioRouter.Route) {
+            diag.add(DiagEvent.Route(route))
             if (route.isHeadset) {
                 hadHeadset = true
                 autoMuted = false
@@ -710,6 +744,10 @@ class IntercomService : Service() {
     // ------------------------------------------------------------------ ajustes, voz y baterías
 
     private fun applySettings(new: IntercomSettings) {
+        val voiceChanged = new.voiceActivation != settings.voiceActivation || new.sensitivity != settings.sensitivity
+        if (voiceChanged && state != SessionState.Idle) {
+            diag.add(DiagEvent.Settings(new.voiceActivation, new.sensitivity))
+        }
         settings = new
         voiceGate.sensitivity = new.sensitivity
         voiceActivation = new.voiceActivation
@@ -722,12 +760,15 @@ class IntercomService : Service() {
 
     /** Hilo de captura: solo calcula el nivel y avisa al principal cuando cambia la puerta. */
     private fun onMicSamples(pcm16: ByteArray, blockMs: Int) {
+        val level = VoiceGate.levelDb(pcm16)
+        micLevels.add(level)
         val wasOpen = voiceGate.isOpen
-        if (voiceActivation) voiceGate.process(VoiceGate.levelDb(pcm16), blockMs) else if (wasOpen) voiceGate.reset()
+        if (voiceActivation) voiceGate.process(level, blockMs) else if (wasOpen) voiceGate.reset()
         val open = voiceGate.isOpen
         if (open == wasOpen) return
         main.post {
             voiceDetected = open
+            if (state != SessionState.Idle) diag.add(DiagEvent.Gate(open))
             applyMedia()
             if (state != SessionState.Idle) publish()
         }
@@ -784,6 +825,11 @@ class IntercomService : Service() {
     }
 
     private fun applyMedia() {
+        val mic = DiagEvent.Mic(userMuted, autoMuted, inCall)
+        if (mic != loggedMic && state != SessionState.Idle) {
+            loggedMic = mic
+            diag.add(mic)
+        }
         rtc?.setMicEnabled(micShouldSend(userMuted, autoMuted, inCall, voiceActivation, voiceDetected))
         rtc?.setPlaybackEnabled(!inCall)
         rtc?.setPeerVolume(settings.peerVolume)

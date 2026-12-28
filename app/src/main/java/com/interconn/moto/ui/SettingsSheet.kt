@@ -1,10 +1,13 @@
 package com.interconn.moto.ui
 
+import android.content.ClipData
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -17,6 +20,7 @@ import com.interconn.moto.BuildConfig
 import com.interconn.moto.R
 import com.interconn.moto.audio.VoiceGate.Sensitivity
 import com.interconn.moto.databinding.SheetSettingsBinding
+import com.interconn.moto.diag.DiagLog
 import com.interconn.moto.service.IntercomStore
 import com.interconn.moto.service.SettingsStore
 import com.interconn.moto.update.CheckState
@@ -25,8 +29,10 @@ import com.interconn.moto.update.UpdateSheet
 import com.interconn.moto.update.UpdateState
 import com.interconn.moto.update.Updater
 import com.interconn.moto.work.WorkStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** Panel de ajustes. Cada cambio se guarda y se aplica al momento. */
@@ -72,6 +78,39 @@ class SettingsSheet : BottomSheetDialogFragment() {
             }
         }
         bindUpdates(b)
+        bindDiagnostics(b)
+    }
+
+    private fun bindDiagnostics(b: SheetSettingsBinding) {
+        val context = b.root.context
+        val log = DiagLog.get(context)
+        val copy = DiagLog.sharedCopy(context)
+        fun show(text: Int) {
+            b.diagStatus.isVisible = true
+            b.diagStatus.setText(text)
+        }
+        b.diagShareButton.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val ready = withContext(Dispatchers.IO) { runCatching { log.export(copy).get() }.getOrDefault(false) }
+                if (!ready) return@launch show(R.string.diag_empty)
+                val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.diagnostico", copy)
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                send.clipData = ClipData.newRawUri(null, uri)
+                startActivity(Intent.createChooser(send, getString(R.string.diag_share)))
+            }
+        }
+        b.diagClearButton.setOnClickListener {
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.diag_clear_title)
+                .setMessage(R.string.diag_clear_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.diag_clear_confirm) { _, _ ->
+                    log.clear(copy)
+                    show(R.string.diag_cleared)
+                }
+                .show()
+        }
     }
 
     private fun bindUpdates(b: SheetSettingsBinding) {

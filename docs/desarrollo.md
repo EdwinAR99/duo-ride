@@ -41,6 +41,7 @@ El código está en [app/src/main/java/com/interconn/moto/](../app/src/main/java
 | `music/`, `stream/` | Canciones compartidas y transmisión en directo |
 | `work/` | Modo trabajo: vínculo, envío cifrado de capturas, lectura de direcciones y navegación |
 | `update/` | Buscar, descargar e instalar versiones nuevas |
+| `diag/` | Registro local de diagnóstico de las sesiones |
 | `battery/`, `ui/` | Baterías y pantallas |
 
 Los requisitos están en [openspec/specs/](../openspec/specs/) y las decisiones de diseño de cada cambio, en [openspec/changes/archive/](../openspec/changes/archive/).

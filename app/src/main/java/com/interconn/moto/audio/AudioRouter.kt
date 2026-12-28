@@ -36,6 +36,9 @@ class AudioRouter(private val context: Context, private val listener: Listener) 
          * que en modo llamada envía "colgar" (design.md, D5, vía 2).
          */
         fun onHeadsetAudioClosed(eventMs: Long)
+
+        /** El canal de voz Bluetooth se abrió o se cerró, por cualquier motivo. */
+        fun onHeadsetChannel(open: Boolean)
     }
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -57,6 +60,8 @@ class AudioRouter(private val context: Context, private val listener: Listener) 
         override fun onReceive(ctx: Context, intent: Intent) {
             val state = intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)
             Log.i(TAG, "Canal SCO: $state")
+            if (state == AudioManager.SCO_AUDIO_STATE_CONNECTED) listener.onHeadsetChannel(true)
+            if (state == AudioManager.SCO_AUDIO_STATE_DISCONNECTED) listener.onHeadsetChannel(false)
             if (state == AudioManager.SCO_AUDIO_STATE_CONNECTED) scoConnected = true
             if (state != AudioManager.SCO_AUDIO_STATE_DISCONNECTED || !scoConnected) return
             scoConnected = false
